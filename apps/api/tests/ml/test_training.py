@@ -187,3 +187,24 @@ def test_render_rewrites_the_summary_from_the_json_without_fitting(
     monkeypatch.setattr(train, "select", refuse)
     assert train.main(["render", "--reports", str(tmp_path)]) == 0
     assert (tmp_path / "selection.md").read_text(encoding="utf-8") == train.render_selection(report)
+
+
+def test_choose_can_be_restricted_to_one_family() -> None:
+    def result(name: str, candidate: str, recall: float, brier: float) -> dict[str, object]:
+        return {
+            "configuration": name,
+            "candidate": candidate,
+            "params": {},
+            "calibration": "sigmoid",
+            "recall_at_budget": recall,
+            "brier": brier,
+        }
+
+    results = [
+        result("logistic/sigmoid", "logistic", 0.50, 0.10),
+        result("gbm-a/sigmoid", "gbm", 0.40, 0.09),
+        result("gbm-b/isotonic", "gbm", 0.398, 0.08),
+    ]
+
+    assert choose(results)["configuration"] == "logistic/sigmoid"
+    assert choose(results, family="gbm")["configuration"] == "gbm-b/isotonic"

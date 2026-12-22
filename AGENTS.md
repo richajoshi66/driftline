@@ -20,6 +20,7 @@ apps/api/
 ml/
 ├── notebooks/       # exploration, executed and committed with outputs
 └── reports/         # leakage audit, validation protocol, data profile, model selection
+config/             # business assumptions for the expected-value rule
 data/raw/            # downloaded by the script, never committed
 docs/                # DESIGN.md, decision records (adr/), postmortems/
 ```

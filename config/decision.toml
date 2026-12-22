@@ -1,0 +1,22 @@
+# Business assumptions for the expected-value rule: validation protocol, section 7.
+#
+# These are assumptions, not measurements. Nothing in the Olist data prices a late
+# delivery or an intervention. They were fixed on 22 December 2026, before the holdout
+# was scored, and the holdout report shows how its results change when each one is
+# halved or doubled. Change them only with a dated addendum to the protocol.
+#
+# Act on an order when  P(late) x late_cost x recovered_share > action_cost,
+# so the threshold is action_cost / (late_cost x recovered_share) = 3 / (40 x 0.3) = 0.25.
+
+currency = "BRL"
+
+# What one late delivery costs the marketplace: a goodwill voucher, a support contact,
+# and some risk of losing the customer.
+late_cost = 40.0
+
+# The share of that cost an intervention recovers when the order would have been late:
+# a proactive message, an expedited handover, or a voucher offered before the complaint.
+recovered_share = 0.30
+
+# What one intervention costs: a person's review time and the outreach itself.
+action_cost = 3.0
