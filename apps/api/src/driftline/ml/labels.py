@@ -50,17 +50,26 @@ Outcome = str  # "on_time" | "late" | "not_delivered"
 
 
 def labels(orders: pd.DataFrame) -> pd.DataFrame:
-    """One row per order: ``outcome``, ``late`` and ``label_known_at``, indexed by ``order_id``."""
+    """One row per order, indexed by ``order_id``.
+
+    ``outcome`` and ``late`` as described above; ``label_known_at``, the end of the
+    promised day; and ``labelled``, false for orders that ended without a delivery
+    attempt or whose delivery time is missing. Their "outcome" is not lateness, so it
+    never enters training or any rate computed from other orders' outcomes.
+    """
     delivered = orders[DELIVERED]
     promised = orders[PROMISED]
+    status = orders["order_status"]
     on_time = delivered.notna() & (delivered.dt.normalize() <= promised)
     outcome = pd.Series("late", index=orders.index, dtype="str")
     outcome = outcome.mask(on_time, "on_time").mask(delivered.isna(), "not_delivered")
+    labelled = ~status.isin(ENDED_WITHOUT_DELIVERY) & ~((status == "delivered") & delivered.isna())
     return pd.DataFrame(
         {
             "outcome": outcome.to_numpy(),
             "late": (~on_time).to_numpy(),
             "label_known_at": (promised + pd.Timedelta(days=1)).to_numpy(),
+            "labelled": labelled.to_numpy(),
         },
         index=pd.Index(orders["order_id"], name="order_id"),
     )

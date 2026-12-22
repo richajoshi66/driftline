@@ -17,3 +17,10 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - Architecture rule `leakage-columns`, with two canaries.
 - Exploration notebook, the leakage audit with tables generated from the registry and the measured data, and the validation protocol, fixed before any model was trained.
 - Decision record 2 and the first postmortem.
+- Features for both moments (`driftline.ml.features`): a fast builder on sorted event arrays, tested for equality against a slow reference written on the as-of view, on random worlds and on real orders (`pytest -m data`).
+- Metrics (`driftline.ml.metrics`): recall and precision inside a daily review budget, Brier, log loss, expected calibration error, lead time, and a bootstrap over days.
+- Candidates and calibration (`driftline.ml.models`), and selection on the eight development folds exactly as the protocol says (`python -m driftline.ml.train select`). The report is `ml/reports/selection.json`, with a generated summary in `selection.md`.
+
+### Fixed
+
+- `global_throughput_7d` counted handovers recorded before their own purchase, so features could see orders not yet placed. Found by the equivalence test on real data; written up in the postmortem.

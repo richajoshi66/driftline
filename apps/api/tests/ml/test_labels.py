@@ -42,6 +42,21 @@ def test_every_label_is_known_at_the_end_of_the_promised_day_whatever_the_outcom
     assert early["label_known_at"] == T("2018-01-21") == late["label_known_at"]
 
 
+def test_canceled_orders_and_deliveries_without_a_time_have_no_label() -> None:
+    table = labels(
+        build(
+            [
+                Order("c", "2018-01-02 09:00:00", "2018-01-20", status="canceled"),
+                Order("u", "2018-01-02 09:00:00", "2018-01-20", status="unavailable"),
+                Order("d", "2018-01-02 09:00:00", "2018-01-20", status="delivered"),
+                Order("s", "2018-01-02 09:00:00", "2018-01-20", status="shipped"),
+            ]
+        ).orders
+    )
+
+    assert table["labelled"].to_dict() == {"c": False, "u": False, "d": False, "s": True}
+
+
 def _world() -> list[Order]:
     p = "2018-01-02 09:00:00"
     return [

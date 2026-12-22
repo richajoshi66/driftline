@@ -81,6 +81,12 @@ def test_an_on_time_delivery_does_not_reveal_its_outcome_early(raw: RawTables) -
     assert not _view(raw, "2018-02-06").loc["current", "late"]
 
 
+def test_a_canceled_order_never_contributes_an_outcome() -> None:
+    raw = build([Order("gone", "2018-01-02 09:00:00", "2018-01-20", status="canceled")])
+
+    assert pd.isna(_view(raw, "2018-06-01").loc["gone", "late"])
+
+
 def test_forbidden_columns_are_absent_not_masked(raw: RawTables) -> None:
     view = snapshot(raw, labels(raw.orders), T("2019-01-01"))
 
@@ -176,7 +182,8 @@ def test_no_snapshot_ever_shows_anything_from_after_its_instant(
     assert_known_at(view)
     expected = raw.orders.loc[raw.orders["order_purchase_timestamp"] <= at, "order_id"]
     assert list(view.orders["order_id"]) == list(expected)
-    known = label_table.loc[view.orders["order_id"], "label_known_at"] <= at
+    visible = label_table.loc[view.orders["order_id"]]
+    known = (visible["label_known_at"] <= at) & visible["labelled"]
     assert list(view.orders["late"].notna()) == list(known)
 
 

@@ -9,7 +9,8 @@
    time, for example, appears only once the delivery has happened.
 3. ``forbidden`` columns are dropped. They are not masked; they are absent.
 4. The outcome of an order (``late``) is visible only after the end of its
-   promised day, when it is known for certain (see ``labels.py``).
+   promised day, when it is known for certain (see ``labels.py``), and only for
+   orders that have a label at all (not canceled).
 
 It is too slow to build one snapshot per order for training (100,000 orders).
 The fast feature builders compute the same thing with sorted, cumulative
@@ -21,7 +22,15 @@ from dataclasses import dataclass
 import pandas as pd
 
 from driftline.ml.data import RawTables
-from driftline.ml.schema import PURCHASED, TABLES_BY_NAME, Table
+from driftline.ml.schema import (
+    APPROVED,
+    DELIVERED,
+    HANDED_TO_CARRIER,
+    PROMISED,
+    PURCHASED,
+    TABLES_BY_NAME,
+    Table,
+)
 
 
 class LeakageError(AssertionError):
@@ -72,7 +81,7 @@ def snapshot(raw: RawTables, label_table: pd.DataFrame, at: pd.Timestamp) -> Sna
     visible_orders = _visible(orders, TABLES_BY_NAME["orders"], at).reset_index(drop=True)
 
     outcome = label_table.reindex(orders["order_id"])
-    known = (outcome["label_known_at"] <= at).to_numpy()
+    known = ((outcome["label_known_at"] <= at) & outcome["labelled"]).to_numpy()
     visible_orders["late"] = pd.Series(outcome["late"].to_numpy(), dtype="boolean").where(
         known, pd.NA
     )
@@ -92,6 +101,35 @@ def snapshot(raw: RawTables, label_table: pd.DataFrame, at: pd.Timestamp) -> Sna
         products=raw.products,
         categories=raw.categories,
         geolocation=raw.geolocation,
+    )
+
+
+def timeline(raw: RawTables, label_table: pd.DataFrame) -> pd.DataFrame:
+    """One row per order: the instant each fact about it becomes known.
+
+    The fast feature builders work from this table instead of from snapshots.
+    Every column is an instant or a value that is known from the instant beside
+    it, so a builder that only ever compares these instants with the scoring time
+    cannot see the future. Their agreement with ``snapshot`` is tested.
+
+    Columns: ``purchased_at``, ``approved_at``, ``handed_at``, ``delivered_at``,
+    ``promised`` (the promised date, known from purchase), ``outcome_known_at``,
+    ``late`` and ``labelled``.
+    """
+    orders = raw.orders
+    outcome = label_table.reindex(orders["order_id"])
+    return pd.DataFrame(
+        {
+            "purchased_at": orders[PURCHASED].to_numpy(),
+            "approved_at": orders[APPROVED].to_numpy(),
+            "handed_at": orders[HANDED_TO_CARRIER].to_numpy(),
+            "delivered_at": orders[DELIVERED].to_numpy(),
+            "promised": orders[PROMISED].to_numpy(),
+            "outcome_known_at": outcome["label_known_at"].to_numpy(),
+            "late": outcome["late"].to_numpy(),
+            "labelled": outcome["labelled"].to_numpy(),
+        },
+        index=pd.Index(orders["order_id"], name="order_id"),
     )
 
 
