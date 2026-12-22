@@ -7,10 +7,12 @@ license = "MIT"
 authors = [{ name = "Richa Joshi" }]
 dependencies = [
     "fastapi>=0.168.3",
+    "joblib>=1.5",
     "numpy>=2.3",
     "pandas>=2.3",
     "pyarrow>=26.0.1",
     "pydantic-settings>=2.16.4",
+    "scikit-learn>=1.10.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -31,6 +33,10 @@ addopts = [
   "--cov-branch",
   "--cov-report=term-missing",
   "--cov-fail-under=90",
+  "-m=not data",
+]
+markers = [
+  "data: needs the downloaded Olist data and takes minutes; run with `pytest -m data --no-cov`",
 ]
 filterwarnings = ["error"]
 asyncio_mode = "auto"
@@ -62,7 +68,7 @@ select = [
 ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S311"]
 
 [tool.mypy]
 strict = true
@@ -93,3 +99,7 @@ notebooks = [
 
 [tool.uv]
 default-groups = ["dev"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*", "joblib", "joblib.*", "shap", "shap.*"]
+ignore_missing_imports = true

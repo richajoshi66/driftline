@@ -8,10 +8,10 @@ Work in progress. Headline results will appear here once they are measured; noth
 
 | Milestone | State |
 |---|---|
-| 1. Repository, CI, data download, exploration, leakage audit | In review |
-| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Not started |
+| 1. Repository, CI, data download, exploration, leakage audit | Done |
+| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Features and model selection in review; holdout, model card and scoring service not started |
 
-Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
+Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md) (the holdout has not been scored yet), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
 ## Data
 
@@ -26,3 +26,5 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python scripts/check_architecture.py
 uv run pytest
 ```
+
+With the data downloaded (`uv run python scripts/download_olist.py`), `uv run pytest -m data --no-cov` checks the fast feature builder against the as-of reference on real orders (a few minutes), and `uv run python -m driftline.ml.train select` re-runs model selection (about an hour on a laptop).

@@ -11,7 +11,7 @@ apps/api/
 ├── src/driftline/
 │   ├── core/        # settings, errors, correlation ids, logs. Depends on nothing else here
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
-│   ├── ml/          # column registry, labels, as-of view, data loading, the audit
+│   ├── ml/          # registry, labels, as-of view, loading, audit, features, metrics, models, train
 │   └── main.py      # application factory
 ├── scripts/         # check_architecture.py, download_olist.py
 └── tests/
@@ -19,7 +19,7 @@ apps/api/
     └── guardrails/  # the architecture rules and their canaries
 ml/
 ├── notebooks/       # exploration, executed and committed with outputs
-└── reports/         # the leakage audit, the validation protocol, the data profile
+└── reports/         # leakage audit, validation protocol, data profile, model selection
 data/raw/            # downloaded by the script, never committed
 docs/                # DESIGN.md, decision records (adr/), postmortems/
 ```
@@ -55,6 +55,9 @@ uv run python scripts/check_architecture.py
 uv run pytest
 uv run python scripts/download_olist.py         # the data, about 45 MB, needs no account
 uv run python -m driftline.ml.audit             # re-measure the data and update the audit
+uv run pytest -m data --no-cov                  # feature builder against the as-of reference, real data
+uv run python -m driftline.ml.train select      # development folds only, about an hour
+uv run python -m driftline.ml.train render      # regenerate selection.md from selection.json
 ```
 
 ## Conventions
