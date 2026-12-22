@@ -10,3 +10,10 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - API foundation: validated settings, one error envelope with correlation ids, JSON logs, a health endpoint.
 - Architecture rules checked from source, each with a canary that must keep failing, and a pull-request gate (lint, format, strict types, architecture, tests with a 90% branch-coverage floor, dependency audit, secret scan).
 - Design document and the first decision record.
+- Olist download script: licence check against the dataset's metadata, pinned version, SHA-256 verification, extraction of the expected file names only.
+- Column registry (`driftline.ml.schema`): every source column with its kind (key, static, event, forbidden), when it becomes known, and why. The loader refuses files that differ from it and never reads the reviews.
+- Label rules and scored populations for the two moments (`driftline.ml.labels`): late means not delivered by the end of the promised day, and every label is known at that moment.
+- The as-of view (`driftline.ml.asof`): the reference definition of what was known at an instant, with Hypothesis property tests.
+- Architecture rule `leakage-columns`, with two canaries.
+- Exploration notebook, the leakage audit with tables generated from the registry and the measured data, and the validation protocol, fixed before any model was trained.
+- Decision record 2 and the first postmortem.

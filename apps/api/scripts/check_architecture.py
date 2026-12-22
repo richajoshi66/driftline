@@ -13,6 +13,10 @@ http-only-in-adapters  Outbound HTTP clients are imported in adapters only.
 layering               ``driftline.core`` does not depend on feature code.
 no-relative-imports    Imports are absolute, so the rules above cannot be sidestepped.
 no-dynamic-imports     No ``importlib.import_module`` or ``__import__``.
+leakage-columns        Forbidden and label-source column names (read from the
+                       registry in ``driftline/ml/schema.py``) appear only in
+                       the registry, the label rules, the as-of view and the
+                       audit that measures them.
 
 Each rule has a canary in ``tests/guardrails/canaries``: deliberately bad code
 that must keep failing. If a rule stops firing, the test suite goes red.
@@ -34,6 +38,11 @@ CORE_MAY_NOT_IMPORT = tuple(
 HTTP_ALLOWED_IN = (f"{PACKAGE}.ai.adapters", f"{PACKAGE}.integrations")
 HTTP_CLIENTS = frozenset({"aiohttp", "httpx", "httpx2", "requests", "urllib3"})
 ENV_NAMES = frozenset({"environ", "environb", "getenv", "getenvb", "putenv", "unsetenv"})
+SCHEMA_MODULE = f"{PACKAGE}.ml.schema"
+MAY_NAME_PROTECTED_COLUMNS = frozenset(
+    {SCHEMA_MODULE, f"{PACKAGE}.ml.labels", f"{PACKAGE}.ml.asof", f"{PACKAGE}.ml.audit"}
+)
+LABEL_SOURCE_CONSTANTS = frozenset({"DELIVERED"})
 
 PublicApi = Mapping[str, frozenset[str]]
 
@@ -131,8 +140,71 @@ def _is_dynamic_import(func: ast.expr) -> bool:
     return isinstance(func, ast.Attribute) and func.attr == "import_module"
 
 
+def protected_columns(schema_source: str) -> frozenset[str]:
+    """Column names feature code may not mention, read from the registry's source.
+
+    The first argument of every ``_forbidden(...)`` call (except the join key
+    ``order_id``), plus the value of each label-source constant such as ``DELIVERED``.
+    """
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(schema_source)):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "_forbidden"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+            and node.args[0].value != "order_id"
+        ):
+            names.add(node.args[0].value)
+        elif (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(t, ast.Name) and t.id in LABEL_SOURCE_CONSTANTS for t in node.targets
+            )
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            names.add(node.value.value)
+    return frozenset(names)
+
+
+def _leakage(module: str, tree: ast.AST, protected: frozenset[str]) -> Iterator[Violation]:
+    if module in MAY_NAME_PROTECTED_COLUMNS:
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and node.value in protected:
+            yield Violation(
+                module,
+                node.lineno,
+                "leakage-columns",
+                f"names {node.value!r}, which is known only after the outcome; "
+                "features see the world through driftline.ml.asof",
+            )
+        elif (isinstance(node, ast.Name) and node.id in LABEL_SOURCE_CONSTANTS) or (
+            isinstance(node, ast.Attribute) and node.attr in LABEL_SOURCE_CONSTANTS
+        ):
+            yield Violation(
+                module, node.lineno, "leakage-columns", "uses a label-source column constant"
+            )
+        elif isinstance(node, ast.ImportFrom) and node.module == SCHEMA_MODULE:
+            for alias in node.names:
+                if alias.name in LABEL_SOURCE_CONSTANTS:
+                    yield Violation(
+                        module,
+                        node.lineno,
+                        "leakage-columns",
+                        f"imports {alias.name}, a label-source column",
+                    )
+
+
 def check_source(
-    module: str, source: str, *, public_api: PublicApi | None = None
+    module: str,
+    source: str,
+    *,
+    public_api: PublicApi | None = None,
+    protected: frozenset[str] = frozenset(),
 ) -> list[Violation]:
     """Check one module's source. ``module`` is its dotted name."""
     tree = ast.parse(source)
@@ -183,7 +255,8 @@ def check_source(
                     "dynamic imports hide dependencies from this checker",
                 )
             )
-    return sorted(found)
+    found.extend(_leakage(module, tree, protected))
+    return sorted(set(found))
 
 
 def module_name(path: Path, src_root: Path) -> str:
@@ -233,9 +306,18 @@ def check_tree(src_root: Path) -> list[Violation]:
         else:
             public_api[feature] = names
 
+    schema = package_root / "ml" / "schema.py"
+    protected = (
+        protected_columns(schema.read_text(encoding="utf-8")) if schema.exists() else frozenset()
+    )
+
     for path in sorted(package_root.rglob("*.py")):
         source = path.read_text(encoding="utf-8")
-        found.extend(check_source(module_name(path, src_root), source, public_api=public_api))
+        found.extend(
+            check_source(
+                module_name(path, src_root), source, public_api=public_api, protected=protected
+            )
+        )
     return sorted(found)
 
 

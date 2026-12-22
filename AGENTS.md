@@ -11,12 +11,17 @@ apps/api/
 ├── src/driftline/
 │   ├── core/        # settings, errors, correlation ids, logs. Depends on nothing else here
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
+│   ├── ml/          # column registry, labels, as-of view, data loading, the audit
 │   └── main.py      # application factory
-├── scripts/         # check_architecture.py
+├── scripts/         # check_architecture.py, download_olist.py
 └── tests/
-    ├── unit/  api/
+    ├── unit/  api/  ml/
     └── guardrails/  # the architecture rules and their canaries
-docs/                # DESIGN.md and decision records (adr/)
+ml/
+├── notebooks/       # exploration, executed and committed with outputs
+└── reports/         # the leakage audit, the validation protocol, the data profile
+data/raw/            # downloaded by the script, never committed
+docs/                # DESIGN.md, decision records (adr/), postmortems/
 ```
 
 ## Rules
@@ -33,6 +38,10 @@ docs/                # DESIGN.md and decision records (adr/)
 | 8 | Code is lint-clean, formatted and passes strict type checks | ruff and mypy in CI |
 | 9 | Branch coverage stays at or above 90% | `--cov-fail-under=90` in `pyproject.toml` |
 | 10 | No secrets in the repository | gitleaks in pre-commit and CI |
+| 11 | Feature code never names a forbidden or label-source column; only `ml.schema`, `ml.labels`, `ml.asof` and `ml.audit` may | `leakage-columns`, with its canaries |
+| 12 | Every source column is in the registry with a kind and a reason; an unaudited column stops loading | `driftline.ml.data.read_table`, `tests/ml/test_schema_and_data.py` |
+| 13 | The leakage audit's tables match the registry and the measured data | `python -m driftline.ml.audit --check` |
+| 14 | The validation protocol is changed only by appending a dated section | Review. This rule has no automated check yet |
 
 ## Commands
 
@@ -44,6 +53,8 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run python scripts/check_architecture.py
 uv run pytest
+uv run python scripts/download_olist.py         # the data, about 45 MB, needs no account
+uv run python -m driftline.ml.audit             # re-measure the data and update the audit
 ```
 
 ## Conventions
@@ -54,4 +65,6 @@ uv run pytest
 - **Changing a rule** means changing the checker, its canary and the table above in the same pull request.
 - **Rejecting a reasonable alternative** means writing a short decision record in `docs/adr/`.
 - **The README claims only** what CI enforces or the evaluations reproduce. A number that has not been measured is written as "not run yet".
+- **Features see the world through `driftline.ml.asof`.** A fast feature builder must be tested against the as-of reference view.
+- **Datasets are downloaded, never committed.** Anything derived from Olist that is committed or served carries its licence (CC BY-NC-SA 4.0) and attribution.
 - Test names state the behaviour they protect.
