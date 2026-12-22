@@ -1,0 +1,41 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+requirements.audit.txt
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+
+# Datasets are downloaded by a script and never committed (the licence asks
+# for attribution and share-alike; the download script pins the exact file).
+data/raw/
+data/interim/
+
+# Trained model files are rebuilt from the data; metrics and cards are committed.
+*.joblib
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local caches and the local database cluster
+.cache/
+.data/
