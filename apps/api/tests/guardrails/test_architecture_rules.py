@@ -13,7 +13,16 @@ If a rule is weakened or deleted, its canary stops failing and this suite goes r
 from pathlib import Path
 
 import pytest
-from check_architecture import Violation, check_source, check_tree, declared_all, main
+from check_architecture import (
+    Violation,
+    check_source,
+    check_tree,
+    declared_all,
+    main,
+    protected_columns,
+)
+
+from driftline.ml.schema import LABEL_SOURCE_COLUMNS, forbidden_columns
 
 API_ROOT = Path(__file__).resolve().parents[2]
 SRC_ROOT = API_ROOT / "src"
@@ -25,7 +34,9 @@ ALL_RULES = {
     "layering",
     "no-relative-imports",
     "no-dynamic-imports",
+    "leakage-columns",
 }
+PROTECTED = protected_columns((SRC_ROOT / "driftline" / "ml" / "schema.py").read_text("utf-8"))
 
 
 def _header(source: str) -> dict[str, str]:
@@ -64,7 +75,10 @@ def test_each_canary_is_rejected_by_its_rule(canary: Path) -> None:
     header = _header(source)
 
     violations = check_source(
-        header["module"], source, public_api=_public_api(header.get("public-api"))
+        header["module"],
+        source,
+        public_api=_public_api(header.get("public-api")),
+        protected=PROTECTED,
     )
 
     assert header["rule"] in _rules(violations), f"{canary.name} was not rejected"
@@ -137,3 +151,26 @@ def test_declared_all_reads_a_literal_list_or_tuple() -> None:
     assert declared_all('__all__ = ["router", "Health"]\n') == frozenset({"router", "Health"})
     assert declared_all('__all__: tuple[str, ...] = ("router",)\n') == frozenset({"router"})
     assert declared_all("router = None\n") is None
+
+
+def test_the_checker_protects_exactly_the_columns_the_registry_forbids() -> None:
+    assert forbidden_columns() | LABEL_SOURCE_COLUMNS == PROTECTED
+    assert {"review_score", "order_status", "order_delivered_customer_date"} <= PROTECTED
+
+
+@pytest.mark.parametrize(
+    "module",
+    ["driftline.ml.schema", "driftline.ml.labels", "driftline.ml.asof", "driftline.ml.audit"],
+)
+def test_the_registry_labels_and_asof_view_may_name_protected_columns(module: str) -> None:
+    source = 'from driftline.ml.schema import DELIVERED\nSTATUS = "order_status"\n'
+
+    assert check_source(module, source, protected=PROTECTED) == []
+
+
+def test_a_protected_name_attribute_is_flagged_outside_the_allowed_modules() -> None:
+    source = "from driftline.ml import schema\nCOLUMN = schema.DELIVERED\n"
+
+    violations = check_source("driftline.ml.features", source, protected=PROTECTED)
+
+    assert {v.rule for v in violations} == {"leakage-columns"}

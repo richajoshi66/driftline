@@ -34,6 +34,10 @@ jobs:
         run: uv run mypy
       - name: Architecture rules
         run: uv run python scripts/check_architecture.py
+      # The audit's tables are rendered from the column registry and the committed
+      # data profile; this fails if the document no longer matches them.
+      - name: Leakage audit is current
+        run: uv run python -m driftline.ml.audit --check
       - name: Tests (coverage floor is set in pyproject.toml)
         run: uv run pytest
       - name: Dependency audit

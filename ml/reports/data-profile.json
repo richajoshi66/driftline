@@ -1,0 +1,121 @@
+{
+  "source": {
+    "dataset": "olistbr/brazilian-ecommerce",
+    "version": 2,
+    "licence": "CC BY-NC-SA 4.0",
+    "sha256": "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784"
+  },
+  "rows": {
+    "orders": 99441,
+    "items": 112650,
+    "payments": 103886,
+    "customers": 99441,
+    "sellers": 3095,
+    "products": 32951
+  },
+  "purchases": {
+    "first": "2016-09-04 21:15:19",
+    "last": "2018-10-17 17:30:18"
+  },
+  "window": {
+    "first_purchase": "2017-01-01",
+    "last_promise": "2018-08-31"
+  },
+  "status": {
+    "delivered": 96478,
+    "shipped": 1107,
+    "canceled": 625,
+    "unavailable": 609,
+    "invoiced": 314,
+    "processing": 301,
+    "created": 5,
+    "approved": 2
+  },
+  "populations": {
+    "ordered": {
+      "total": 99441,
+      "exclusions": {
+        "purchased before 2017": 329,
+        "promised after 2018-08-31 (outcome not observed)": 2064,
+        "canceled or unavailable (no delivery attempt)": 1139,
+        "marked delivered without a delivery time": 8
+      },
+      "scored": 95901,
+      "late": 8227,
+      "outcomes": {
+        "on_time": 87674,
+        "late": 6531,
+        "not_delivered": 1696
+      }
+    },
+    "handed_to_carrier": {
+      "total": 99441,
+      "exclusions": {
+        "purchased before 2017": 329,
+        "promised after 2018-08-31 (outcome not observed)": 2064,
+        "canceled or unavailable (no delivery attempt)": 1139,
+        "marked delivered without a delivery time": 8,
+        "never handed to the carrier": 603,
+        "handover recorded before purchase": 147,
+        "delivery recorded before handover": 27,
+        "handed over after the promised day (already late: a rule, not the model)": 334
+      },
+      "scored": 94790,
+      "late": 7287,
+      "outcomes": {
+        "on_time": 87503,
+        "late": 6201,
+        "not_delivered": 1086
+      }
+    }
+  },
+  "anomalies": {
+    "handover_before_purchase": 166,
+    "delivery_before_handover": 32,
+    "approval_before_purchase": 0
+  },
+  "promise_days": {
+    "min": 2,
+    "median": 24.0
+  },
+  "censoring": {
+    "late_by_promise_month": [
+      {
+        "month": "2018-05",
+        "orders": 7840,
+        "late": 345
+      },
+      {
+        "month": "2018-06",
+        "orders": 4576,
+        "late": 323
+      },
+      {
+        "month": "2018-07",
+        "orders": 7118,
+        "late": 109
+      },
+      {
+        "month": "2018-08",
+        "orders": 9181,
+        "late": 553
+      },
+      {
+        "month": "2018-09",
+        "orders": 1948,
+        "late": 0
+      },
+      {
+        "month": "2018-10",
+        "orders": 50,
+        "late": 0
+      }
+    ]
+  },
+  "reviews": {
+    "with_delivery": 96359,
+    "before_delivery": 8320,
+    "late_rate_when_before_delivery": 0.6442307692307693,
+    "late_rate_when_after_delivery": 0.011926532559433886
+  }
+}
