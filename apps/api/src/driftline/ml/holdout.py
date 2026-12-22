@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from driftline.ml import paths
+from driftline.ml.audit import sync
 from driftline.ml.data import load_raw
 from driftline.ml.decision import Assumptions, load, sensitivity, value
 from driftline.ml.metrics import (
@@ -68,6 +69,7 @@ from driftline.ml.train import (
 REPORT = "holdout.json"
 DOCUMENT = "holdout.md"
 FIGURE = "holdout-calibration.svg"
+MODEL_CARD = "model-card.md"
 SELECTION = "selection.json"
 
 MONTHS = HOLDOUT_MONTHS
@@ -545,7 +547,7 @@ def render_figure(report: Mapping[str, Any]) -> str:
     ]
     peak = float(max([b["predicted"] for b in curves] + [b["observed"] for b in curves] + [0.1]))
     limit = math.ceil(peak * 10) / 10
-    ticks = [round(limit * i / 4, 3) for i in range(5)]
+    ticks = [round(0.1 * i, 1) for i in range(round(limit * 10) + 1)]
 
     def x(v: float, col: int) -> float:
         return left + col * (panel + gap) + v / limit * panel
@@ -636,14 +638,85 @@ def render_figure(report: Mapping[str, Any]) -> str:
     return "\n".join(out) + "\n"
 
 
+def card_blocks(report: Mapping[str, Any]) -> dict[str, str]:
+    """The model card's numbers, rendered from the holdout report."""
+    a = report["assumptions"]
+    currency = "R$" if a["currency"] == "BRL" else a["currency"]
+    moments = report["moments"]
+    headline = [
+        "| Moment | Holdout orders (late) | Recall at 50 a day: chosen | lead_time "
+        "| Difference (95% interval) | Section 8 | Brier: chosen | constant "
+        "| Calibration error: chosen |",
+        "|---|---:|---:|---:|---|---|---:|---:|---:|",
+    ]
+    decision = [
+        "| Moment | Series | Actions | Late among them | Share late "
+        "| Expected saving | Realised saving |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    shipping = [
+        "| Moment | Shipping | Orders | Late rate | Recall: chosen | Recall: lead_time |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    shift = [
+        "| Moment | Month | Late rate | Mean p: chosen | Mean p: shifted "
+        "| Brier: chosen | Brier: shifted |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for moment, m in moments.items():
+        h, t = m["headline"], m["failure_test"]
+        headline.append(
+            f"| `{moment}` | {int(h['chosen']['orders']):,} ({int(h['chosen']['late']):,}) "
+            f"| {_f(h['chosen']['recall_at_budget'])} | {_f(h['lead_time']['recall_at_budget'])} "
+            f"| {_f(t['difference'])} ({_f(t['low'])} to {_f(t['high'])}) "
+            f"| {'**fails**' if t['failed'] else 'passes'} | {_f(h['chosen']['brier'], 4)} "
+            f"| {_f(h['always_on_time']['brier'], 4)} | {_f(h['chosen']['calibration_error'])} |"
+        )
+        for name in LEARNED:
+            base = m["decisions"][name][0]
+            share = base["late_caught"] / base["actions"] if base["actions"] else None
+            decision.append(
+                f"| `{moment}` | {name} | {base['actions']:,} | {base['late_caught']:,} "
+                f"| {_f(share)} | {_money(base['expected_saving'], currency)} "
+                f"| {_money(base['realised_saving'], currency)} |"
+            )
+        for row in m["slices"]["shipping"]:
+            shipping.append(
+                f"| `{moment}` | {row['slice']} | {row['orders']:,} | {_f(row['late_rate'])} "
+                f"| {_f(row['recall_at_budget'])} | {_f(row['lead_time_recall_at_budget'])} |"
+            )
+        months = m["slices"]["month"]
+        for plain, moved in zip(months["chosen"], months["chosen_prior_shift"], strict=True):
+            shift.append(
+                f"| `{moment}` | {plain['slice']} | {_f(plain['late_rate'])} "
+                f"| {_f(plain['mean_p'])} | {_f(moved['mean_p'])} "
+                f"| {_f(plain['brier'], 4)} | {_f(moved['brier'], 4)} |"
+            )
+    return {
+        "headline": "\n".join(headline),
+        "decision": "\n".join(decision),
+        "shipping": "\n".join(shipping),
+        "shift": "\n".join(shift),
+    }
+
+
+def rendered(report: Mapping[str, Any], reports: Path) -> dict[str, str]:
+    """Every file generated from the holdout report; the model card only if it exists."""
+    files = {DOCUMENT: render_document(report), FIGURE: render_figure(report)}
+    card = reports / MODEL_CARD
+    if card.exists():
+        files[MODEL_CARD] = sync(card.read_text(encoding="utf-8"), card_blocks(report))
+    return files
+
+
 def write(report: Mapping[str, Any], reports: Path) -> None:
     """Rendered from the cleaned report, exactly as ``render`` will read it back."""
     report = clean(report)
     (reports / REPORT).write_text(
         json.dumps(report, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
     )
-    (reports / DOCUMENT).write_text(render_document(report), encoding="utf-8", newline="\n")
-    (reports / FIGURE).write_text(render_figure(report), encoding="utf-8", newline="\n")
+    for name, text in rendered(report, reports).items():
+        (reports / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -658,7 +731,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "render":
         report = json.loads((reports / REPORT).read_text(encoding="utf-8"))
-        expected = {DOCUMENT: render_document(report), FIGURE: render_figure(report)}
+        expected = rendered(report, reports)
         if args.check:
             stale = [
                 name
@@ -669,7 +742,7 @@ def main(argv: list[str] | None = None) -> int:
             for name in stale:
                 print(f"{name} does not match {REPORT}; run: python -m driftline.ml.holdout render")
             if not stale:
-                print(f"{DOCUMENT} and {FIGURE} match {REPORT}")
+                print(f"{', '.join(expected)} match {REPORT}")
             return 1 if stale else 0
         write(report, reports)
         return 0

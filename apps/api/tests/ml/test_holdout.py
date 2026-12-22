@@ -1,5 +1,6 @@
 import json
 import math
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -97,19 +98,27 @@ def test_clean_turns_non_finite_numbers_into_null() -> None:
     assert cleaned == {"a": [1.0, None], "b": [None, "x"], "c": {"d": None}}
 
 
-@pytest.fixture
-def scored_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    data = tmp_path / "data"
+@pytest.fixture(scope="module")
+def scored_reports(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Score a small world once for the whole module; it takes most of a minute."""
+    root = tmp_path_factory.mktemp("holdout")
+    data = root / "data"
     write_csvs(random_world(5, size=400), data)
-    reports = tmp_path / "reports"
+    reports = root / "reports"
     reports.mkdir()
     selection = {"moments": {m: selection_entry() for m in ("ordered", "handed_to_carrier")}}
     (reports / "selection.json").write_text(json.dumps(selection), encoding="utf-8")
-    monkeypatch.setattr(holdout, "MONTHS", MONTHS)
-    monkeypatch.setattr(holdout, "RESAMPLES", 20)
-
-    assert holdout.main(["score", "--data", str(data), "--reports", str(reports)]) == 0
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(holdout, "MONTHS", MONTHS)
+        patch.setattr(holdout, "RESAMPLES", 20)
+        assert holdout.main(["score", "--data", str(data), "--reports", str(reports)]) == 0
     return reports
+
+
+@pytest.fixture
+def scored_once(scored_reports: Path, tmp_path: Path) -> Path:
+    """A private copy of the scored reports, so a test may change them."""
+    return Path(shutil.copytree(scored_reports, tmp_path / "reports"))
 
 
 def test_scoring_writes_the_report_the_document_and_the_figure(scored_once: Path) -> None:
@@ -150,4 +159,22 @@ def test_render_check_catches_a_hand_edit(scored_once: Path) -> None:
     assert holdout.main(["render", "--check", "--reports", str(scored_once)]) == 1
 
     assert holdout.main(["render", "--reports", str(scored_once)]) == 0
+    assert holdout.main(["render", "--check", "--reports", str(scored_once)]) == 0
+
+
+def test_the_model_card_tables_are_rendered_from_the_report(scored_once: Path) -> None:
+    card = scored_once / "model-card.md"
+    names = ("headline", "decision", "shift", "shipping")
+    card.write_text(
+        "# Card\n\n"
+        + "".join(f"<!-- generated:{n} -->\nstale\n<!-- /generated:{n} -->\n\n" for n in names),
+        encoding="utf-8",
+    )
+
+    assert holdout.main(["render", "--check", "--reports", str(scored_once)]) == 1
+    assert holdout.main(["render", "--reports", str(scored_once)]) == 0
+
+    text = card.read_text(encoding="utf-8")
+    assert "stale" not in text
+    assert "| `ordered` | chosen |" in text
     assert holdout.main(["render", "--check", "--reports", str(scored_once)]) == 0

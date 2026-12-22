@@ -22,6 +22,9 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - Candidates and calibration (`driftline.ml.models`), and selection on the eight development folds exactly as the protocol says (`python -m driftline.ml.train select`). The report is `ml/reports/selection.json`, with a generated summary in `selection.md`.
 - The expected-value rule (`driftline.ml.decision`) and its business assumptions in `config/decision.toml`, fixed before the holdout.
 - A dated addendum to the validation protocol, written before the holdout was scored: the decision assumptions, the third comparison (best gradient boosting), a secondary prior-shift variant (`prior_shift`) with its development-fold result and a written prediction, and how the holdout is reported.
+- The holdout command (`python -m driftline.ml.holdout score`), committed before it ran: walk-forward monthly scoring, day-bootstrap intervals, the failure test against `lead_time`, slices, the never-delivered sensitivity, the expected-value rule with its sensitivity, and reliability diagrams. It refuses to score twice.
+- The holdout, scored once: `ml/reports/holdout.json`, with `holdout.md`, the figure and the model card's tables generated from it and checked in CI. At purchase the chosen model fails the protocol's test; at handover it passes.
+- The model card (`ml/reports/model-card.md`).
 
 ### Fixed
 

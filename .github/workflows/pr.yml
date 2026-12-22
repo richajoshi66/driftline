@@ -38,6 +38,9 @@ jobs:
       # data profile; this fails if the document no longer matches them.
       - name: Leakage audit is current
         run: uv run python -m driftline.ml.audit --check
+      # The holdout report and its figure are rendered from the committed holdout.json.
+      - name: Holdout report is current
+        run: uv run python -m driftline.ml.holdout render --check
       - name: Tests (coverage floor is set in pyproject.toml)
         run: uv run pytest
       - name: Dependency audit

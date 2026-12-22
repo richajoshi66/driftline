@@ -2,16 +2,20 @@
 
 A shipment exception control tower: predict which deliveries will be late, let agents investigate and propose a fix, and put a person in charge of the decision.
 
-Work in progress. Headline results will appear here once they are measured; nothing below is a claim about model performance yet.
+Work in progress.
+
+## Measured so far
+
+On the final holdout (May to August 2018, 23,920 orders scored at handover to the carrier, scored once), the risk model finds **44.6%** of late deliveries with 50 reviews a day, against **33.5%** for ranking by slack to the promised date. The 95% interval for the difference, from resampling days, is 0.026 to 0.168. **At purchase the model fails its pre-registered test**: 0.359 against 0.302, and the interval for the difference (−0.002 to 0.121) includes zero. Its probabilities are no better than a constant on Brier score, and the expected-value rule built on them **loses money** on the holdout, so the console (not built yet) is designed to rank orders by the score, not to trigger actions from it. Details and every caveat: [the model card](ml/reports/model-card.md).
 
 ## Where it stands
 
 | Milestone | State |
 |---|---|
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
-| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Features and model selection in review; holdout, model card and scoring service not started |
+| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Holdout and model card in review; scoring service not started |
 
-Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md) (the holdout has not been scored yet), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
+Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
 ## Data
 
