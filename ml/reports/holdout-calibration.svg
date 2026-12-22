@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="608" viewBox="0 0 760 608" role="img" aria-labelledby="title desc">
+<title id="title">Reliability diagrams on the holdout</title>
+<desc id="desc">Predicted probability of a late delivery against the observed late rate, in fifteen equal-count bins, for each moment and series. The bins are listed in holdout.json.</desc>
+<style>.surface{fill:#ffffff} .text{fill:#191919} .muted{fill:#666666} .grid{stroke:#e6e6e6} .diagonal{stroke:#666666} .ring{stroke:#ffffff} .s-chosen{stroke:#257de0;fill:#257de0} .s-chosen_prior_shift{stroke:#f47230;fill:#f47230} .s-best_gbm{stroke:#00b894;fill:#00b894} @media (prefers-color-scheme: dark){.surface{fill:#191919} .text{fill:#efefef} .muted{fill:#9c9c9c} .grid{stroke:#383838} .diagonal{stroke:#9c9c9c} .ring{stroke:#191919} .s-chosen{stroke:#338ced;fill:#338ced} .s-chosen_prior_shift{stroke:#e76624;fill:#e76624} .s-best_gbm{stroke:#00a888;fill:#00a888}} text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+<rect class="surface" width="760" height="608" rx="8"/>
+<text class="text" x="64" y="28" font-size="15" font-weight="600">Predicted against observed late rate, holdout</text>
+<text class="text" x="64" y="62.0" font-size="13" font-weight="600">ordered</text>
+<text class="muted" x="64.0" y="78.0" font-size="12">Chosen (logistic)</text>
+<line class="grid" x1="64.0" x2="264.0" y1="284.0" y2="284.0" stroke-width="1"/>
+<text class="muted" x="64.0" y="300.0" font-size="10" text-anchor="middle">0</text>
+<text class="muted" x="58.0" y="287.0" font-size="10" text-anchor="end">0</text>
+<line class="grid" x1="64.0" x2="264.0" y1="244.0" y2="244.0" stroke-width="1"/>
+<text class="muted" x="104.0" y="300.0" font-size="10" text-anchor="middle">0.1</text>
+<text class="muted" x="58.0" y="247.0" font-size="10" text-anchor="end">0.1</text>
+<line class="grid" x1="64.0" x2="264.0" y1="204.0" y2="204.0" stroke-width="1"/>
+<text class="muted" x="144.0" y="300.0" font-size="10" text-anchor="middle">0.2</text>
+<text class="muted" x="58.0" y="207.0" font-size="10" text-anchor="end">0.2</text>
+<line class="grid" x1="64.0" x2="264.0" y1="164.0" y2="164.0" stroke-width="1"/>
+<text class="muted" x="184.0" y="300.0" font-size="10" text-anchor="middle">0.3</text>
+<text class="muted" x="58.0" y="167.0" font-size="10" text-anchor="end">0.3</text>
+<line class="grid" x1="64.0" x2="264.0" y1="124.0" y2="124.0" stroke-width="1"/>
+<text class="muted" x="224.0" y="300.0" font-size="10" text-anchor="middle">0.4</text>
+<text class="muted" x="58.0" y="127.0" font-size="10" text-anchor="end">0.4</text>
+<line class="grid" x1="64.0" x2="264.0" y1="84.0" y2="84.0" stroke-width="1"/>
+<text class="muted" x="264.0" y="300.0" font-size="10" text-anchor="middle">0.5</text>
+<text class="muted" x="58.0" y="87.0" font-size="10" text-anchor="end">0.5</text>
+<line class="diagonal" x1="64.0" y1="284.0" x2="264.0" y2="84.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-chosen" points="77.7,275.1 79.1,272.3 79.9,267.7 80.7,267.0 81.6,259.6 82.8,257.1 84.2,264.7 86.5,265.0 90.8,262.9 101.1,258.9 111.2,270.0 117.1,265.5 124.1,254.3 138.5,248.4 199.7,219.5" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-chosen ring" cx="77.7" cy="275.1" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="79.1" cy="272.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="79.9" cy="267.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="80.7" cy="267.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="81.6" cy="259.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="82.8" cy="257.1" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="84.2" cy="264.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="86.5" cy="265.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="90.8" cy="262.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="101.1" cy="258.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="111.2" cy="270.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="117.1" cy="265.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="124.1" cy="254.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="138.5" cy="248.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="199.7" cy="219.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="300.0" y="78.0" font-size="12">Chosen + prior shift</text>
+<line class="grid" x1="300.0" x2="500.0" y1="284.0" y2="284.0" stroke-width="1"/>
+<text class="muted" x="300.0" y="300.0" font-size="10" text-anchor="middle">0</text>
+<line class="grid" x1="300.0" x2="500.0" y1="244.0" y2="244.0" stroke-width="1"/>
+<text class="muted" x="340.0" y="300.0" font-size="10" text-anchor="middle">0.1</text>
+<line class="grid" x1="300.0" x2="500.0" y1="204.0" y2="204.0" stroke-width="1"/>
+<text class="muted" x="380.0" y="300.0" font-size="10" text-anchor="middle">0.2</text>
+<line class="grid" x1="300.0" x2="500.0" y1="164.0" y2="164.0" stroke-width="1"/>
+<text class="muted" x="420.0" y="300.0" font-size="10" text-anchor="middle">0.3</text>
+<line class="grid" x1="300.0" x2="500.0" y1="124.0" y2="124.0" stroke-width="1"/>
+<text class="muted" x="460.0" y="300.0" font-size="10" text-anchor="middle">0.4</text>
+<line class="grid" x1="300.0" x2="500.0" y1="84.0" y2="84.0" stroke-width="1"/>
+<text class="muted" x="500.0" y="300.0" font-size="10" text-anchor="middle">0.5</text>
+<line class="diagonal" x1="300.0" y1="284.0" x2="500.0" y2="84.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-chosen_prior_shift" points="303.9,274.3 304.6,274.3 305.3,272.3 306.3,265.7 308.8,261.9 311.1,258.6 313.0,257.8 315.0,251.5 317.7,251.5 321.0,266.2 324.0,266.2 327.0,261.9 330.6,256.6 339.5,251.2 387.9,237.8" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-chosen_prior_shift ring" cx="303.9" cy="274.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="304.6" cy="274.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="305.3" cy="272.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="306.3" cy="265.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="308.8" cy="261.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="311.1" cy="258.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="313.0" cy="257.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="315.0" cy="251.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="317.7" cy="251.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="321.0" cy="266.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="324.0" cy="266.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="327.0" cy="261.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="330.6" cy="256.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="339.5" cy="251.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="387.9" cy="237.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="536.0" y="78.0" font-size="12">Best gradient boosting</text>
+<line class="grid" x1="536.0" x2="736.0" y1="284.0" y2="284.0" stroke-width="1"/>
+<text class="muted" x="536.0" y="300.0" font-size="10" text-anchor="middle">0</text>
+<line class="grid" x1="536.0" x2="736.0" y1="244.0" y2="244.0" stroke-width="1"/>
+<text class="muted" x="576.0" y="300.0" font-size="10" text-anchor="middle">0.1</text>
+<line class="grid" x1="536.0" x2="736.0" y1="204.0" y2="204.0" stroke-width="1"/>
+<text class="muted" x="616.0" y="300.0" font-size="10" text-anchor="middle">0.2</text>
+<line class="grid" x1="536.0" x2="736.0" y1="164.0" y2="164.0" stroke-width="1"/>
+<text class="muted" x="656.0" y="300.0" font-size="10" text-anchor="middle">0.3</text>
+<line class="grid" x1="536.0" x2="736.0" y1="124.0" y2="124.0" stroke-width="1"/>
+<text class="muted" x="696.0" y="300.0" font-size="10" text-anchor="middle">0.4</text>
+<line class="grid" x1="536.0" x2="736.0" y1="84.0" y2="84.0" stroke-width="1"/>
+<text class="muted" x="736.0" y="300.0" font-size="10" text-anchor="middle">0.5</text>
+<line class="diagonal" x1="536.0" y1="284.0" x2="736.0" y2="84.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-best_gbm" points="541.0,275.4 543.9,264.2 546.5,270.0 549.9,257.8 551.8,257.8 554.2,272.8 558.9,269.5 563.4,268.3 565.5,264.2 570.3,257.6 583.0,260.4 594.0,259.6 604.2,250.5 619.2,251.2 677.8,228.6" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-best_gbm ring" cx="541.0" cy="275.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="543.9" cy="264.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="546.5" cy="270.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="549.9" cy="257.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="551.8" cy="257.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="554.2" cy="272.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="558.9" cy="269.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="563.4" cy="268.3" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="565.5" cy="264.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="570.3" cy="257.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="583.0" cy="260.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="594.0" cy="259.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="604.2" cy="250.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="619.2" cy="251.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="677.8" cy="228.6" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="20.0" y="184.0" font-size="11" text-anchor="middle" transform="rotate(-90 20.0 184.0)">Observed late rate</text>
+<text class="muted" x="400.0" y="318.0" font-size="11" text-anchor="middle">Predicted probability (bin mean)</text>
+<text class="text" x="64" y="338.0" font-size="13" font-weight="600">handed_to_carrier</text>
+<text class="muted" x="64.0" y="354.0" font-size="12">Chosen (logistic)</text>
+<line class="grid" x1="64.0" x2="264.0" y1="560.0" y2="560.0" stroke-width="1"/>
+<text class="muted" x="64.0" y="576.0" font-size="10" text-anchor="middle">0</text>
+<text class="muted" x="58.0" y="563.0" font-size="10" text-anchor="end">0</text>
+<line class="grid" x1="64.0" x2="264.0" y1="520.0" y2="520.0" stroke-width="1"/>
+<text class="muted" x="104.0" y="576.0" font-size="10" text-anchor="middle">0.1</text>
+<text class="muted" x="58.0" y="523.0" font-size="10" text-anchor="end">0.1</text>
+<line class="grid" x1="64.0" x2="264.0" y1="480.0" y2="480.0" stroke-width="1"/>
+<text class="muted" x="144.0" y="576.0" font-size="10" text-anchor="middle">0.2</text>
+<text class="muted" x="58.0" y="483.0" font-size="10" text-anchor="end">0.2</text>
+<line class="grid" x1="64.0" x2="264.0" y1="440.0" y2="440.0" stroke-width="1"/>
+<text class="muted" x="184.0" y="576.0" font-size="10" text-anchor="middle">0.3</text>
+<text class="muted" x="58.0" y="443.0" font-size="10" text-anchor="end">0.3</text>
+<line class="grid" x1="64.0" x2="264.0" y1="400.0" y2="400.0" stroke-width="1"/>
+<text class="muted" x="224.0" y="576.0" font-size="10" text-anchor="middle">0.4</text>
+<text class="muted" x="58.0" y="403.0" font-size="10" text-anchor="end">0.4</text>
+<line class="grid" x1="64.0" x2="264.0" y1="360.0" y2="360.0" stroke-width="1"/>
+<text class="muted" x="264.0" y="576.0" font-size="10" text-anchor="middle">0.5</text>
+<text class="muted" x="58.0" y="363.0" font-size="10" text-anchor="end">0.5</text>
+<line class="diagonal" x1="64.0" y1="560.0" x2="264.0" y2="360.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-chosen" points="74.6,558.2 75.7,557.5 76.6,551.7 77.3,551.0 77.9,549.7 78.8,547.5 80.0,548.2 81.8,537.7 85.1,531.9 95.3,528.7 109.0,549.2 113.8,543.7 119.4,533.4 131.9,523.4 211.4,480.2" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-chosen ring" cx="74.6" cy="558.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="75.7" cy="557.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="76.6" cy="551.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="77.3" cy="551.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="77.9" cy="549.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="78.8" cy="547.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="80.0" cy="548.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="81.8" cy="537.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="85.1" cy="531.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="95.3" cy="528.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="109.0" cy="549.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="113.8" cy="543.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="119.4" cy="533.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="131.9" cy="523.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen ring" cx="211.4" cy="480.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="300.0" y="354.0" font-size="12">Chosen + prior shift</text>
+<line class="grid" x1="300.0" x2="500.0" y1="560.0" y2="560.0" stroke-width="1"/>
+<text class="muted" x="300.0" y="576.0" font-size="10" text-anchor="middle">0</text>
+<line class="grid" x1="300.0" x2="500.0" y1="520.0" y2="520.0" stroke-width="1"/>
+<text class="muted" x="340.0" y="576.0" font-size="10" text-anchor="middle">0.1</text>
+<line class="grid" x1="300.0" x2="500.0" y1="480.0" y2="480.0" stroke-width="1"/>
+<text class="muted" x="380.0" y="576.0" font-size="10" text-anchor="middle">0.2</text>
+<line class="grid" x1="300.0" x2="500.0" y1="440.0" y2="440.0" stroke-width="1"/>
+<text class="muted" x="420.0" y="576.0" font-size="10" text-anchor="middle">0.3</text>
+<line class="grid" x1="300.0" x2="500.0" y1="400.0" y2="400.0" stroke-width="1"/>
+<text class="muted" x="460.0" y="576.0" font-size="10" text-anchor="middle">0.4</text>
+<line class="grid" x1="300.0" x2="500.0" y1="360.0" y2="360.0" stroke-width="1"/>
+<text class="muted" x="500.0" y="576.0" font-size="10" text-anchor="middle">0.5</text>
+<line class="diagonal" x1="300.0" y1="560.0" x2="500.0" y2="360.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-chosen_prior_shift" points="303.2,554.7 303.9,552.0 304.4,552.7 305.4,551.0 308.1,546.7 310.4,550.2 311.9,539.2 313.7,542.7 315.8,538.2 318.4,540.7 321.1,540.9 324.2,542.7 327.8,536.7 336.4,517.8 395.5,485.7" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-chosen_prior_shift ring" cx="303.2" cy="554.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="303.9" cy="552.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="304.4" cy="552.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="305.4" cy="551.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="308.1" cy="546.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="310.4" cy="550.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="311.9" cy="539.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="313.7" cy="542.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="315.8" cy="538.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="318.4" cy="540.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="321.1" cy="540.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="324.2" cy="542.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="327.8" cy="536.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="336.4" cy="517.8" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-chosen_prior_shift ring" cx="395.5" cy="485.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="536.0" y="354.0" font-size="12">Best gradient boosting</text>
+<line class="grid" x1="536.0" x2="736.0" y1="560.0" y2="560.0" stroke-width="1"/>
+<text class="muted" x="536.0" y="576.0" font-size="10" text-anchor="middle">0</text>
+<line class="grid" x1="536.0" x2="736.0" y1="520.0" y2="520.0" stroke-width="1"/>
+<text class="muted" x="576.0" y="576.0" font-size="10" text-anchor="middle">0.1</text>
+<line class="grid" x1="536.0" x2="736.0" y1="480.0" y2="480.0" stroke-width="1"/>
+<text class="muted" x="616.0" y="576.0" font-size="10" text-anchor="middle">0.2</text>
+<line class="grid" x1="536.0" x2="736.0" y1="440.0" y2="440.0" stroke-width="1"/>
+<text class="muted" x="656.0" y="576.0" font-size="10" text-anchor="middle">0.3</text>
+<line class="grid" x1="536.0" x2="736.0" y1="400.0" y2="400.0" stroke-width="1"/>
+<text class="muted" x="696.0" y="576.0" font-size="10" text-anchor="middle">0.4</text>
+<line class="grid" x1="536.0" x2="736.0" y1="360.0" y2="360.0" stroke-width="1"/>
+<text class="muted" x="736.0" y="576.0" font-size="10" text-anchor="middle">0.5</text>
+<line class="diagonal" x1="536.0" y1="560.0" x2="736.0" y2="360.0" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline class="s-best_gbm" points="537.4,557.2 540.3,554.0 542.3,555.5 544.7,555.7 548.4,550.0 553.8,548.2 558.2,550.5 562.1,543.9 563.3,539.4 570.5,546.5 580.4,540.4 588.6,534.4 616.1,521.4 639.3,520.9 719.8,473.9" fill="none" stroke-width="2" stroke-linejoin="round" style="fill:none"/>
+<circle class="s-best_gbm ring" cx="537.4" cy="557.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="540.3" cy="554.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="542.3" cy="555.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="544.7" cy="555.7" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="548.4" cy="550.0" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="553.8" cy="548.2" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="558.2" cy="550.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="562.1" cy="543.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="563.3" cy="539.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="570.5" cy="546.5" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="580.4" cy="540.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="588.6" cy="534.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="616.1" cy="521.4" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="639.3" cy="520.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<circle class="s-best_gbm ring" cx="719.8" cy="473.9" r="4" stroke-width="2" style="paint-order:stroke"/>
+<text class="muted" x="20.0" y="460.0" font-size="11" text-anchor="middle" transform="rotate(-90 20.0 460.0)">Observed late rate</text>
+<text class="muted" x="400.0" y="594.0" font-size="11" text-anchor="middle">Predicted probability (bin mean)</text>
+</svg>

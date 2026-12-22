@@ -43,6 +43,7 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 12 | Every source column is in the registry with a kind and a reason; an unaudited column stops loading | `driftline.ml.data.read_table`, `tests/ml/test_schema_and_data.py` |
 | 13 | The leakage audit's tables match the registry and the measured data | `python -m driftline.ml.audit --check` |
 | 14 | The validation protocol is changed only by appending a dated section | Review. This rule has no automated check yet |
+| 15 | The holdout is scored once, and its reports match `holdout.json` | `holdout score` refuses an existing report; `holdout render --check` in CI |
 
 ## Commands
 
@@ -59,6 +60,7 @@ uv run python -m driftline.ml.audit             # re-measure the data and update
 uv run pytest -m data --no-cov                  # feature builder against the as-of reference, real data
 uv run python -m driftline.ml.train select      # development folds only, about an hour
 uv run python -m driftline.ml.train render      # regenerate selection.md from selection.json
+uv run python -m driftline.ml.holdout render    # regenerate holdout.md, its figure and the model card's tables
 ```
 
 ## Conventions
