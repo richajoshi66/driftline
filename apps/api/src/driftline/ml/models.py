@@ -202,3 +202,32 @@ def grid(moment: Moment) -> list[Candidate]:
         for leaf in (50, 200)
     ]
     return learned
+
+
+RATE_CLIP = 0.005
+"""Rates are clipped to [0.005, 0.995] before taking logits, so the shift stays finite."""
+
+
+def _logit(x: np.ndarray) -> np.ndarray:
+    clipped = np.clip(x, RATE_CLIP, 1 - RATE_CLIP)
+    out: np.ndarray = np.log(clipped / (1 - clipped))
+    return out
+
+
+def prior_shift(p: np.ndarray, recent_rate: np.ndarray, reference_rate: float) -> np.ndarray:
+    """Move calibrated probabilities from the calibration split's late rate to a recent one.
+
+    ``logit(p') = logit(p) + logit(recent_rate) - logit(reference_rate)``, the secondary
+    variant pre-registered in the protocol's addendum of 22 December 2026. ``recent_rate``
+    is the ``global_late_rate_14d`` feature of each order (outcomes known in the 14 days
+    before its moment); where it is missing the probability is left as it is. The shift
+    is the same for every order scored at the same instant, so it barely changes the daily
+    ranking: it changes the probabilities the expected-value rule reads.
+    """
+    p = np.asarray(p, dtype=float)
+    recent_rate = np.asarray(recent_rate, dtype=float)
+    shift = np.where(
+        np.isnan(recent_rate), 0.0, _logit(recent_rate) - _logit(np.array(reference_rate))
+    )
+    shifted: np.ndarray = 1 / (1 + np.exp(-(_logit(p) + shift)))
+    return np.where(np.isnan(recent_rate), p, shifted)

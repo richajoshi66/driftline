@@ -73,3 +73,37 @@ The three amounts are business assumptions, kept in a configuration file, stated
 ## 8. What would count as failure
 
 The chosen model fails if, on the holdout, the 95% bootstrap interval for its recall inside the review budget minus `lead_time`'s includes zero (the same resampled days for both). That result would be published as it is.
+
+## Addendum, 22 December 2026: before the holdout is scored
+
+Written after model selection on the development folds ([selection.md](selection.md)) and before any holdout order was scored. The commit that adds this section is the evidence. Nothing above is changed. The primary result and the failure criterion of section 8 stay exactly as they were.
+
+### A. The expected-value assumptions are fixed
+
+Section 7 asked for three business assumptions to be set before the holdout. They are in [`config/decision.toml`](../../config/decision.toml): a late delivery costs **R$40**, an intervention recovers **30%** of that cost, and an intervention costs **R$3**. These are assumptions: nothing in the Olist data prices a late delivery. The threshold follows from them: act when P(late) > 3 / (40 × 0.3) = **0.25**. The rule is `driftline.ml.decision`.
+
+Reported on the holdout for each model: actions, late orders among them, the saving the model expects (the sum over acted orders of p × 40 × 0.3 − 3) and the saving realised against the outcomes (the same with the outcome in place of p), for the base case and with each assumption halved and doubled, one at a time. A recovered share is capped at 1.
+
+### B. "The three baselines" in section 6
+
+Section 5 defines two baselines, `always_on_time` and `lead_time`, and section 6 says "the three baselines". The holdout scores those two and, as the third comparison, the **best gradient-boosting configuration**, chosen by the rule of section 6 restricted to that family (`choose(results, family="gbm")`) on the same development results. At `ordered` that is `gbm(learning_rate=0.05,max_leaf_nodes=15,min_samples_leaf=50)/isotonic`; at `handed_to_carrier`, `gbm(learning_rate=0.05,max_leaf_nodes=15,min_samples_leaf=200)/isotonic`. It is reported because on the development folds it had a better Brier score and calibration error than the chosen logistic model, though lower recall.
+
+### C. A secondary variant: prior shift to the recent late rate
+
+On the development folds the chosen model's mean probability follows the late rate of its calibration split, which lags the month being scored: in March 2018 at `ordered`, 7.2% predicted against 20.8% observed. This variant tries to correct that and is reported **beside** the primary result, never instead of it:
+
+> logit(p′) = logit(p) + logit(r) − logit(r₀)
+
+where p is the chosen configuration's calibrated probability, r is the order's `global_late_rate_14d` feature (the late rate of every outcome known in the 14 days before its moment; if it is missing, p is kept), r₀ is the late rate of the calibration split, and rates are clipped to [0.005, 0.995]. The code is `driftline.ml.models.prior_shift`. Nothing in it was tuned: the 14-day window is the existing feature's.
+
+**Measured on the development folds before writing this section, it does not help on average.** Mean Brier went from 0.0958 to 0.0970 at `ordered` and from 0.0868 to 0.0870 at `handed_to_carrier`; mean calibration error from 0.065 to 0.067 and from 0.064 to 0.063. Recall was unchanged, as expected from a shift that is almost the same for every order of a day. It helped while the late rate rose into the March 2018 surge (Brier 0.178 to 0.173 at `ordered`) and hurt after the turn in April (0.061 to 0.071). The reason: a label is known only at the end of the promised day, so the freshest known outcomes belong to orders placed about three weeks earlier. A correction driven by outcomes cannot move faster than that, and overshoots at turning points.
+
+**Prediction, written before scoring:** on the holdout the variant will hurt most in June 2018, when the late rate falls sharply after the truckers' strike while the recent known outcomes are still the strike's.
+
+### D. How the holdout is reported
+
+- **Headline:** every holdout order scored by its month's model (section 3), pooled across the months. Recall inside the budget, with a 95% interval from 1,000 bootstrap resamples of days (seed 0), and the same for every other metric of section 4.
+- **Failure criterion (section 8):** the paired bootstrap of the chosen configuration's recall minus `lead_time`'s, on the same resampled days. Applied to the primary result only.
+- **Slices:** the review list is the pooled daily top 50. A slice's recall is the share of its late orders that were on that list. Each slice also reports its order count, late rate, mean predicted probability, and Brier score. Regions are Brazil's five official regions by the customer's state. The ten largest categories are the ten with the most holdout orders.
+- **Sensitivity:** the headline metrics with never-delivered orders removed from the evaluation set (the models are not refitted).
+- **Once:** the holdout command refuses to run without a committed `selection.json`, and refuses to overwrite an existing holdout report.

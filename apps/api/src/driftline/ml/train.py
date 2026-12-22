@@ -161,10 +161,16 @@ def evaluate_fold(
             }
 
 
-def choose(results: list[dict[str, Any]]) -> dict[str, Any]:
-    """The protocol's rule: best mean recall; within half a point of it, lowest mean Brier."""
+def choose(results: list[dict[str, Any]], family: str | None = None) -> dict[str, Any]:
+    """The protocol's rule: best mean recall; within half a point of it, lowest mean Brier.
+
+    ``family`` restricts the rule to one candidate, as the addendum of 22 December 2026
+    does to pick the best gradient-boosting configuration for the holdout comparison.
+    """
     frame = pd.DataFrame(results)
     learned = frame[~frame["candidate"].isin(["always_on_time", "lead_time"])]
+    if family is not None:
+        learned = learned[learned["candidate"] == family]
     means = learned.groupby("configuration")[["recall_at_budget", "brier"]].mean()
     best = means["recall_at_budget"].max()
     contenders = means[means["recall_at_budget"] >= best - TIE_MARGIN]
