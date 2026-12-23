@@ -1,0 +1,381 @@
+{
+ "version": "handed_to_carrier@2018-06",
+ "moment": "handed_to_carrier",
+ "configuration": "logistic(C=0.1)/sigmoid",
+ "month": "2018-06",
+ "cutoff": "2018-05-25",
+ "in_service_from": "2018-06-01",
+ "trained_rows": 61259,
+ "calibration_rows": 10811,
+ "intercept": -2.7931234488799284,
+ "numeric": [
+  {
+   "name": "promise_days",
+   "median": 21.63652777777778,
+   "mean": 22.36998513445946,
+   "scale": 7.740306112207557,
+   "weight": -0.794403027929222,
+   "missing": null
+  },
+  {
+   "name": "purchase_hour",
+   "median": 15.0,
+   "mean": 14.780734259455754,
+   "scale": 5.375088112687236,
+   "weight": 0.014738666909533883,
+   "missing": null
+  },
+  {
+   "name": "purchase_weekday",
+   "median": 3.0,
+   "mean": 2.7916061313439657,
+   "scale": 1.9661496701058396,
+   "weight": -0.0436786448803226,
+   "missing": null
+  },
+  {
+   "name": "n_items",
+   "median": 1.0,
+   "mean": 1.1396039765585464,
+   "scale": 0.5357965360267569,
+   "weight": -0.14027689606315014,
+   "missing": null
+  },
+  {
+   "name": "n_sellers",
+   "median": 1.0,
+   "mean": 1.0111167338676765,
+   "scale": 0.11075393622353066,
+   "weight": -0.14408972813789755,
+   "missing": null
+  },
+  {
+   "name": "total_price",
+   "median": 84.99,
+   "mean": 134.85994547739924,
+   "scale": 203.87311634276253,
+   "weight": -0.007371727893691141,
+   "missing": null
+  },
+  {
+   "name": "total_freight",
+   "median": 16.63,
+   "mean": 22.050383943583803,
+   "scale": 19.55704718378715,
+   "weight": 0.059498038354827774,
+   "missing": null
+  },
+  {
+   "name": "freight_share",
+   "median": 0.18311633767324656,
+   "mean": 0.20851493531865894,
+   "scale": 0.12446380534659277,
+   "weight": 0.006075260591072008,
+   "missing": null
+  },
+  {
+   "name": "weight_kg",
+   "median": 0.8,
+   "mean": 2.4545225354641764,
+   "scale": 4.885597704038166,
+   "weight": 0.042259570683756825,
+   "missing": {
+    "mean": 0.0002611861114285248,
+    "scale": 0.016159142713761815,
+    "weight": -0.03616592056473989
+   }
+  },
+  {
+   "name": "volume_l",
+   "median": 7.776,
+   "mean": 18.098661127344553,
+   "scale": 31.392297228955098,
+   "weight": -0.011935170772874861,
+   "missing": {
+    "mean": 0.0002611861114285248,
+    "scale": 0.016159142713761815,
+    "weight": -0.03616592056473989
+   }
+  },
+  {
+   "name": "limit_days",
+   "median": 6.014085648148148,
+   "mean": 6.921008870087419,
+   "scale": 6.783090402634427,
+   "weight": 0.07268324612544264,
+   "missing": null
+  },
+  {
+   "name": "installments",
+   "median": 2.0,
+   "mean": 2.998498179859286,
+   "scale": 2.7702347768362716,
+   "weight": 0.04200867568470676,
+   "missing": null
+  },
+  {
+   "name": "same_state",
+   "median": 0.0,
+   "mean": 0.33400806412119033,
+   "scale": 0.47164253118564825,
+   "weight": -0.3504019483980523,
+   "missing": null
+  },
+  {
+   "name": "distance_km",
+   "median": 454.86581648282424,
+   "mean": 621.2311108192052,
+   "scale": 596.9527967911132,
+   "weight": 0.3845032254265613,
+   "missing": {
+    "mean": 0.005256370492499061,
+    "scale": 0.07231003430883327,
+    "weight": 0.04401542495581309
+   }
+  },
+  {
+   "name": "approval_hours",
+   "median": 0.30083333333333334,
+   "mean": 9.68921502690761,
+   "scale": 19.806433501738482,
+   "weight": -0.0011394800058625583,
+   "missing": {
+    "mean": 0.0022364060791067435,
+    "scale": 0.04723774515105562,
+    "weight": 0.010788617316460757
+   }
+  },
+  {
+   "name": "handover_days",
+   "median": 2.44056712962963,
+   "mean": 3.3420647555642615,
+   "scale": 3.1727151310220014,
+   "weight": 0.21326788523173681,
+   "missing": null
+  },
+  {
+   "name": "handover_vs_limit_days",
+   "median": -3.49880787037037,
+   "mean": -3.578944114523157,
+   "scale": 6.94715754532255,
+   "weight": 0.026431128992290866,
+   "missing": null
+  },
+  {
+   "name": "seller_known_90d",
+   "median": 23.0,
+   "mean": 64.79637277787754,
+   "scale": 98.3410267395168,
+   "weight": 0.0017006361656897893,
+   "missing": null
+  },
+  {
+   "name": "seller_late_rate_90d",
+   "median": 0.063992488992489,
+   "mean": 0.07059681125113737,
+   "scale": 0.035221064623567465,
+   "weight": 0.15934880670249235,
+   "missing": null
+  },
+  {
+   "name": "seller_orders_30d",
+   "median": 15.0,
+   "mean": 32.903116276791984,
+   "scale": 44.253533121877666,
+   "weight": 0.032547490758430386,
+   "missing": null
+  },
+  {
+   "name": "seller_handover_days_60d",
+   "median": 2.788257650914059,
+   "mean": 3.283788068069991,
+   "scale": 2.1587332669764354,
+   "weight": -0.06162680704251984,
+   "missing": null
+  },
+  {
+   "name": "dest_late_rate_30d",
+   "median": 0.056272747979119506,
+   "mean": 0.07317809378299091,
+   "scale": 0.051443670809079994,
+   "weight": -0.116946405672716,
+   "missing": null
+  },
+  {
+   "name": "lane_late_rate_90d",
+   "median": 0.0626886856498417,
+   "mean": 0.07435058592693389,
+   "scale": 0.048336858899100534,
+   "weight": 0.3166077443616138,
+   "missing": null
+  },
+  {
+   "name": "global_late_rate_14d",
+   "median": 0.06388489208633094,
+   "mean": 0.07282501575639484,
+   "scale": 0.03451875730225741,
+   "weight": 0.1258813077075927,
+   "missing": null
+  },
+  {
+   "name": "global_orders_7d",
+   "median": 1076.0,
+   "mean": 1284.535660066276,
+   "scale": 616.5873494199676,
+   "weight": 0.2847045860759614,
+   "missing": null
+  },
+  {
+   "name": "global_handover_hours_7d",
+   "median": 81.06192009505861,
+   "mean": 82.24479472953345,
+   "scale": 9.60033188101487,
+   "weight": 0.05640937611721759,
+   "missing": null
+  },
+  {
+   "name": "global_transit_days_14d",
+   "median": 8.98340211272438,
+   "mean": 9.513442478758389,
+   "scale": 1.7597352574154825,
+   "weight": 0.00258890330308908,
+   "missing": null
+  },
+  {
+   "name": "global_throughput_7d",
+   "median": 0.9312638580931264,
+   "mean": 0.9257590794986036,
+   "scale": 0.18711107352436634,
+   "weight": -0.18284770214714924,
+   "missing": null
+  }
+ ],
+ "categorical": [
+  {
+   "name": "category",
+   "weights": {
+    "agro_industry_and_commerce": -0.22078675287072447,
+    "air_conditioning": -0.2869037465526771,
+    "art": -0.25754960401309673,
+    "audio": 0.40478985971537734,
+    "auto": 0.1424572662062722,
+    "baby": 0.2555051259514829,
+    "bed_bath_table": 0.23329509562805328,
+    "books_general_interest": -0.02724454443196494,
+    "books_technical": -0.14631064022008908,
+    "christmas_supplies": 0.06503594885511015,
+    "computers": -0.04914289475133203,
+    "computers_accessories": 0.05380292261445374,
+    "consoles_games": -0.08673969711821106,
+    "construction_tools_construction": 0.2163845210310758,
+    "construction_tools_safety": -0.24093751971831534,
+    "cool_stuff": -0.02218561382598079,
+    "costruction_tools_garden": -0.14501373480424132,
+    "drinks": 0.02371969510101913,
+    "electronics": 0.018457888200091692,
+    "fashion_bags_accessories": 0.043715145305916844,
+    "fashion_male_clothing": -0.1650210879473124,
+    "fashion_shoes": -0.16706198772060366,
+    "fashion_underwear_beach": 0.060474063241075314,
+    "fixed_telephony": -0.1714332488119587,
+    "food": 0.033837760795534945,
+    "food_drink": -0.1476974725254817,
+    "furniture_bedroom": -0.05185261341528339,
+    "furniture_decor": 0.17572582124273275,
+    "furniture_living_room": -0.17824113549325088,
+    "garden_tools": -0.09163149016267658,
+    "health_beauty": 0.15271472306442024,
+    "home_appliances": -0.4231547908801196,
+    "home_appliances_2": 0.18554043907269788,
+    "home_confort": 0.4230697988232843,
+    "home_construction": 0.018703500527168144,
+    "housewares": -0.015682420363311002,
+    "industry_commerce_and_business": 0.04536990318841499,
+    "kitchen_dining_laundry_garden_furniture": -0.18034063397679623,
+    "luggage_accessories": -0.0796779099690503,
+    "market_place": -0.4136949430276834,
+    "musical_instruments": 0.1309378625185838,
+    "office_furniture": -0.3592159813333644,
+    "perfumery": 0.17005258966547884,
+    "pet_shop": -0.08229905604170676,
+    "signaling_and_security": 0.15636129706743424,
+    "small_appliances": -0.11310501270513496,
+    "sports_leisure": 0.21478749533596894,
+    "stationery": 0.08101232434897629,
+    "tablets_printing_image": -0.12211487560143235,
+    "telephony": -0.11863515601026488,
+    "toys": 0.011321554014352057,
+    "unknown": 0.0888195859959059,
+    "watches_gifts": 0.20547905086140136
+   },
+   "infrequent": 0.13459101938110077,
+   "reference": 0.07910920868369875
+  },
+  {
+   "name": "payment_type",
+   "weights": {
+    "boleto": -0.20668262881174218,
+    "credit_card": -0.15175644052902723,
+    "debit_card": -0.13973091287605557,
+    "voucher": -0.11954232432186099
+   },
+   "infrequent": null,
+   "reference": -0.16245348855383684
+  },
+  {
+   "name": "customer_state",
+   "weights": {
+    "AC": -0.13072184745166496,
+    "AL": 0.5960214595145119,
+    "AM": 0.0047272163385719485,
+    "BA": 0.14929289647791247,
+    "CE": 0.11011032803958068,
+    "DF": -0.433484989942316,
+    "ES": -0.13386892514570659,
+    "GO": -0.008071386267535605,
+    "MA": -0.02826415215947903,
+    "MG": -0.46781953010310134,
+    "MS": -0.04529920890181163,
+    "MT": 0.13366799666101922,
+    "PA": 0.2543451884491204,
+    "PB": -0.011261362131227803,
+    "PE": -0.2646449804788174,
+    "PI": -0.2659598133109248,
+    "PR": -0.47252350311221375,
+    "RJ": 0.4813994706385554,
+    "RN": -0.2654177135158618,
+    "RO": -0.20981217968747548,
+    "RS": 0.015875986203333567,
+    "SC": 0.21942742618483246,
+    "SE": 0.33435473637210167,
+    "SP": -0.39596873459282345,
+    "TO": -0.011650489547254629
+   },
+   "infrequent": 0.2278338049299984,
+   "reference": -0.16762358085118848
+  },
+  {
+   "name": "seller_state",
+   "weights": {
+    "BA": -0.11301578671338387,
+    "CE": 0.072426546933241,
+    "DF": 0.07217173392240937,
+    "ES": 0.17331947885086907,
+    "GO": 0.023164539611645045,
+    "MG": 0.10313248532990729,
+    "MT": -0.2149744344901193,
+    "PE": -0.45124018803145843,
+    "PR": -0.04886336165133536,
+    "RJ": 0.22636988075196698,
+    "RS": -0.5546889254826949,
+    "SC": 0.06614683814048096,
+    "SP": 0.2786226452906343
+   },
+   "infrequent": -0.25028375900084954,
+   "reference": 0.20133492572944206
+  }
+ ],
+ "calibration_slope": 6.279335985874525,
+ "calibration_intercept": -3.682180091682736,
+ "format": 1
+}

@@ -1,0 +1,252 @@
+{
+ "format": 1,
+ "licence": "Trained on the Brazilian E-Commerce Public Dataset by Olist, under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Shared under the same licence.",
+ "model_card": "ml/reports/model-card.md",
+ "protocol": "ml/reports/protocol.md",
+ "metrics": {
+  "ordered": {
+   "source": "ml/reports/holdout.json",
+   "recall_at_budget": 0.3593073593073593,
+   "recall_at_budget_low": 0.317206980179047,
+   "recall_at_budget_high": 0.4074751690398301,
+   "lead_time_recall_at_budget": 0.30158730158730157,
+   "difference": 0.05772005772005773,
+   "difference_low": -0.0024054854556756,
+   "difference_high": 0.12108172881551453,
+   "passes_protocol_test": false,
+   "brier": 0.059362445509984506,
+   "calibration_error": 0.0423658923516696
+  },
+  "handed_to_carrier": {
+   "source": "ml/reports/holdout.json",
+   "recall_at_budget": 0.44625407166123776,
+   "recall_at_budget_low": 0.3994044880436057,
+   "recall_at_budget_high": 0.4888226345640987,
+   "lead_time_recall_at_budget": 0.3346905537459283,
+   "difference": 0.11156351791530944,
+   "difference_low": 0.02629597173031437,
+   "difference_high": 0.16832442289952942,
+   "passes_protocol_test": true,
+   "brier": 0.05016564483478022,
+   "calibration_error": 0.04061068518224581
+  }
+ },
+ "models": [
+  {
+   "version": "ordered@2017-09",
+   "moment": "ordered",
+   "month": "2017-09",
+   "in_service_from": "2017-09-01",
+   "file": "ordered/2017-09.json",
+   "sha256": "2fc2715dfc817456e12f56ae9739aad3ff4e9549f880fb35c2232c5bf2f351cb",
+   "largest_difference_from_sklearn": 1.4432899320127035e-15
+  },
+  {
+   "version": "ordered@2017-10",
+   "moment": "ordered",
+   "month": "2017-10",
+   "in_service_from": "2017-10-01",
+   "file": "ordered/2017-10.json",
+   "sha256": "db09246f4fe1c4e6c434e49be5916f030f12a0df5e8632d7d19aac83e1ca6d20",
+   "largest_difference_from_sklearn": 1.2212453270876722e-15
+  },
+  {
+   "version": "ordered@2017-11",
+   "moment": "ordered",
+   "month": "2017-11",
+   "in_service_from": "2017-11-01",
+   "file": "ordered/2017-11.json",
+   "sha256": "cc44f34be1c0fc56416a13e04bc82a9898f95c5846f2de4f719e2a4bef28ff62",
+   "largest_difference_from_sklearn": 1.4432899320127035e-15
+  },
+  {
+   "version": "ordered@2017-12",
+   "moment": "ordered",
+   "month": "2017-12",
+   "in_service_from": "2017-12-01",
+   "file": "ordered/2017-12.json",
+   "sha256": "49a75aa55edc6333a236fcc1e6d1d5d77e4ef41c082808d85279dbda18701f9f",
+   "largest_difference_from_sklearn": 1.3322676295501878e-15
+  },
+  {
+   "version": "ordered@2018-01",
+   "moment": "ordered",
+   "month": "2018-01",
+   "in_service_from": "2018-01-01",
+   "file": "ordered/2018-01.json",
+   "sha256": "0be8405018459a0d6920d45f9c62a86c1976cd9377c556013356f3b0ae03384f",
+   "largest_difference_from_sklearn": 7.771561172376096e-16
+  },
+  {
+   "version": "ordered@2018-02",
+   "moment": "ordered",
+   "month": "2018-02",
+   "in_service_from": "2018-02-01",
+   "file": "ordered/2018-02.json",
+   "sha256": "e6c48c8e158891747b1dc751c7a91a86fcbf0d51067a73bf8f3c4625795b27d2",
+   "largest_difference_from_sklearn": 8.881784197001252e-16
+  },
+  {
+   "version": "ordered@2018-03",
+   "moment": "ordered",
+   "month": "2018-03",
+   "in_service_from": "2018-03-01",
+   "file": "ordered/2018-03.json",
+   "sha256": "4a462fc5de86c51cd7f745d294a24fea11c05001fbbee9054aa5c7e5d4e73d65",
+   "largest_difference_from_sklearn": 6.661338147750939e-16
+  },
+  {
+   "version": "ordered@2018-04",
+   "moment": "ordered",
+   "month": "2018-04",
+   "in_service_from": "2018-04-01",
+   "file": "ordered/2018-04.json",
+   "sha256": "47f15a4de619a58225a9c9683a8da172c3212aa3dd77fc8423ef769573a36559",
+   "largest_difference_from_sklearn": 1.3322676295501878e-15
+  },
+  {
+   "version": "ordered@2018-05",
+   "moment": "ordered",
+   "month": "2018-05",
+   "in_service_from": "2018-05-01",
+   "file": "ordered/2018-05.json",
+   "sha256": "2c2399b9cfa4ee7749e8f1564a320ff10e749a314c92141a7a20f4470c08f304",
+   "largest_difference_from_sklearn": 9.992007221626409e-16
+  },
+  {
+   "version": "ordered@2018-06",
+   "moment": "ordered",
+   "month": "2018-06",
+   "in_service_from": "2018-06-01",
+   "file": "ordered/2018-06.json",
+   "sha256": "7b4d832512dd738149d3499c6a7a92736c781efd2a334c78f29fb81f03072852",
+   "largest_difference_from_sklearn": 9.43689570931383e-16
+  },
+  {
+   "version": "ordered@2018-07",
+   "moment": "ordered",
+   "month": "2018-07",
+   "in_service_from": "2018-07-01",
+   "file": "ordered/2018-07.json",
+   "sha256": "b5dfd808c2dcc15b745578776d495d0afb0ef7be526c2df1f80a8be71bbfb17f",
+   "largest_difference_from_sklearn": 7.216449660063518e-16
+  },
+  {
+   "version": "ordered@2018-08",
+   "moment": "ordered",
+   "month": "2018-08",
+   "in_service_from": "2018-08-01",
+   "file": "ordered/2018-08.json",
+   "sha256": "ba62fb11e79f325bce1eb985fb95fc9631112b38506df695f82d13f4b0683348",
+   "largest_difference_from_sklearn": 7.771561172376096e-16
+  },
+  {
+   "version": "handed_to_carrier@2017-09",
+   "moment": "handed_to_carrier",
+   "month": "2017-09",
+   "in_service_from": "2017-09-01",
+   "file": "handed_to_carrier/2017-09.json",
+   "sha256": "56eaa886793a87e2daf8fe9b33a103757c5d0bea5b6317bd1ea27ee51edffb72",
+   "largest_difference_from_sklearn": 1.7763568394002505e-15
+  },
+  {
+   "version": "handed_to_carrier@2017-10",
+   "moment": "handed_to_carrier",
+   "month": "2017-10",
+   "in_service_from": "2017-10-01",
+   "file": "handed_to_carrier/2017-10.json",
+   "sha256": "53ca4ce9c97286e126505019b260899b3ad71ba1ca2a5ad8b24d854bd8908774",
+   "largest_difference_from_sklearn": 1.1102230246251565e-15
+  },
+  {
+   "version": "handed_to_carrier@2017-11",
+   "moment": "handed_to_carrier",
+   "month": "2017-11",
+   "in_service_from": "2017-11-01",
+   "file": "handed_to_carrier/2017-11.json",
+   "sha256": "c7fd4c07cb19472ca5dadde6942d22b2205519fbd62c7c9f6d2659d631e1cf45",
+   "largest_difference_from_sklearn": 2.9976021664879227e-15
+  },
+  {
+   "version": "handed_to_carrier@2017-12",
+   "moment": "handed_to_carrier",
+   "month": "2017-12",
+   "in_service_from": "2017-12-01",
+   "file": "handed_to_carrier/2017-12.json",
+   "sha256": "9c354f0c96a86d36ba8b9769e3af382bb2013d597814938bb4775a045aca5a2e",
+   "largest_difference_from_sklearn": 1.4988010832439613e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-01",
+   "moment": "handed_to_carrier",
+   "month": "2018-01",
+   "in_service_from": "2018-01-01",
+   "file": "handed_to_carrier/2018-01.json",
+   "sha256": "f55eb4ef41cae0269779e4373724a03383da57d97a8635c443163240a3fbed8b",
+   "largest_difference_from_sklearn": 2.886579864025407e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-02",
+   "moment": "handed_to_carrier",
+   "month": "2018-02",
+   "in_service_from": "2018-02-01",
+   "file": "handed_to_carrier/2018-02.json",
+   "sha256": "23eed999c0733132480b0837f2ee757da6a5efe87e73a03b653e4c7b951eb93a",
+   "largest_difference_from_sklearn": 1.1657341758564144e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-03",
+   "moment": "handed_to_carrier",
+   "month": "2018-03",
+   "in_service_from": "2018-03-01",
+   "file": "handed_to_carrier/2018-03.json",
+   "sha256": "727b20e637729fc778a37e4597f97fc66f53665211e35f3674419f240f4f409c",
+   "largest_difference_from_sklearn": 6.106226635438361e-16
+  },
+  {
+   "version": "handed_to_carrier@2018-04",
+   "moment": "handed_to_carrier",
+   "month": "2018-04",
+   "in_service_from": "2018-04-01",
+   "file": "handed_to_carrier/2018-04.json",
+   "sha256": "c023214358cde697049f36f32649d0c6c26bde426add07b44fc0ae11c2396fb9",
+   "largest_difference_from_sklearn": 1.2212453270876722e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-05",
+   "moment": "handed_to_carrier",
+   "month": "2018-05",
+   "in_service_from": "2018-05-01",
+   "file": "handed_to_carrier/2018-05.json",
+   "sha256": "47eb76a06de79ca29f8dcb236fb9c3ddb812447b26e555cbefa7d1c9837cabdd",
+   "largest_difference_from_sklearn": 1.2212453270876722e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-06",
+   "moment": "handed_to_carrier",
+   "month": "2018-06",
+   "in_service_from": "2018-06-01",
+   "file": "handed_to_carrier/2018-06.json",
+   "sha256": "f5b1eae1bb963278cd5c6bff1708b404173920e7de01f65f2f96cfbfeb1b7770",
+   "largest_difference_from_sklearn": 1.1102230246251565e-15
+  },
+  {
+   "version": "handed_to_carrier@2018-07",
+   "moment": "handed_to_carrier",
+   "month": "2018-07",
+   "in_service_from": "2018-07-01",
+   "file": "handed_to_carrier/2018-07.json",
+   "sha256": "7af774935ddcead8a78e45528ad0a923991b2f779c1b5399caf1f876cbfac3e5",
+   "largest_difference_from_sklearn": 9.992007221626409e-16
+  },
+  {
+   "version": "handed_to_carrier@2018-08",
+   "moment": "handed_to_carrier",
+   "month": "2018-08",
+   "in_service_from": "2018-08-01",
+   "file": "handed_to_carrier/2018-08.json",
+   "sha256": "b420ba26505f29c7725a7c2aa3addbe6ef791eff55ad0b045057c4bfc800040a",
+   "largest_difference_from_sklearn": 1.1102230246251565e-15
+  }
+ ]
+}

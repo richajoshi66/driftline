@@ -25,6 +25,9 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The holdout command (`python -m driftline.ml.holdout score`), committed before it ran: walk-forward monthly scoring, day-bootstrap intervals, the failure test against `lead_time`, slices, the never-delivered sensitivity, the expected-value rule with its sensitivity, and reliability diagrams. It refuses to score twice.
 - The holdout, scored once: `ml/reports/holdout.json`, with `holdout.md`, the figure and the model card's tables generated from it and checked in CI. At purchase the chosen model fails the protocol's test; at handover it passes.
 - The model card (`ml/reports/model-card.md`).
+- Model release (`python -m driftline.ml.release`): the chosen model for each moment and month, trained as the walk-forward evaluation trained it, exported as JSON numbers, verified against scikit-learn, with a SHA-256 manifest checked in CI. Decision record 3.
+- The scorer (`driftline.ml.artefact`) with exact per-feature contributions to the log-odds.
+- `GET /api/v1/models/current?moment=&at=`: the model in service at an instant, with its holdout result. The API refuses to start if an artefact differs from its manifest.
 
 ### Fixed
 

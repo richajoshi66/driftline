@@ -41,6 +41,9 @@ jobs:
       # The holdout report and its figure are rendered from the committed holdout.json.
       - name: Holdout report is current
         run: uv run python -m driftline.ml.holdout render --check
+      # Every released model artefact matches the SHA-256 recorded when it was released.
+      - name: Model artefacts match their manifest
+        run: uv run python -m driftline.ml.release --check
       - name: Tests (coverage floor is set in pyproject.toml)
         run: uv run pytest
       - name: Dependency audit

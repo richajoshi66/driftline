@@ -14,6 +14,8 @@ from driftline.core.errors import UnhandledErrorMiddleware, register_error_handl
 from driftline.core.logs import configure_logging
 from driftline.core.settings import Settings, get_settings
 from driftline.features.health import router as health_router
+from driftline.features.models import load_registry
+from driftline.features.models import router as models_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -23,6 +25,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Driftline API", version=__version__, redoc_url=None)
     app.state.settings = settings
+    # Fails start-up if any released artefact differs from its manifest.
+    app.state.models = load_registry(settings.models_dir)
 
     register_error_handlers(app)
     # The last middleware added is the outermost, so the correlation id is set
@@ -38,4 +42,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.include_router(health_router)
+    app.include_router(models_router)
     return app
