@@ -13,7 +13,7 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | Milestone | State |
 |---|---|
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
-| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Holdout and model card in review; scoring service not started |
+| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Scoring service in review |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 

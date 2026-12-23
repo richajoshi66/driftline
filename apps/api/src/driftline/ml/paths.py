@@ -22,3 +22,8 @@ def raw_dir() -> Path:
 
 def reports_dir() -> Path:
     return repo_root() / "ml" / "reports"
+
+
+def models_dir() -> Path:
+    """Released model artefacts and their manifest."""
+    return repo_root() / "ml" / "models"

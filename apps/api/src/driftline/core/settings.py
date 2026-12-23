@@ -8,6 +8,7 @@ stops start-up instead of surfacing later as a confusing runtime error.
 """
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr
@@ -37,6 +38,10 @@ class Settings(BaseSettings):
 
     # Browser origins allowed to call the API (the operations console in development).
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+    # Released model artefacts and their manifest. Unset means ``ml/models`` in this
+    # checkout; a container image sets it to where the artefacts were copied.
+    models_dir: Path | None = None
 
 
 @lru_cache

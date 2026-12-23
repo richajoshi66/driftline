@@ -62,7 +62,7 @@ flowchart TB
       SIM["Replay clock<br/>historical orders as live events"]
     end
     SIM -->|"shipment events"| BUS["Event log<br/>(PostgreSQL outbox)"]
-    BUS --> SCORE["Risk scorer<br/>calibrated gradient boosting"]
+    BUS --> SCORE["Risk scorer<br/>calibrated logistic regression"]
     SCORE -->|"risk.updated"| BUS
     SCORE -->|"above threshold"| CASE["Case opened"]
     CASE --> T
@@ -190,8 +190,8 @@ Under `/api/v1`. Guests get a signed session cookie; write endpoints require the
 
 | Layer | Choice | Reason |
 |---|---|---|
-| ML | scikit-learn histogram gradient boosting, isotonic calibration, SHAP for explanations | Strong on tabular data, small artefact, fast on CPU |
-| Experiment tracking | Metrics and model cards committed; artefacts in object storage with a version table | A registry without hosting one |
+| ML | scikit-learn; logistic regression with sigmoid calibration, chosen over gradient boosting by the validation protocol; exact log-odds contributions for explanations ([ADR 3](adr/0003-serve-the-model-as-numbers-with-exact-explanations.md)) | Chosen on evidence, small artefact, fast on CPU |
+| Experiment tracking | Metrics and model cards committed; artefacts committed as JSON with a SHA-256 manifest, one per moment and month | A registry without hosting one |
 | Orchestration | LangGraph with the PostgreSQL checkpointer | Durable state and human interrupts are exactly what it is for. Pinned in the lockfile |
 | API | FastAPI, SQLAlchemy 2 async, Alembic | |
 | Data | PostgreSQL on Neon with pgvector | Events, queue, memory and checkpoints in one store |

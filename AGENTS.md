@@ -18,6 +18,7 @@ apps/api/
     ├── unit/  api/  ml/
     └── guardrails/  # the architecture rules and their canaries
 ml/
+├── models/          # released artefacts (JSON, one per moment and month) and their manifest
 ├── notebooks/       # exploration, executed and committed with outputs
 └── reports/         # leakage audit, validation protocol, data profile, model selection
 config/             # business assumptions for the expected-value rule
@@ -44,6 +45,7 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 13 | The leakage audit's tables match the registry and the measured data | `python -m driftline.ml.audit --check` |
 | 14 | The validation protocol is changed only by appending a dated section | Review. This rule has no automated check yet |
 | 15 | The holdout is scored once, and its reports match `holdout.json` | `holdout score` refuses an existing report; `holdout render --check` in CI |
+| 16 | A model is served only if it is a released artefact, unchanged | The release refuses an export that differs from scikit-learn; `release --check` in CI; the API refuses to start on a SHA-256 mismatch |
 
 ## Commands
 
@@ -61,6 +63,7 @@ uv run pytest -m data --no-cov                  # feature builder against the as
 uv run python -m driftline.ml.train select      # development folds only, about an hour
 uv run python -m driftline.ml.train render      # regenerate selection.md from selection.json
 uv run python -m driftline.ml.holdout render    # regenerate holdout.md, its figure and the model card's tables
+uv run python -m driftline.ml.release           # train, export and verify the monthly artefacts
 ```
 
 ## Conventions
