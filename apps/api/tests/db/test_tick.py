@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from driftline.cases.tables import Case
 from driftline.events import Outbox, RiskScore, Shipment, ShipmentEvent
 from driftline.features.models import load_registry
 from driftline.sim import ModelLookup, maybe_tick, tick, window_of
@@ -180,11 +181,13 @@ async def test_every_event_is_announced_in_order_on_the_outbox(
     await tick(session, settings, models(), STARTED)
     await tick(session, settings, models(), after(24 * 14))
 
-    notes = (await session.execute(select(Outbox).order_by(Outbox.id))).scalars().all()
+    every = (await session.execute(select(Outbox).order_by(Outbox.id))).scalars().all()
     events = await _count(session, ShipmentEvent.id)
-    assert notes[0].kind == "clock.restarted"
-    assert len(notes) == events + 1
-    times = [n.payload["at"] for n in notes[1:]]
+    assert every[0].kind == "clock.restarted"
+    notes = [n for n in every[1:] if n.kind != "case.opened"]
+    assert len(notes) == events
+    assert len(every) - 1 - len(notes) == await _count(session, Case.id)
+    times = [n.payload["at"] for n in notes]
     assert times == sorted(times)
     scored = [n for n in notes if n.kind == "risk.updated"]
     assert scored

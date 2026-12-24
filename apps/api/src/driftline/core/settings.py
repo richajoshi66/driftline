@@ -68,6 +68,26 @@ class Settings(BaseSettings):
     # Shared secret for ``POST /internal/tick`` (the scheduler). Unset, the endpoint is off.
     tick_secret: SecretStr | None = None
 
+    # Cases. Each dataset midnight opens the day's review list: this many of the
+    # highest-risk open shipments without a case (the budget the model was tested on).
+    review_cases_per_day: int = Field(default=50, ge=0)
+
+    # The agent. ``replay`` answers model calls from recordings and needs no key;
+    # ``record`` calls Gemini and saves each reply; ``live`` calls Gemini only.
+    model_mode: Literal["replay", "record", "live"] = "replay"
+    # Unset means ``config`` and ``evals/cassettes`` in this checkout.
+    config_dir: Path | None = None
+    cassettes_dir: Path | None = None
+    # The free tier allows a few hundred calls a day and a case makes two, so the
+    # agent starts at most this many cases in any 24 wall-clock hours.
+    agent_cases_per_day: int = Field(default=10, ge=0)
+    # Cases one scheduler tick may start, so a tick request stays short.
+    agent_cases_per_drain: int = Field(default=3, ge=0)
+    agent_lease_seconds: float = Field(default=300.0, gt=0)
+    tool_timeout_seconds: float = Field(default=2.0, gt=0)
+    # The simulated carrier times out, errors and contradicts itself on purpose.
+    carrier_faults: bool = True
+
 
 @lru_cache
 def get_settings() -> Settings:

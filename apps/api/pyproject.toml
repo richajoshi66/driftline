@@ -11,8 +11,12 @@ dependencies = [
     "fastapi>=0.168.3",
     "httpx2>=2.18.1",
     "joblib>=1.5",
+    "langgraph>=1.3.6",
+    "langgraph-checkpoint-postgres>=3.3.0",
     "numpy>=2.3",
     "pandas>=2.3",
+    "psycopg-pool>=3.2",
+    "psycopg[binary]>=3.3",
     "pyarrow>=26.0.1",
     "pydantic-settings>=2.16.4",
     "scikit-learn>=1.10.0",
@@ -78,6 +82,8 @@ ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S311"]
+# Fakes implement the graph's ports and ignore what they do not need.
+"tests/agents/fakes.py" = ["ARG002"]
 
 [tool.mypy]
 strict = true

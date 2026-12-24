@@ -1,0 +1,230 @@
+"""``/api/v1/cases``: the cases the agent opened, each one's timeline, and decisions.
+
+Roles are not authenticated yet (guest sessions arrive in milestone 9): the
+console says which role it acts as, and the policy is enforced for that role.
+"""
+
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Path, Query, Request
+from pydantic import BaseModel, Field
+
+from driftline.agents.runner import Agent
+from driftline.cases.tables import Case
+from driftline.core.db import DatabaseNotConfiguredError, Session
+from driftline.core.settings import Settings
+from driftline.features.cases.service import (
+    DecisionInput,
+    Detail,
+    StateGroup,
+    case_detail,
+    list_cases,
+    record_decision,
+)
+from driftline.sim import current
+
+router = APIRouter(prefix="/api/v1/cases", tags=["cases"])
+CaseId = Annotated[str, Path(min_length=1, max_length=36)]
+
+
+class CaseSummary(BaseModel):
+    id: str
+    order_id: str
+    kind: str
+    severity: str
+    state: str
+    opened_at: datetime
+    """Dataset local time, as are ``waiting_since`` and ``decided_at``."""
+    review_day: date | None
+    p_late: float | None
+    model_version: str | None
+    required_role: str | None
+    waiting_since: datetime | None
+    blocked_reason: str | None
+    note: str | None
+
+
+class CaseList(BaseModel):
+    epoch: int
+    dataset_time: datetime
+    total: int
+    items: list[CaseSummary]
+
+
+class Step(BaseModel):
+    id: int
+    node: str
+    kind: str
+    name: str
+    status: str
+    started_at: datetime
+    latency_ms: float
+    detail: dict[str, Any]
+    model: str | None
+    input_tokens: int | None
+    output_tokens: int | None
+    thinking_tokens: int | None
+    estimated_cost_usd: float | None
+
+
+class ProposalOut(BaseModel):
+    position: int
+    title: str
+    rationale: str
+    actions: list[dict[str, Any]]
+    cost: Decimal
+    approver: str | None
+    problems: list[str]
+    recommended: bool
+
+
+class DecisionOut(BaseModel):
+    action: str
+    actor_role: str | None
+    proposal_position: int | None
+    actions: list[dict[str, Any]] | None
+    reason: str | None
+    decided_at: datetime
+
+
+class ActionOut(BaseModel):
+    kind: str
+    payload: dict[str, Any]
+    idempotency_key: str
+    status: str
+    attempts: int
+    error: str | None
+
+
+class EffectOut(BaseModel):
+    kind: str
+    system: str
+    idempotency_key: str
+    at: datetime
+
+
+class Totals(BaseModel):
+    model_calls: int
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: float
+    """At published prices; the free tier this demo runs on bills nothing."""
+
+
+class CaseDetail(BaseModel):
+    case: CaseSummary
+    promised_end: datetime
+    customer_state: str
+    seller_state: str
+    category: str
+    total_price: float | None
+    steps: list[Step]
+    proposals: list[ProposalOut]
+    decisions: list[DecisionOut]
+    actions: list[ActionOut]
+    effects: list[EffectOut]
+    totals: Totals
+
+
+class DecisionBody(BaseModel):
+    role: Literal["coordinator", "manager"]
+    action: Literal["approve", "edit", "reject"]
+    position: int | None = Field(default=None, ge=0, le=9)
+    actions: list[dict[str, Any]] | None = Field(default=None, max_length=8)
+    reason: str | None = Field(default=None, max_length=2000)
+
+
+def _summary(case: Case) -> CaseSummary:
+    return CaseSummary(
+        id=case.id,
+        order_id=case.order_id,
+        kind=case.kind,
+        severity=case.severity,
+        state=case.state,
+        opened_at=case.opened_at,
+        review_day=case.review_day,
+        p_late=case.p_late,
+        model_version=case.model_version,
+        required_role=case.required_role,
+        waiting_since=case.waiting_since,
+        blocked_reason=case.blocked_reason,
+        note=case.note,
+    )
+
+
+def _detail(d: Detail) -> CaseDetail:
+    calls = [s for s in d.steps if s.kind == "model" and s.model is not None]
+    return CaseDetail(
+        case=_summary(d.case),
+        promised_end=d.shipment.promised_end,
+        customer_state=d.shipment.customer_state,
+        seller_state=d.shipment.seller_state,
+        category=d.shipment.category,
+        total_price=d.shipment.total_price,
+        steps=[Step.model_validate(s, from_attributes=True) for s in d.steps],
+        proposals=[ProposalOut.model_validate(p, from_attributes=True) for p in d.proposals],
+        decisions=[DecisionOut.model_validate(x, from_attributes=True) for x in d.decisions],
+        actions=[ActionOut.model_validate(a, from_attributes=True) for a in d.actions],
+        effects=[
+            EffectOut(kind=e.kind, system=e.system, idempotency_key=e.idempotency_key, at=e.at)
+            for e in d.effects
+        ],
+        totals=Totals(
+            model_calls=len(calls),
+            input_tokens=sum(s.input_tokens or 0 for s in calls),
+            output_tokens=sum((s.output_tokens or 0) + (s.thinking_tokens or 0) for s in calls),
+            estimated_cost_usd=round(sum(s.estimated_cost_usd or 0 for s in calls), 6),
+        ),
+    )
+
+
+def _agent(request: Request) -> Agent:
+    agent: Agent | None = request.app.state.agent
+    if agent is None:
+        raise DatabaseNotConfiguredError("This deployment has no database configured.")
+    return agent
+
+
+@router.get("")
+async def cases(
+    session: Session,
+    state: StateGroup = "all",
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> CaseList:
+    position = await current(session)
+    if position is None:
+        return CaseList(epoch=0, dataset_time=datetime(1970, 1, 1), total=0, items=[])
+    epoch, now = position
+    total, rows = await list_cases(session, epoch, state, limit)
+    return CaseList(epoch=epoch, dataset_time=now, total=total, items=[_summary(c) for c in rows])
+
+
+@router.get("/{case_id}")
+async def case(session: Session, case_id: CaseId) -> CaseDetail:
+    return _detail(await case_detail(session, case_id))
+
+
+@router.post("/{case_id}/decision")
+async def decide(
+    request: Request, session: Session, case_id: CaseId, body: DecisionBody
+) -> CaseDetail:
+    agent = _agent(request)
+    settings: Settings = request.app.state.settings
+    position = await current(session)
+    if position is None:  # pragma: no cover - a case exists only once the clock runs
+        raise RuntimeError("the clock has not started")
+    wall = datetime.now(UTC)
+    decision_id = await record_decision(
+        session,
+        case_id,
+        DecisionInput(body.role, body.action, body.position, body.actions, body.reason),
+        agent.policy,
+        now=position[1],
+        wall=wall,
+        lease_cutoff=wall - timedelta(seconds=settings.agent_lease_seconds),
+    )
+    await agent.run(case_id, decision_id)
+    session.expire_all()
+    return _detail(await case_detail(session, case_id))
