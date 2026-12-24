@@ -51,6 +51,7 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 
 - The agent takes new cases newest first, then the most severe. Most severe first let cases days old jump ahead, and each was planned from the facts as they were when it opened.
 - The note code writes when the note model cannot names each action in words.
+- The secret scan skips one thing: a 64-hex `key` or `idempotency_key` line in a recorded console fixture. These are sha256 idempotency keys that the generic-api-key rule flagged on entropy. Every other rule and path is still scanned, and canaries confirmed a fake key in the same folder is still caught.
 
 ### Fixed
 

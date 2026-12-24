@@ -1,0 +1,15 @@
+# Gitleaks reads this file from the repository root. It keeps every default rule.
+[extend]
+useDefault = true
+
+# The console's recorded fixtures hold the agent's idempotency keys: sha256 of
+# case|position|kind (apps/api/src/driftline/agents/graph.py). They are hex digests,
+# not credentials, but the generic-api-key rule's entropy check flags them. Both
+# conditions must hold: the file is a recorded fixture AND the line is a 64-hex key.
+[[allowlists]]
+description = "sha256 idempotency keys in recorded console fixtures"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/web/e2e/fixtures/[^/]+\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(idempotency_key|key)": "[0-9a-f]{64}",?\s*$''']
