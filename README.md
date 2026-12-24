@@ -15,7 +15,7 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
 | 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Done |
 | 4. Replay clock, event log, scoring on events, first console screen with live updates | Done: replay, event log, review queue, live stream, and the console's first screen |
-| 5 to 6. Agent graph, tools with fakes, human approval with checkpointing, case view | In progress: the graph, the approval pause and the cases API are done; the case view is next |
+| 5 to 6. Agent graph, tools with fakes, human approval with checkpointing, case view | Done: the case graph, the approval pause on PostgreSQL, the cases API, and the case screens |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
@@ -29,11 +29,11 @@ Each dataset midnight opens a case for each of the day's 50 highest-risk open sh
 
 What the tests enforce: no option above a role's limit can be approved, and an edit is checked like any option. A tool that times out or contradicts another is reported to the planner and the person. The property test crashes the run at every point Hypothesis draws, and each action still happens exactly once; a worker killed mid-action leaves the case for another worker, which finishes it without repeating anything.
 
-What has not been run yet: any case with a real model. The free Gemini tier allows about 200 calls a day and no run has been recorded, so in a fresh checkout every case stops at the plan, marked blocked for replay mode. How often the planner's options are approved unedited, and what a case costs, are **not run yet**.
+What has not been run yet: any case with a real model. The console's recorded fixtures use a scripted planner, labelled in the fixtures and on screen. The free Gemini tier allows about 200 calls a day and no run has been recorded, so in a fresh checkout every case stops at the plan, marked blocked for replay mode. How often the planner's options are approved unedited, and what a case costs, are **not run yet**.
 
 ## The console
 
-The first screen is the review queue: open shipments ranked by risk, each with the three factors that moved its score most, the dataset clock, and the model in service at each moment with its holdout result, pass or fail. It updates live from the event stream. CI checks it with Playwright journeys and with axe for WCAG 2.2 AA, in light and dark, wide and narrow, against an API mocked from recorded responses. To run it against a local API: `npm run dev` in `apps/web`, with the API on port 8000.
+The first screen is the review queue: open shipments ranked by risk, each with the three factors that moved its score most, the dataset clock, and the model in service at each moment with its holdout result, pass or fail. It updates live from the event stream. The second is cases. Each case shows every step the agent took, with timings and estimated model cost, and the options it proposed with what the policy said about each. A card lets a person approve, edit or reject, acting as a coordinator or a manager; nobody signs in until milestone 9, and the API enforces each role's limit whatever the page shows. CI checks it with Playwright journeys and with axe for WCAG 2.2 AA, in light and dark, wide and narrow, against an API mocked from recorded responses. To run it against a local API: `npm run dev` in `apps/web`, with the API on port 8000.
 
 ## Data
 

@@ -44,6 +44,13 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The runner (`driftline.agents.runner`): leases claimed with `SKIP LOCKED`, escalation to a manager after four dataset hours, recovery from dead workers, blocked cases retried when the model mode changes, and a daily case budget. The scheduler's tick drains it.
 - `GET /api/v1/cases`, `GET /api/v1/cases/{id}` (the timeline, options, decisions, actions, effects and estimated model cost) and `POST /api/v1/cases/{id}/decision` (approve, edit or reject, checked again against the policy and the role).
 - Rule 23, with a property test over crash points and a database test that kills a worker mid-action.
+- The case screens in the console. Cases lists those waiting for a decision, those open, and all of them. A case shows its facts, the step timeline grouped by stage with timings and model cost, the options the agent proposed with what the policy said about each, and an approval card: choose a role, then approve, edit (change the message, the days, the voucher, or remove or add an action) or reject with a reason. It says when the agent is blocked or the budget has not reached a case. Playwright journeys and axe checks, light and dark, wide and narrow.
+- The fixture recorder replays to a fixed dataset instant and records the case screens, with a scripted planner, labelled as such.
+
+### Changed
+
+- The agent takes new cases newest first, then the most severe. Most severe first let cases days old jump ahead, and each was planned from the facts as they were when it opened.
+- The note code writes when the note model cannot names each action in words.
 
 ### Fixed
 

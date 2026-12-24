@@ -1,0 +1,264 @@
+{
+ "case": {
+  "id": "2cd264ee-5c37-4fbb-8844-09563895428b",
+  "order_id": "a92e6290657082950fa4ebb6fe8141a6",
+  "kind": "at_risk",
+  "severity": "medium",
+  "state": "investigating",
+  "opened_at": "2018-05-21T00:00:00",
+  "review_day": "2018-05-20",
+  "p_late": 0.30827791793923237,
+  "model_version": "ordered@2018-05",
+  "required_role": null,
+  "waiting_since": null,
+  "blocked_reason": "MissingRecordingError: no recording for plan.strong",
+  "note": null
+ },
+ "promised_end": "2018-06-09T00:00:00",
+ "customer_state": "BA",
+ "seller_state": "SP",
+ "category": "health_beauty",
+ "total_price": 79.99,
+ "steps": [
+  {
+   "id": 288,
+   "node": "triage",
+   "kind": "node",
+   "name": "triage",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.272473Z",
+   "latency_ms": 184.6,
+   "detail": {
+    "kind": "at_risk",
+    "route": "investigate",
+    "severity": "medium"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 289,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_order",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.469777Z",
+   "latency_ms": 53.8,
+   "detail": {
+    "result": {
+     "events": [
+      {
+       "at": "2018-05-20T16:15:36",
+       "kind": "ordered"
+      },
+      {
+       "at": "2018-05-20T16:30:10",
+       "kind": "approved"
+      }
+     ],
+     "status": "approved",
+     "category": "health_beauty",
+     "total_price_brl": 79.99,
+     "promised_end_of_day": "2018-06-09T00:00:00"
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 290,
+   "node": "seller",
+   "kind": "tool",
+   "name": "get_seller_history",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.486276Z",
+   "latency_ms": 50.1,
+   "detail": {
+    "result": {
+     "seller_known_90d": 266.0,
+     "seller_orders_30d": 49.0,
+     "seller_late_rate_90d": 0.13908836252849746,
+     "seller_handover_days_60d": 2.229234520780262
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 291,
+   "node": "similar",
+   "kind": "tool",
+   "name": "find_similar_cases",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.499027Z",
+   "latency_ms": 59.7,
+   "detail": {
+    "result": {
+     "cases": []
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 292,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.546198Z",
+   "latency_ms": 220.2,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 293,
+   "node": "similar",
+   "kind": "node",
+   "name": "similar",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.559401Z",
+   "latency_ms": 231.6,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 294,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_carrier_status",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.578711Z",
+   "latency_ms": 55.6,
+   "detail": {
+    "result": {
+     "note": "Not yet received from the seller.",
+     "scans": [],
+     "status": "awaiting_pickup",
+     "estimated_delivery": null
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 295,
+   "node": "route",
+   "kind": "tool",
+   "name": "get_route_conditions",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.587701Z",
+   "latency_ms": 164.8,
+   "detail": {
+    "result": {
+     "same_state": 0.0,
+     "distance_km": 1459.2765127393375,
+     "global_orders_7d": 1878.0,
+     "dest_late_rate_30d": 0.2434634297028901,
+     "lane_late_rate_90d": 0.2628609040338344,
+     "global_late_rate_14d": 0.04987248512326438,
+     "global_transit_days_14d": 8.7383893634259,
+     "global_handover_hours_7d": 55.92529150226637
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 296,
+   "node": "carrier",
+   "kind": "node",
+   "name": "carrier",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.634081Z",
+   "latency_ms": 313.8,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 297,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:18.642228Z",
+   "latency_ms": 318.7,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 298,
+   "node": "plan",
+   "kind": "model",
+   "name": "plan.strong",
+   "status": "error",
+   "started_at": "2026-12-24T17:37:18.694816Z",
+   "latency_ms": 0.1,
+   "detail": {
+    "error": "MissingRecordingError: no recording for plan.strong"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  }
+ ],
+ "proposals": [],
+ "decisions": [],
+ "actions": [],
+ "effects": [],
+ "totals": {
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0.0
+ }
+}

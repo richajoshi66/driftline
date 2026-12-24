@@ -9,7 +9,8 @@ calls ``Agent.drain``, which does four things in order:
    to a worker that died mid-run. Its graph resumes from the last checkpoint.
 3. **Retry blocked cases** when the model mode has changed since they blocked
    (a case blocked for want of a recording runs once there is a key to record).
-4. **Start new cases**, highest severity first, within the daily budget.
+4. **Start new cases**, newest first and then the most severe, within the daily
+   budget. Cases the budget never reaches stay ``opened``.
 
 Every case is claimed with ``UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP
 LOCKED)``, which sets a lease in the same statement: two workers never run the
@@ -186,7 +187,14 @@ class Agent:
                 Case.leased_at.is_(None),
                 Case.blocked_reason.is_(None),
             )
-            order = (SEVERITY_ORDER, Case.p_late.desc().nulls_last(), Case.opened_at, Case.id)
+            # Newest first: a case investigated days after it opened would plan from
+            # stale facts. Within one opening (a review list), the most severe first.
+            order = (
+                Case.opened_at.desc(),
+                SEVERITY_ORDER,
+                Case.p_late.desc().nulls_last(),
+                Case.id,
+            )
             for case_id, _ in await self._claim(fresh, order, room, wall):
                 await self._run_quietly(case_id, None)
                 started += 1

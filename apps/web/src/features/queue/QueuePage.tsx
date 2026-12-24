@@ -16,7 +16,7 @@ export function QueuePage({ live }: { live: Live }) {
   const total = pages[0]?.total;
 
   return (
-    <main className="queue-page" aria-labelledby="queue-title">
+    <main className="queue-page" id="main" tabIndex={-1} aria-labelledby="queue-title">
       <div className="queue-head">
         <div>
           <h1 id="queue-title">Review queue</h1>

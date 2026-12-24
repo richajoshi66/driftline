@@ -1,8 +1,12 @@
+import type { MouseEvent } from "react";
 import { useClock, useLive } from "../api/hooks";
+import { CasePage, CasesPage } from "../features/cases";
 import { ModelBadge } from "../features/models";
 import { QueuePage } from "../features/queue";
 import { datasetTime, windowRange } from "../lib/format";
 import type { Connection } from "../lib/live";
+import { href } from "../lib/route";
+import { useRoute } from "./useRoute";
 
 const CONNECTION: Record<Connection, string> = {
   connecting: "Connecting",
@@ -11,7 +15,14 @@ const CONNECTION: Record<Connection, string> = {
   offline: "Offline, retrying",
 };
 
+/** The hash holds the route, so the skip link moves focus instead of following a fragment. */
+function skip(event: MouseEvent) {
+  event.preventDefault();
+  document.getElementById("main")?.focus();
+}
+
 export function App() {
+  const route = useRoute();
   const live = useLive();
   const clock = useClock(live.connection);
   const now = live.datasetTime ?? clock.data?.dataset_time ?? null;
@@ -19,8 +30,8 @@ export function App() {
 
   return (
     <div className="app">
-      <a className="skip" href="#queue-title">
-        Skip to the queue
+      <a className="skip" href="#main" onClick={skip}>
+        Skip to the content
       </a>
       <header className="top">
         <div className="brand">
@@ -50,18 +61,39 @@ export function App() {
         </p>
       </header>
 
-      <section className="models" aria-label="Models in service">
-        {/* The model card: lead with the handover score; the purchase score is a weaker early signal. */}
-        <ModelBadge moment="handed_to_carrier" month={month} />
-        <ModelBadge moment="ordered" month={month} />
-        <p className="notice">
-          The scores rank orders for review and nothing more. On the holdout, as probabilities they
-          were no better than a constant, and acting on them by expected value lost money. So
-          nothing here triggers an action.
-        </p>
-      </section>
+      <nav className="sections" aria-label="Sections">
+        <a
+          href={href({ view: "queue" })}
+          aria-current={route.view === "queue" ? "page" : undefined}
+        >
+          Review queue
+        </a>
+        <a
+          href={href({ view: "cases", group: "waiting" })}
+          aria-current={route.view !== "queue" ? "page" : undefined}
+        >
+          Cases
+        </a>
+      </nav>
 
-      <QueuePage live={live} />
+      {route.view === "queue" && (
+        <>
+          <section className="models" aria-label="Models in service">
+            {/* The model card: lead with the handover score; the purchase score is a weaker early signal. */}
+            <ModelBadge moment="handed_to_carrier" month={month} />
+            <ModelBadge moment="ordered" month={month} />
+            <p className="notice">
+              The scores rank orders for review and nothing more. On the holdout, as probabilities
+              they were no better than a constant, and acting on them by expected value lost money.
+              So nothing here triggers an action.
+            </p>
+          </section>
+
+          <QueuePage live={live} />
+        </>
+      )}
+      {route.view === "cases" && <CasesPage group={route.group} connection={live.connection} />}
+      {route.view === "case" && <CasePage key={route.id} id={route.id} />}
 
       <footer className="foot">
         <p>

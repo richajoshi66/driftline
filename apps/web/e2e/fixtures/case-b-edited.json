@@ -1,0 +1,564 @@
+{
+ "case": {
+  "id": "211cc0be-98bb-47e7-8c8f-57a0e0c4b672",
+  "order_id": "fe19b9548cc24e156387100515c5534b",
+  "kind": "at_risk",
+  "severity": "medium",
+  "state": "resolved",
+  "opened_at": "2018-05-21T00:00:00",
+  "review_day": "2018-05-20",
+  "p_late": 0.3757509461729093,
+  "model_version": "ordered@2018-05",
+  "required_role": null,
+  "waiting_since": null,
+  "blocked_reason": null,
+  "note": "Approved. Done: customer messaged; promised date moved."
+ },
+ "promised_end": "2018-06-29T00:00:00",
+ "customer_state": "RJ",
+ "seller_state": "SP",
+ "category": "computers_accessories",
+ "total_price": 79.9,
+ "steps": [
+  {
+   "id": 245,
+   "node": "triage",
+   "kind": "node",
+   "name": "triage",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.342834Z",
+   "latency_ms": 171.6,
+   "detail": {
+    "kind": "at_risk",
+    "route": "investigate",
+    "severity": "medium"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 246,
+   "node": "route",
+   "kind": "tool",
+   "name": "get_route_conditions",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.523347Z",
+   "latency_ms": 46.9,
+   "detail": {
+    "result": {
+     "same_state": 0.0,
+     "distance_km": 387.5192234962633,
+     "global_orders_7d": 1840.0,
+     "dest_late_rate_30d": 0.12776467531764343,
+     "lane_late_rate_90d": 0.3371504908125846,
+     "global_late_rate_14d": 0.04987248512326438,
+     "global_transit_days_14d": 8.716430304725984,
+     "global_handover_hours_7d": 55.92529150226637
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 247,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_order",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.526492Z",
+   "latency_ms": 56.8,
+   "detail": {
+    "result": {
+     "events": [
+      {
+       "at": "2018-05-20T22:43:50",
+       "kind": "ordered"
+      },
+      {
+       "at": "2018-05-20T23:10:09",
+       "kind": "approved"
+      }
+     ],
+     "status": "approved",
+     "category": "computers_accessories",
+     "total_price_brl": 79.9,
+     "promised_end_of_day": "2018-06-29T00:00:00"
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 248,
+   "node": "seller",
+   "kind": "tool",
+   "name": "get_seller_history",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.543784Z",
+   "latency_ms": 60.3,
+   "detail": {
+    "result": {
+     "seller_known_90d": 34.0,
+     "seller_orders_30d": 64.0,
+     "seller_late_rate_90d": 0.34776429042870866,
+     "seller_handover_days_60d": 8.36915698223682
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 249,
+   "node": "similar",
+   "kind": "tool",
+   "name": "find_similar_cases",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.561014Z",
+   "latency_ms": 67.6,
+   "detail": {
+    "result": {
+     "cases": []
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 250,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.577075Z",
+   "latency_ms": 184.6,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 251,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_carrier_status",
+   "status": "error",
+   "started_at": "2026-12-24T17:37:14.585389Z",
+   "latency_ms": 0.3,
+   "detail": {
+    "error": "failed: the carrier answered 503: tracking temporarily unavailable",
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 252,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.600522Z",
+   "latency_ms": 206.5,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 253,
+   "node": "similar",
+   "kind": "node",
+   "name": "similar",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.622789Z",
+   "latency_ms": 226.7,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 254,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_carrier_status",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.780858Z",
+   "latency_ms": 142.1,
+   "detail": {
+    "result": {
+     "note": "Not yet received from the seller.",
+     "scans": [],
+     "status": "awaiting_pickup",
+     "estimated_delivery": null
+    },
+    "attempt": 2
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 255,
+   "node": "carrier",
+   "kind": "node",
+   "name": "carrier",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.828045Z",
+   "latency_ms": 437.7,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 256,
+   "node": "plan",
+   "kind": "model",
+   "name": "plan.strong",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:14.876128Z",
+   "latency_ms": 0.1,
+   "detail": {
+    "options": 3,
+    "assessment": "Scripted for the console fixtures, not written by a model. The parcel is with the carrier and the lane has been running late; the promised day is close.",
+    "recommended": 0
+   },
+   "model": "scripted-planner",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 257,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 0",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:15.155017Z",
+   "latency_ms": 0.0,
+   "detail": {
+    "cost": "3",
+    "approver": "coordinator",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 258,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 1",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:15.214360Z",
+   "latency_ms": 0.1,
+   "detail": {
+    "cost": "43",
+    "approver": "manager",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 259,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 2",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:15.263274Z",
+   "latency_ms": 0.0,
+   "detail": {
+    "cost": "0",
+    "approver": "coordinator",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 305,
+   "node": "await_human",
+   "kind": "decision",
+   "name": "edit",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.367186Z",
+   "latency_ms": 2.0,
+   "detail": {
+    "role": "coordinator",
+    "reason": null,
+    "position": 0
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 306,
+   "node": "execute",
+   "kind": "tool",
+   "name": "notify_customer",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.381853Z",
+   "latency_ms": 5.0,
+   "detail": {
+    "key": "6c9be7d932bdd1e16b20c5f1a7a70d711e0182e846fa12f8ee04615efa86d4d8",
+    "error": null,
+    "payload": {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait. Your new delivery date is in three days."
+    }
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 307,
+   "node": "execute",
+   "kind": "tool",
+   "name": "update_promise_date",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.390457Z",
+   "latency_ms": 6.3,
+   "detail": {
+    "key": "0ee83e0731db54eab3b8c9659393650f158f2f4acd01a0d700b825001ad90c79",
+    "error": null,
+    "payload": {
+     "kind": "update_promise_date",
+     "extra_days": 3,
+     "new_promised_end": "2018-07-02T00:00:00"
+    }
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 308,
+   "node": "execute",
+   "kind": "node",
+   "name": "execute",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.391601Z",
+   "latency_ms": 20.8,
+   "detail": {
+    "actions": 2
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 309,
+   "node": "verify",
+   "kind": "node",
+   "name": "verify",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.397407Z",
+   "latency_ms": 4.2,
+   "detail": {
+    "state": "resolved",
+    "missing": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 310,
+   "node": "verify",
+   "kind": "model",
+   "name": "note.fast",
+   "status": "error",
+   "started_at": "2026-12-24T17:37:19.398818Z",
+   "latency_ms": 0.2,
+   "detail": {
+    "error": "no recording for note.fast at c4b1fee274a9f6cb.json"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  }
+ ],
+ "proposals": [
+  {
+   "position": 0,
+   "title": "Tell the customer and chase the carrier",
+   "rationale": "Scripted. Costs little and sets expectations before the promise passes.",
+   "actions": [
+    {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait."
+    },
+    {
+     "kind": "open_carrier_ticket"
+    }
+   ],
+   "cost": "3.00",
+   "approver": "coordinator",
+   "problems": [],
+   "recommended": true
+  },
+  {
+   "position": 1,
+   "title": "Also offer a voucher",
+   "rationale": "Scripted. For a customer likely to be let down twice.",
+   "actions": [
+    {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait."
+    },
+    {
+     "kind": "open_carrier_ticket"
+    },
+    {
+     "kind": "goodwill_voucher",
+     "voucher_amount": 40.0
+    }
+   ],
+   "cost": "43.00",
+   "approver": "manager",
+   "problems": [],
+   "recommended": false
+  },
+  {
+   "position": 2,
+   "title": "Wait",
+   "rationale": "Scripted. The carrier may still make it.",
+   "actions": [],
+   "cost": "0.00",
+   "approver": "coordinator",
+   "problems": [],
+   "recommended": false
+  }
+ ],
+ "decisions": [
+  {
+   "action": "edit",
+   "actor_role": "coordinator",
+   "proposal_position": 0,
+   "actions": [
+    {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait. Your new delivery date is in three days."
+    },
+    {
+     "kind": "update_promise_date",
+     "extra_days": 3,
+     "new_promised_end": "2018-07-02T00:00:00"
+    }
+   ],
+   "reason": null,
+   "decided_at": "2018-05-21T09:36:15.126720"
+  }
+ ],
+ "actions": [
+  {
+   "kind": "notify_customer",
+   "payload": {
+    "kind": "notify_customer",
+    "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait. Your new delivery date is in three days."
+   },
+   "idempotency_key": "6c9be7d932bdd1e16b20c5f1a7a70d711e0182e846fa12f8ee04615efa86d4d8",
+   "status": "done",
+   "attempts": 1,
+   "error": null
+  },
+  {
+   "kind": "update_promise_date",
+   "payload": {
+    "kind": "update_promise_date",
+    "extra_days": 3,
+    "new_promised_end": "2018-07-02T00:00:00"
+   },
+   "idempotency_key": "0ee83e0731db54eab3b8c9659393650f158f2f4acd01a0d700b825001ad90c79",
+   "status": "done",
+   "attempts": 1,
+   "error": null
+  }
+ ],
+ "effects": [
+  {
+   "kind": "notify_customer",
+   "system": "customer_inbox",
+   "idempotency_key": "6c9be7d932bdd1e16b20c5f1a7a70d711e0182e846fa12f8ee04615efa86d4d8",
+   "at": "2018-05-21T09:36:15.126720"
+  },
+  {
+   "kind": "update_promise_date",
+   "system": "order_system",
+   "idempotency_key": "0ee83e0731db54eab3b8c9659393650f158f2f4acd01a0d700b825001ad90c79",
+   "at": "2018-05-21T09:36:15.126720"
+  }
+ ],
+ "totals": {
+  "model_calls": 1,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0.0
+ }
+}

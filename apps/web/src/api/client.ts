@@ -19,10 +19,23 @@ export function url(path: string): string {
   return `${BASE}${path}`;
 }
 
-export async function request<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>> {
+interface Init {
+  method?: "GET" | "POST";
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+export async function request<S extends z.ZodType>(
+  path: string,
+  schema: S,
+  init: Init = {},
+): Promise<z.infer<S>> {
   let response: Response;
   try {
-    response = await fetch(url(path), { headers: { Accept: "application/json" } });
+    response = await fetch(url(path), {
+      ...init,
+      headers: { Accept: "application/json", ...init.headers },
+    });
   } catch {
     throw new ApiError(0, "network", "The API is not reachable. Is it running on port 8000?");
   }
@@ -35,4 +48,13 @@ export async function request<S extends z.ZodType>(path: string, schema: S): Pro
     throw new ApiError(response.status, "unexpected", `The API answered ${response.status}.`);
   }
   return schema.parse(body);
+}
+
+/** POST a JSON body; the answer is checked like any other. */
+export function send<S extends z.ZodType>(path: string, body: unknown, schema: S) {
+  return request(path, schema, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

@@ -228,16 +228,27 @@ def test_carrier_faults_are_the_same_on_every_replay_and_near_their_rates() -> N
 # --- the drain -----------------------------------------------------------------
 
 
-async def test_the_drain_starts_the_most_severe_cases_and_pauses_each_for_a_person(
+async def test_the_drain_starts_the_newest_most_severe_cases_and_pauses_each_for_a_person(
     session: AsyncSession, opened: str
 ) -> None:
     async with agent_on(opened) as rig:
         result = await rig.agent.drain()
 
     assert result.started == 3
-    waiting = await _cases(session, Case.state == "awaiting_approval")
+    rank = {"high": 0, "medium": 1, "low": 2}
+    waiting = [
+        (c.opened_at, rank[c.severity], c.leased_at)
+        for c in await _cases(session, Case.state == "awaiting_approval")
+    ]
     assert len(waiting) == 3
-    assert all(c.severity == "high" and c.leased_at is None for c in waiting)
+    newest = max(c.opened_at for c in await _cases(session))
+    # Newest first, then the most severe: never an older case ahead of today's list.
+    assert all(opened == newest and lease is None for opened, _, lease in waiting)
+    left = [
+        rank[c.severity]
+        for c in await _cases(session, Case.state == "opened", Case.opened_at == newest)
+    ]
+    assert max(r for _, r, _ in waiting) <= min(left)
     proposals = await session.scalar(select(func.count()).select_from(Proposal))
     assert proposals == 6
     nodes = set((await session.execute(select(CaseStep.node))).scalars())
@@ -407,7 +418,7 @@ def test_an_approval_carries_out_the_option_once_and_a_second_decision_conflicts
     assert body["case"]["state"] == "resolved"
     assert [e["kind"] for e in body["effects"]] == ["notify_customer", "open_carrier_ticket"]
     # No recording exists for the note in this test, so code wrote it.
-    assert body["case"]["note"].startswith("Approved and carried out")
+    assert body["case"]["note"].startswith("Approved. Done: customer messaged")
     again = api.post(
         f"/api/v1/cases/{case_id}/decision",
         json={"role": "coordinator", "action": "approve", "position": 0},

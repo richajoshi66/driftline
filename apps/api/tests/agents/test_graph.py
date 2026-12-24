@@ -339,7 +339,7 @@ async def test_when_the_note_model_fails_code_writes_the_note() -> None:
     await rig.advance(rig.approve())
 
     assert rig.state["state"] == "resolved"
-    assert rig.state["note"] == "Approved and carried out: notify_customer, open_carrier_ticket."
+    assert rig.state["note"] == "Approved. Done: customer messaged; carrier asked to trace it."
 
 
 async def test_a_note_that_is_not_the_expected_json_is_replaced_by_code() -> None:
@@ -350,7 +350,7 @@ async def test_a_note_that_is_not_the_expected_json_is_replaced_by_code() -> Non
     await rig.advance(rig.approve())
 
     assert rig.state["note"] == (
-        "Approved and carried out: notify_customer. Did not take effect: open_carrier_ticket."
+        "Approved. Done: customer messaged. Did not take effect: carrier asked to trace it."
     )
 
 

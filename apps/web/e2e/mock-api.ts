@@ -25,6 +25,44 @@ export const SECOND = fixture("shipments-2.json") as QueuePage;
 export const RISKY = fixture("shipments-risk.json") as QueuePage;
 const CLOCK = fixture("clock.json") as { epoch: number; dataset_time: string };
 
+export interface CaseFixture {
+  case: { id: string; order_id: string; state: string; [key: string]: unknown };
+  [key: string]: unknown;
+}
+interface CaseListFixture {
+  total: number;
+  items: { id: string; state: string; [key: string]: unknown }[];
+  [key: string]: unknown;
+}
+
+const caseFixture = (name: string) => fixture(name) as CaseFixture;
+/** Three cases waiting for a decision, and one the agent could not plan. */
+export const CASES = {
+  a: caseFixture("case-a.json"),
+  b: caseFixture("case-b.json"),
+  c: caseFixture("case-c.json"),
+  blocked: caseFixture("case-blocked.json"),
+};
+/** What each case became after the decision the recorder made on it. */
+const AFTER: Record<string, { action: string; result: CaseFixture }> = {
+  [CASES.a.case.id]: { action: "approve", result: caseFixture("case-a-approved.json") },
+  [CASES.b.case.id]: { action: "edit", result: caseFixture("case-b-edited.json") },
+  [CASES.c.case.id]: { action: "reject", result: caseFixture("case-c-rejected.json") },
+};
+const LISTS: Record<string, CaseListFixture> = {
+  waiting: fixture("cases-waiting.json") as CaseListFixture,
+  open: fixture("cases-open.json") as CaseListFixture,
+  all: fixture("cases-all.json") as CaseListFixture,
+};
+
+export interface Decision {
+  role: string;
+  action: string;
+  position?: number;
+  actions?: Record<string, unknown>[];
+  reason?: string;
+}
+
 export interface MockApi {
   requests: string[];
   /** Change an order's score, as a tick would, and announce it on the stream. */
@@ -33,6 +71,8 @@ export interface MockApi {
   restart: () => void;
   /** Answer every request as an API without a database would. */
   noDatabase: () => void;
+  /** Every decision the console sent, in order. */
+  decisions: Decision[];
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
@@ -50,7 +90,55 @@ export async function mockApi(page: Page): Promise<MockApi> {
   const frame = (kind: string, data: object, id?: number) =>
     `${id === undefined ? "" : `id: ${id}\n`}event: ${kind}\ndata: ${JSON.stringify(data)}\n\n`;
 
+  const details = new Map<string, CaseFixture>(
+    [CASES.a, CASES.b, CASES.c, CASES.blocked].map((d) => [d.case.id, structuredClone(d)]),
+  );
+  const decided = new Set<string>();
+
+  const error = (status: number, code: string, message: string) =>
+    json({ error: { code, message, correlation_id: "test" } }, status);
+
+  // The API's own checks, for the decisions the journeys try.
+  const decide = (id: string, body: Decision) => {
+    const detail = details.get(id);
+    const after = AFTER[id];
+    if (!detail || !after) return error(404, "not_found", "No such case.");
+    if (decided.has(id)) return error(409, "conflict", "This case is not waiting for a decision.");
+    if (body.action === "reject" && !body.reason?.trim()) {
+      return error(422, "invalid_decision", "Say why: the reason is shown on similar cases.");
+    }
+    const proposals = detail.proposals as { position: number; cost: string; approver: string }[];
+    const chosen = proposals.find((p) => p.position === body.position);
+    if (body.action !== "reject" && chosen?.approver === "manager" && body.role !== "manager") {
+      return error(
+        403,
+        "forbidden",
+        `This option costs ${chosen.cost} BRL: a manager must approve it.`,
+      );
+    }
+    if (body.action !== after.action) {
+      return error(500, "unexpected", `no recording of ${body.action} for this case`);
+    }
+    decided.add(id);
+    details.set(id, after.result);
+    return json(after.result);
+  };
+
+  const list = (group: string) => {
+    const base = LISTS[group] ?? LISTS.all;
+    if (!base) throw new Error("no case lists recorded");
+    const items = base.items
+      .map((item) => (decided.has(item.id) ? { ...item, ...details.get(item.id)?.case } : item))
+      .filter((item) => group === "all" || !decided.has(item.id));
+    return {
+      ...base,
+      total: base.total - (group === "all" ? 0 : base.items.length - items.length),
+      items,
+    };
+  };
+
   const api: MockApi = {
+    decisions: [],
     requests: [],
     rescore(orderId, p) {
       const item = first.items.find((i) => i.order_id === orderId);
@@ -89,7 +177,20 @@ export async function mockApi(page: Page): Promise<MockApi> {
         ),
       );
     }
+    const caseMatch = /^\/api\/v1\/cases\/([^/]+)(\/decision)?$/.exec(url.pathname);
+    if (caseMatch?.[1]) {
+      const id = decodeURIComponent(caseMatch[1]);
+      if (caseMatch[2] && request.method() === "POST") {
+        const body = request.postDataJSON() as Decision;
+        api.decisions.push(body);
+        return route.fulfill(decide(id, body));
+      }
+      const detail = details.get(id);
+      return route.fulfill(detail ? json(detail) : error(404, "not_found", "No such case."));
+    }
     switch (url.pathname) {
+      case "/api/v1/cases":
+        return route.fulfill(json(list(url.searchParams.get("state") ?? "all")));
       case "/api/v1/clock":
         return route.fulfill(json({ ...CLOCK, epoch }));
       case "/api/v1/models/current": {
