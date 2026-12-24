@@ -6,7 +6,7 @@ Work in progress.
 
 ## Measured so far
 
-On the final holdout (May to August 2018, 23,920 orders scored at handover to the carrier, scored once), the risk model finds **44.6%** of late deliveries with 50 reviews a day, against **33.5%** for ranking by slack to the promised date. The 95% interval for the difference, from resampling days, is 0.026 to 0.168. **At purchase the model fails its pre-registered test**: 0.359 against 0.302, and the interval for the difference (−0.002 to 0.121) includes zero. Its probabilities are no better than a constant on Brier score, and the expected-value rule built on them **loses money** on the holdout, so the console (not built yet) is designed to rank orders by the score, not to trigger actions from it. Details and every caveat: [the model card](ml/reports/model-card.md).
+On the final holdout (May to August 2018, 23,920 orders scored at handover to the carrier, scored once), the risk model finds **44.6%** of late deliveries with 50 reviews a day, against **33.5%** for ranking by slack to the promised date. The 95% interval for the difference, from resampling days, is 0.026 to 0.168. **At purchase the model fails its pre-registered test**: 0.359 against 0.302, and the interval for the difference (−0.002 to 0.121) includes zero. Its probabilities are no better than a constant on Brier score, and the expected-value rule built on them **loses money** on the holdout, so the console ranks orders by the score and triggers nothing from it. Details and every caveat: [the model card](ml/reports/model-card.md).
 
 ## Where it stands
 
@@ -14,13 +14,17 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 |---|---|
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
 | 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Done |
-| 4. Replay clock, event log, scoring on events, first console screen with live updates | Replay, event log, review queue and live stream in review; console not started |
+| 4. Replay clock, event log, scoring on events, first console screen with live updates | Done: replay, event log, review queue, live stream, and the console's first screen |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
 ## The replay
 
-The console will show a replay, not live traffic. The API loops 56 days of real orders (1 May to 26 June 2018, inside the holdout) at 60 times real speed, appends each purchase, approval, handover, missed promise and delivery to an event log in PostgreSQL, and scores purchases and handovers with the model that was in service at that instant. The features for each order are computed in advance by the same builder the evaluation used, so the replay shows what such a system would have shown; there is no live feature pipeline. [Decision record 4](docs/adr/0004-replay-real-orders-through-an-event-log.md) explains the choices.
+The console shows a replay, not live traffic. The API loops 56 days of real orders (1 May to 26 June 2018, inside the holdout) at 60 times real speed, appends each purchase, approval, handover, missed promise and delivery to an event log in PostgreSQL, and scores purchases and handovers with the model that was in service at that instant. The features for each order are computed in advance by the same builder the evaluation used, so the replay shows what such a system would have shown; there is no live feature pipeline. [Decision record 4](docs/adr/0004-replay-real-orders-through-an-event-log.md) explains the choices.
+
+## The console
+
+The first screen is the review queue: open shipments ranked by risk, each with the three factors that moved its score most, the dataset clock, and the model in service at each moment with its holdout result, pass or fail. It updates live from the event stream. CI checks it with Playwright journeys and with axe for WCAG 2.2 AA, in light and dark, wide and narrow, against an API mocked from recorded responses. To run it against a local API: `npm run dev` in `apps/web`, with the API on port 8000.
 
 ## Data
 

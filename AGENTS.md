@@ -21,6 +21,11 @@ apps/api/
     ├── unit/  api/  ml/  sim/
     ├── db/          # against real PostgreSQL; skipped without DRIFTLINE_TEST_DATABASE_URL
     └── guardrails/  # the architecture rules and their canaries
+apps/web/            # the console: React, Vite, TanStack Query, zod
+├── src/api/         # client.ts makes every request, stream.ts opens the event stream (eslint)
+├── src/features/    # one folder per screen, imported only through its index (eslint)
+├── src/lib/         # pure helpers with unit tests: formatting, factor names, the live-state reducer
+└── e2e/             # Playwright journeys and axe checks against an API mocked from recorded responses
 ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
 ├── notebooks/       # exploration, executed and committed with outputs
@@ -52,6 +57,8 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 16 | A model is served only if it is a released artefact, unchanged | The release refuses an export that differs from scikit-learn; `release --check` in CI; the API refuses to start on a SHA-256 mismatch |
 | 17 | Only `driftline.sim` reads the replay's script, which holds every order's future | `sim-script-private`, with two canaries |
 | 18 | The tables in code match the migrations, and the migrations reverse | `tests/db/test_migrations.py`, against PostgreSQL in CI |
+| 19 | In the console, only `src/api/client.ts` makes requests and only `src/api/stream.ts` opens the stream; screens import each other only through their index | eslint `no-restricted-globals` and `no-restricted-imports` |
+| 20 | The console has no WCAG 2.2 AA violations that axe finds, light and dark, wide and narrow | `e2e/a11y.spec.ts` in CI |
 
 ## Commands
 
@@ -74,6 +81,18 @@ uv run python scripts/dev_db.py start           # a project-local PostgreSQL on 
 uv run alembic upgrade head                     # with DRIFTLINE_DATABASE_URL set
 uv run python -m driftline.sim.world seed       # load the replay window (needs the data)
 ```
+
+Run from `apps/web`:
+
+```bash
+npm ci
+npm run lint && npm run format:check && npm run typecheck
+npm test                                        # unit tests (Vitest)
+npm run e2e                                     # journeys and axe; E2E_PORT=4373 where Windows reserves 4173
+npm run dev                                     # the console on :5173, proxying /api to the API on :8000
+```
+
+To record the end-to-end fixtures again from the dev database: `uv run python scripts/record_console_fixtures.py ../web/e2e/fixtures` from `apps/api` (it empties the replay tables first).
 
 ## Conventions
 

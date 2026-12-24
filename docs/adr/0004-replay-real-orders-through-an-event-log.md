@@ -23,12 +23,13 @@ The console needs a world in which things keep happening. The design calls for a
 
 ## Decision
 
-Option 2 in all three. The window is 1 May to 26 June 2018 (56 days, adjustable): it contains the truckers' strike and the collapse of the late rate in June, and it falls inside the final holdout, so the scores a visitor sees are the scores the holdout evaluated. A tick applies at most `sim_max_events_per_tick` events (default 2,000). Measured on the real window: 12,041 orders, a full catch-up of 44,598 events in about 41 seconds over nine ticks of 5,000 events. A visit therefore stays fast however long the world sat idle; it catches up over the next few ticks.
+Option 2 in all three. The window is 1 May to 26 June 2018 (56 days, adjustable): it contains the truckers' strike and the collapse of the late rate in June, and it falls inside the final holdout, so the models a visitor sees scoring orders are the models the holdout evaluated. A tick applies at most `sim_max_events_per_tick` events (default 2,000). Measured on the real window: 12,016 orders, and a full catch-up of 44,530 events in 39 seconds over 23 ticks of at most 2,000 events, the slowest 2.9 seconds. A visit therefore stays fast however long the world sat idle; it catches up over the next few ticks.
 
 ## Consequences
 
 - The replay shows what a live system built this way would have shown. It does not prove that a live feature pipeline exists: that pipeline is not built, and the README says so.
-- Cancelled orders are scored and shown, as they would be live. They are never delivered, so when their promised day ends they raise an exception event.
+- Cancelled orders are scored and shown, as they would be live. They are never delivered, so when their promised day ends they raise an exception event. The holdout did not score them, so the console shows orders the evaluation left out.
+- Orders with no item rows are left out of the replay (25 in the window). None of Olist's 775 such orders was delivered: the missing items record the order's fate, which a live system could not see at checkout. Scored anyway, every item feature is missing and the model extrapolates to 0.998, which put them at the top of the queue. The evaluation never scored them: the holdout window has none in either scored population.
 - Each pass through the window is an epoch. When the clock loops, the previous epoch's shipments, events, scores and notifications are deleted, and a `clock.restarted` notification tells the console to start again.
 - The console hears about changes by polling the outbox once a second over server-sent events, not through `LISTEN/NOTIFY`. Polling survives a restarted API and a pooled connection, and a client that reconnects with `Last-Event-ID` gets every notification it missed. The cost is up to a second of delay, which a replay at 60× does not notice.
 - Dataset times are naive local times, as Olist records them. The event log stores them without an offset, and the API says so.

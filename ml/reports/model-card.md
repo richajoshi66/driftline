@@ -57,7 +57,7 @@ The console's rule is to act when P(late) × R$40 × 30% > R$3, that is above 0.
 | `handed_to_carrier` | best_gbm | 2,242 | 405 | 0.181 | R$ 4,367 | -R$ 1,866 |
 <!-- /generated:decision -->
 
-For the rule to break even, at least a quarter of the orders it acts on have to turn out late. For the chosen model, fewer than a quarter do, at both moments, so it expects a saving and realises a loss. This is the practical cost of the calibration problem above. Until the probabilities are trustworthy, **the console is designed to use the score to rank its review list, not to trigger actions from the threshold.** The console is not built yet. The halved and doubled assumptions in [holdout.md](holdout.md) do not change the sign for the chosen model.
+For the rule to break even, at least a quarter of the orders it acts on have to turn out late. For the chosen model, fewer than a quarter do, at both moments, so it expects a saving and realises a loss. This is the practical cost of the calibration problem above. Until the probabilities are trustworthy, **the console uses the score to rank its review list and triggers nothing from the threshold.** The halved and doubled assumptions in [holdout.md](holdout.md) do not change the sign for the chosen model.
 
 ## The pre-registered secondary: prior shift
 
@@ -99,7 +99,7 @@ The South-east region, where most orders go, shows the same pattern in [holdout.
 - **The review budget is an assumption.** At 50 a day, recall depends on daily volume, which grew through the period.
 - **The decision costs are assumptions, not measurements.** Nothing in the data prices a late delivery or an intervention, or shows that an intervention works.
 - **Never-delivered orders count as late.** Removing them leaves the chosen model's recall at purchase unchanged and raises the slack rule's, so the gap at purchase narrows further. At handover the model stays clearly ahead. See the sensitivity tables in [holdout.md](holdout.md).
-- **Explanations for individual scores are not built yet.** For a logistic model they will be exact per-feature contributions to the log-odds.
+- **Explanations are exact for this model and for nothing more.** Each score carries its three largest per-feature contributions to the log-odds, measured from the average training order ([decision record 3](../../docs/adr/0003-serve-the-model-as-numbers-with-exact-explanations.md)), and the console shows them. They say what moved this model's score, not what causes a delivery to be late.
 - **Regions.** Customers in the North and North-east get higher predicted risk, so a larger share of their late orders reach the review list. The North-east also has the highest late rate. The data has no attributes of customers as people, so no other fairness slice is possible.
 
 ## Data

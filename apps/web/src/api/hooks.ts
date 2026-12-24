@@ -1,0 +1,131 @@
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useReducer, useRef } from "react";
+import { initial, reduce, type Connection } from "../lib/live";
+import { request } from "./client";
+import { Clock, CurrentModel, Queue, type Moment } from "./schemas";
+import { openStream } from "./stream";
+
+export const PAGE = 50;
+/** At most one queue refetch this often while changes stream in. */
+export const REFRESH_MS = 2000;
+/** Without the stream, poll instead. */
+export const POLL_MS = 10_000;
+/** After the stream gives up (the API is down), try again this much later. */
+export const REOPEN_MS = 10_000;
+/** The stream closes now and then and the browser reopens it at once: only a
+ * gap longer than this shows as reconnecting. */
+export const GRACE_MS = 4000;
+
+export const keys = {
+  queue: (minRisk: number | null) => ["queue", minRisk] as const,
+  clock: ["clock"] as const,
+  model: (moment: Moment, month: string | null) => ["model", moment, month] as const,
+};
+
+export function useQueue(minRisk: number | null, connection: Connection) {
+  return useInfiniteQuery({
+    queryKey: keys.queue(minRisk),
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      const params = new URLSearchParams({ limit: String(PAGE) });
+      if (minRisk !== null) params.set("min_risk", String(minRisk));
+      if (pageParam) params.set("cursor", pageParam);
+      return request(`/api/v1/shipments?${params.toString()}`, Queue);
+    },
+    getNextPageParam: (last) => last.next_cursor,
+    refetchInterval: connection === "live" ? false : POLL_MS,
+  });
+}
+
+export function useClock(connection: Connection) {
+  return useQuery({
+    queryKey: keys.clock,
+    queryFn: () => request("/api/v1/clock", Clock),
+    refetchInterval: connection === "live" ? false : POLL_MS,
+  });
+}
+
+/** The model in service for a dataset month: monthly models start on the 1st. */
+export function useModel(moment: Moment, month: string | null) {
+  return useQuery({
+    queryKey: keys.model(moment, month),
+    queryFn: () => {
+      const at = month ? `&at=${month}-01T00:00:00` : "";
+      return request(`/api/v1/models/current?moment=${moment}${at}`, CurrentModel);
+    },
+    enabled: month !== null,
+    staleTime: Infinity,
+  });
+}
+
+/** Follow the stream: the clock, which orders just changed, and restarts. */
+export function useLive() {
+  const client = useQueryClient();
+  const [state, dispatch] = useReducer(reduce, initial);
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let close: (() => void) | null = null;
+    let reopen: ReturnType<typeof setTimeout> | null = null;
+    let grace: ReturnType<typeof setTimeout> | null = null;
+    const refresh = () => {
+      if (pending.current) return;
+      pending.current = setTimeout(() => {
+        pending.current = null;
+        void client.invalidateQueries({ queryKey: ["queue"] });
+      }, REFRESH_MS);
+    };
+    const connect = () => {
+      close = openStream({
+        open: () => {
+          if (grace) clearTimeout(grace);
+          grace = null;
+          dispatch({ type: "open" });
+        },
+        lost: (closed) => {
+          if (closed) {
+            dispatch({ type: "lost", closed });
+            close?.();
+            reopen = setTimeout(connect, REOPEN_MS);
+          } else {
+            grace ??= setTimeout(() => {
+              grace = null;
+              dispatch({ type: "lost", closed: false });
+            }, GRACE_MS);
+          }
+        },
+        clock: (frame) => {
+          dispatch({
+            type: "clock",
+            epoch: frame.epoch,
+            datasetTime: frame.dataset_time,
+            now: Date.now(),
+          });
+        },
+        changed: (note) => {
+          if (note.order_id === undefined) return;
+          dispatch({ type: "changed", epoch: note.epoch, orderId: note.order_id, now: Date.now() });
+          refresh();
+        },
+        restarted: (epoch) => {
+          dispatch({ type: "restarted", epoch });
+        },
+      });
+    };
+    connect();
+    return () => {
+      close?.();
+      if (reopen) clearTimeout(reopen);
+      if (grace) clearTimeout(grace);
+      if (pending.current) clearTimeout(pending.current);
+      pending.current = null;
+    };
+  }, [client]);
+
+  // A restart wipes the world: drop the pages held, and start from the top.
+  useEffect(() => {
+    if (state.restarts > 0) void client.resetQueries({ queryKey: ["queue"] });
+  }, [client, state.restarts]);
+
+  return state;
+}

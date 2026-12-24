@@ -9,6 +9,14 @@ to it later. A live system cannot know at checkout that an order will be
 cancelled, so the replay does not know either. That differs from the evaluation
 populations, which leave out orders without a gradable outcome.
 
+The one exception: orders with no item rows. Olist exports 775 of them and none
+was ever delivered (767 ended unavailable or cancelled). At checkout a live order
+always has its items, so "no items" is the export recording the order's fate,
+not something a live system could see. Scored, every item feature is missing and
+the model extrapolates to near certainty (0.998 on the real window, which has
+25 such orders). They are left out. The evaluation never scored them: the
+holdout window has none in either scored population.
+
 Features are precomputed for each order at each moment it reaches, with the
 verified as-of builder (``driftline.ml.features.build_features``). They are what
 was known at that moment and nothing later, because that builder is tested
@@ -56,10 +64,11 @@ def _when(value: Any) -> Any:
 
 
 def prepare(raw: RawTables, window: Window) -> list[dict[str, Any]]:
-    """One row per order purchased in the window, ready for ``replay_orders``."""
+    """One row per order with items purchased in the window, ready for ``replay_orders``."""
     label_table = labels(raw.orders)
     tl = timeline(raw, label_table)
     inside = (tl["purchased_at"] >= window.begins) & (tl["purchased_at"] < window.ends)
+    inside &= tl.index.isin(raw.items["order_id"])
     tl = tl[inside]
     ids = tl.index
     ordered = build_features(raw, label_table, "ordered", ids)
