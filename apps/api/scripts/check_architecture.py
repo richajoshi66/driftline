@@ -17,6 +17,12 @@ leakage-columns        Forbidden and label-source column names (read from the
                        registry in ``driftline/ml/schema.py``) appear only in
                        the registry, the label rules, the as-of view and the
                        audit that measures them.
+sim-script-private     Only ``driftline.sim`` imports the replay's script tables.
+models-through-gateway Only ``driftline.ai`` imports the provider adapters, so
+                       every model call passes the gateway (and its recordings).
+policy-is-pure         ``driftline.agents.policy`` imports only a few standard
+                       modules: no database, model, clock source or HTTP, so
+                       every spending and approval rule is a plain unit test.
 
 Each rule has a canary in ``tests/guardrails/canaries``: deliberately bad code
 that must keep failing. If a rule stops firing, the test suite goes red.
@@ -43,6 +49,13 @@ MAY_NAME_PROTECTED_COLUMNS = frozenset(
     {SCHEMA_MODULE, f"{PACKAGE}.ml.labels", f"{PACKAGE}.ml.asof", f"{PACKAGE}.ml.audit"}
 )
 LABEL_SOURCE_CONSTANTS = frozenset({"DELIVERED"})
+AI = f"{PACKAGE}.ai"
+AI_ADAPTERS = f"{AI}.adapters"
+POLICY_MODULE = f"{PACKAGE}.agents.policy"
+POLICY_MAY_IMPORT = frozenset(
+    {"__future__", "collections", "dataclasses", "datetime", "decimal", "enum", "math"}
+    | {"tomllib", "typing"}
+)
 SIM = f"{PACKAGE}.sim"
 SIM_SCRIPT = f"{SIM}.tables"
 """The replay's script holds every order's future; only the simulator may read it."""
@@ -121,6 +134,24 @@ def _check_import(
             line,
             "sim-script-private",
             f"imports {full}; the replay's script knows the future, so only {SIM} reads it",
+        )
+
+    if (_is_within(base, AI_ADAPTERS) or _is_within(full, AI_ADAPTERS)) and not _is_within(
+        module, AI
+    ):
+        yield Violation(
+            module,
+            line,
+            "models-through-gateway",
+            f"imports {full}; call models through {AI}.ModelGateway, not an adapter",
+        )
+
+    if module == POLICY_MODULE and top_level not in POLICY_MAY_IMPORT:
+        yield Violation(
+            module,
+            line,
+            "policy-is-pure",
+            f"imports {full}; the policy check takes everything it needs as arguments",
         )
 
     target = _feature_of(base)

@@ -9,6 +9,8 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md); decisions that rejected a rea
 ```text
 apps/api/
 ├── src/driftline/
+│   ├── agents/      # the agent: policy.py is the pure policy check (rule 22)
+│   ├── ai/          # model port, catalogue, gateway, record-and-replay cassettes; adapters/ (rule 21)
 │   ├── core/        # settings, database, errors, correlation ids, logs. Depends on nothing else here
 │   ├── events/      # the event log: shipments, events, risk scores, the outbox
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
@@ -30,7 +32,8 @@ ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
 ├── notebooks/       # exploration, executed and committed with outputs
 └── reports/         # leakage audit, validation protocol, data profile, model selection
-config/             # business assumptions for the expected-value rule
+config/             # business assumptions: decision.toml (expected value), policy.toml (actions,
+                     # costs, approval limits), and models.toml (logical model names and prices)
 data/raw/            # downloaded by the script, never committed
 docs/                # DESIGN.md, decision records (adr/), postmortems/
 ```
@@ -59,6 +62,8 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 18 | The tables in code match the migrations, and the migrations reverse | `tests/db/test_migrations.py`, against PostgreSQL in CI |
 | 19 | In the console, only `src/api/client.ts` makes requests and only `src/api/stream.ts` opens the stream; screens import each other only through their index | eslint `no-restricted-globals` and `no-restricted-imports` |
 | 20 | The console has no WCAG 2.2 AA violations that axe finds, light and dark, wide and narrow | `e2e/a11y.spec.ts` in CI |
+| 21 | Every model call goes through `driftline.ai.ModelGateway`; only `driftline.ai` imports a provider adapter | `models-through-gateway`, with a canary |
+| 22 | Money and approvals are decided by `driftline.agents.policy`, which imports no database, model or HTTP | `policy-is-pure`, with a canary; property tests that nobody approves above their limit |
 
 ## Commands
 

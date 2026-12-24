@@ -9,6 +9,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.3",
+    "httpx2>=2.18.1",
     "joblib>=1.5",
     "numpy>=2.3",
     "pandas>=2.3",
@@ -89,7 +90,6 @@ exclude = ["tests/guardrails/canaries/"]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.1",
     "hypothesis>=6.177.1",
     "mypy>=2.5.0",
     "pandas-stubs>=3.1.2.261202",

@@ -1,0 +1,35 @@
+# What the agent may propose, what each action costs, and who may approve it.
+#
+# These are business assumptions, not measurements, fixed on 24 December 2026.
+# The policy check (driftline.agents.policy) reads them; no model does. The model
+# proposes options; code decides whether each one is allowed and who must sign it.
+
+currency = "BRL"
+
+# A proactive message to the customer: an apology, and the new estimate if there is one.
+[actions.notify_customer]
+cost = 0
+
+# A new promised date. The customer must be told, so it needs notify_customer too.
+[actions.update_promise_date]
+cost = 0
+requires = ["notify_customer"]
+
+# Ask the carrier to expedite or trace the parcel.
+[actions.open_carrier_ticket]
+cost = 3
+
+# A voucher for the customer's next order. The amount is part of the proposal.
+[actions.goodwill_voucher]
+min_amount = 10
+max_amount = 40
+
+# The most one case may spend, by who approves it. Above the manager's limit,
+# nobody may approve: the option is refused.
+[approval]
+coordinator_limit = 30
+manager_limit = 150
+
+# A proposal that waits longer than this, in dataset hours, goes to a manager.
+[escalation]
+approval_timeout_hours = 4

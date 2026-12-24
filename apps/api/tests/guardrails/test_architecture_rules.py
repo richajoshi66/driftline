@@ -36,6 +36,8 @@ ALL_RULES = {
     "no-dynamic-imports",
     "leakage-columns",
     "sim-script-private",
+    "models-through-gateway",
+    "policy-is-pure",
 }
 PROTECTED = protected_columns((SRC_ROOT / "driftline" / "ml" / "schema.py").read_text("utf-8"))
 
@@ -134,6 +136,16 @@ def test_the_command_line_check_fails_on_a_bad_tree(
             "driftline.features.cases.service",
             "import os\nSEPARATOR = os.sep\n",
             id="os-is-fine-when-it-is-not-the-environment",
+        ),
+        pytest.param(
+            "driftline.ai",
+            "from driftline.ai.adapters.gemini import GeminiAdapter\n",
+            id="the-ai-package-wires-its-adapters",
+        ),
+        pytest.param(
+            "driftline.agents.policy",
+            "import tomllib\nfrom datetime import datetime\nfrom decimal import Decimal\n",
+            id="the-policy-may-use-standard-value-types",
         ),
         pytest.param(
             "driftline.main",
