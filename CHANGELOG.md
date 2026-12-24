@@ -35,6 +35,9 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - `GET /api/v1/stream`: server-sent events from the outbox, resumable with `Last-Event-ID`, with a `clock` frame on every poll.
 - The console (`apps/web`): the review queue with the dataset clock, the model in service at each moment with its holdout verdict, each score's top factors in plain words, a minimum-risk filter, and live updates from the stream. Unit tests, Playwright journeys and axe checks (WCAG 2.2 AA, light and dark, wide and narrow) against an API mocked from recorded responses, in a new CI job.
 - `scripts/record_console_fixtures.py`: records those responses from the real API on the dev database.
+- The model layer (`driftline.ai`): a provider-neutral port, logical model names and published prices in `config/models.toml`, one gateway for every call with an estimated cost, the Gemini adapter, and record-and-replay cassettes so runs reproduce without a key.
+- The policy check (`driftline.agents.policy`) and `config/policy.toml`: the actions the agent may propose, what each costs, the coordinator's and the manager's approval limits, and the escalation timeout. Pure functions, with property tests that nobody may approve above their limit.
+- Architecture rules `models-through-gateway` and `policy-is-pure`, each with a canary.
 
 ### Fixed
 

@@ -1,0 +1,36 @@
+# Logical model names used by the agents, and what each one means today.
+#
+# The free Gemini tier is the only one this project uses. Its daily limits are
+# small (a few hundred calls a day for the lite model), so the agent runs only
+# within a daily case budget and every run is recorded for replay.
+
+# Fast and cheap: the case note after execution.
+[models."note.fast"]
+provider = "gemini"
+model = "gemini-3.5-flash-lite"
+
+# The planner: two or three options with reasoning, from the investigation's facts.
+[models."plan.strong"]
+provider = "gemini"
+model = "gemini-3.8-flash"
+
+[models."plan.strong".options]
+thinking_level = "low"
+
+# Published prices, US dollars per million tokens, standard (not batch) tier.
+# Used only to estimate what a case would cost on a paid tier: the free tier
+# bills nothing, and every figure derived from these is labelled an estimate.
+# Thinking tokens are billed as output. Check the source before relying on a
+# price: providers change them.
+
+[prices."gemini-3.5-flash-lite"]
+input = 0.30
+output = 2.50
+source = "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite"
+as_of = "2026-12-21"
+
+[prices."gemini-3.8-flash"]
+input = 0.75
+output = 3.75
+source = "https://ai.google.dev/gemini-api/docs/pricing"
+as_of = "2026-12-21"
