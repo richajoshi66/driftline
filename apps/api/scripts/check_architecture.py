@@ -43,6 +43,9 @@ MAY_NAME_PROTECTED_COLUMNS = frozenset(
     {SCHEMA_MODULE, f"{PACKAGE}.ml.labels", f"{PACKAGE}.ml.asof", f"{PACKAGE}.ml.audit"}
 )
 LABEL_SOURCE_CONSTANTS = frozenset({"DELIVERED"})
+SIM = f"{PACKAGE}.sim"
+SIM_SCRIPT = f"{SIM}.tables"
+"""The replay's script holds every order's future; only the simulator may read it."""
 
 PublicApi = Mapping[str, frozenset[str]]
 
@@ -109,6 +112,16 @@ def _check_import(
         for forbidden in CORE_MAY_NOT_IMPORT
     ):
         yield Violation(module, line, "layering", f"{CORE} must not import {full}")
+
+    if (_is_within(base, SIM_SCRIPT) or _is_within(full, SIM_SCRIPT)) and not _is_within(
+        module, SIM
+    ):
+        yield Violation(
+            module,
+            line,
+            "sim-script-private",
+            f"imports {full}; the replay's script knows the future, so only {SIM} reads it",
+        )
 
     target = _feature_of(base)
     if target is not None and target != _feature_of(module):

@@ -13,9 +13,14 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | Milestone | State |
 |---|---|
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
-| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Scoring service in review |
+| 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Done |
+| 4. Replay clock, event log, scoring on events, first console screen with live updates | Replay, event log, review queue and live stream in review; console not started |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
+
+## The replay
+
+The console will show a replay, not live traffic. The API loops 56 days of real orders (1 May to 26 June 2018, inside the holdout) at 60 times real speed, appends each purchase, approval, handover, missed promise and delivery to an event log in PostgreSQL, and scores purchases and handovers with the model that was in service at that instant. The features for each order are computed in advance by the same builder the evaluation used, so the replay shows what such a system would have shown; there is no live feature pipeline. [Decision record 4](docs/adr/0004-replay-real-orders-through-an-event-log.md) explains the choices.
 
 ## Data
 
@@ -30,5 +35,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python scripts/check_architecture.py
 uv run pytest
 ```
+
+`uv run pytest` skips the database tests unless `DRIFTLINE_TEST_DATABASE_URL` points at a PostgreSQL database the tests may empty; CI runs them against PostgreSQL 18. For a local one, `uv run python scripts/dev_db.py start` creates a cluster on port 54331.
 
 With the data downloaded (`uv run python scripts/download_olist.py`), `uv run pytest -m data --no-cov` checks the fast feature builder against the as-of reference on real orders (a few minutes), and `uv run python -m driftline.ml.train select` re-runs model selection (about an hour on a laptop).

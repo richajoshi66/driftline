@@ -110,3 +110,18 @@ def test_an_unknown_moment_is_reported_with_the_known_ones() -> None:
     with pytest.raises(Exception, match="no models for moment 'delivered'") as raised:
         registry.in_service("delivered", datetime(2018, 6, 1))
     assert getattr(raised.value, "extra", {}) == {"moments": ["handed_to_carrier", "ordered"]}
+
+
+def test_the_clock_needs_a_database(client: TestClient) -> None:
+    response = client.get("/api/v1/clock")
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "database_not_configured"
+
+
+@pytest.mark.parametrize("path", ["/api/v1/shipments", "/api/v1/stream"])
+def test_the_queue_and_the_stream_need_a_database(client: TestClient, path: str) -> None:
+    response = client.get(path)
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "database_not_configured"

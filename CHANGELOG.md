@@ -28,6 +28,11 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - Model release (`python -m driftline.ml.release`): the chosen model for each moment and month, trained as the walk-forward evaluation trained it, exported as JSON numbers, verified against scikit-learn, with a SHA-256 manifest checked in CI. Decision record 3.
 - The scorer (`driftline.ml.artefact`) with exact per-feature contributions to the log-odds.
 - `GET /api/v1/models/current?moment=&at=`: the model in service at an instant, with its holdout result. The API refuses to start if an artefact differs from its manifest.
+- The replay (`driftline.sim`): a clock computed from the wall time and looped over a 56-day window of real orders, advanced lazily by visits and by `POST /internal/tick`. Each tick appends events to the PostgreSQL event log, scores purchases and handovers with the model in service at that instant, and writes outbox notifications. Decision record 4.
+- Architecture rule `sim-script-private`: only the simulator reads the script that holds every order's future.
+- `GET /api/v1/clock`; database tests against PostgreSQL in CI; Alembic migrations with a round-trip test; `scripts/dev_db.py`.
+- `GET /api/v1/shipments`: the review queue of open shipments, late-by-rule first and then by risk, with each score's three largest factors, a minimum-risk filter and keyset pages.
+- `GET /api/v1/stream`: server-sent events from the outbox, resumable with `Last-Event-ID`, with a `clock` frame on every poll.
 
 ### Fixed
 
