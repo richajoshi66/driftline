@@ -209,3 +209,23 @@ def test_check_finds_changed_missing_and_unlisted_artefacts(released: Path, tmp_
     assert "ordered/2018-04.json is in the manifest but missing" in problems
     assert "ordered/2018-09.json is not in the manifest" in problems
     assert release.main(["--check", "--out", str(out)]) == 1
+
+
+def test_top_factors_are_the_largest_terms_of_each_row(
+    case: tuple[Artefact, Calibrated, Dataset, Dataset],
+) -> None:
+    artefact, _, _, evaluate = case
+    frame = evaluate.features.iloc[:5]
+
+    tops = artefact.top_factors(frame, k=3)
+
+    assert len(tops) == 5
+    for i, top in enumerate(tops):
+        row = {
+            str(k): (None if isinstance(v, float) and np.isnan(v) else v)
+            for k, v in frame.iloc[i].items()
+        }
+        full = artefact.explain(row).contributions
+        assert [c.feature for c in top] == [c.feature for c in full[:3]]
+        assert [c.contribution for c in top] == pytest.approx([c.contribution for c in full[:3]])
+        json.dumps([c.value for c in top])  # values are plain JSON

@@ -7,11 +7,12 @@ Values are validated when the application starts. A missing or malformed value
 stops start-up instead of surfacing later as a confusing runtime error.
 """
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["local", "test", "preview", "production"]
@@ -42,6 +43,30 @@ class Settings(BaseSettings):
     # Released model artefacts and their manifest. Unset means ``ml/models`` in this
     # checkout; a container image sets it to where the artefacts were copied.
     models_dir: Path | None = None
+
+    # PostgreSQL. Unset, the endpoints that need it answer 503. Tests that need a
+    # database read ``test_database_url`` and are skipped without it.
+    database_url: SecretStr | None = None
+    test_database_url: SecretStr | None = None
+
+    # The replay. The world is an eight-week window of real orders that loops; the
+    # clock moves ``sim_speed`` dataset seconds per wall second (60: a day in 24 minutes).
+    sim_window_start: date = date(2018, 5, 1)
+    sim_window_days: int = Field(default=56, ge=1, le=366)
+    sim_speed: float = Field(default=60.0, gt=0)
+    # At most this many events are applied by one tick; the rest wait for the next.
+    sim_max_events_per_tick: int = Field(default=2000, ge=1)
+    # Visitors advance the world too, but no more often than this.
+    sim_visit_tick_seconds: float = Field(default=5.0, ge=0)
+
+    # The live stream: how often it reads the outbox, and how long one connection
+    # lasts before the browser reconnects with ``Last-Event-ID``.
+    stream_poll_seconds: float = Field(default=1.0, gt=0)
+    stream_max_seconds: float = Field(default=300.0, gt=0)
+    stream_heartbeat_seconds: float = Field(default=15.0, gt=0)
+
+    # Shared secret for ``POST /internal/tick`` (the scheduler). Unset, the endpoint is off.
+    tick_secret: SecretStr | None = None
 
 
 @lru_cache

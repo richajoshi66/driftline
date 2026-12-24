@@ -35,6 +35,7 @@ ALL_RULES = {
     "no-relative-imports",
     "no-dynamic-imports",
     "leakage-columns",
+    "sim-script-private",
 }
 PROTECTED = protected_columns((SRC_ROOT / "driftline" / "ml" / "schema.py").read_text("utf-8"))
 

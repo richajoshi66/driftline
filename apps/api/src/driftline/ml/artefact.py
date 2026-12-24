@@ -87,6 +87,15 @@ def _level(value: object) -> str:
     return str(value)
 
 
+def _plain(value: object) -> object:
+    """A JSON-ready copy of a feature value: numpy scalars unwrapped, NaN as None."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    return value
+
+
 def _sigmoid(z: np.ndarray) -> np.ndarray:
     out: np.ndarray = 1 / (1 + np.exp(-z))
     return out
@@ -152,6 +161,20 @@ class Artefact:
     def predict(self, frame: pd.DataFrame) -> np.ndarray:
         """Calibrated probabilities of a late delivery."""
         return self.calibrate(self.logits(frame))
+
+    def top_factors(self, frame: pd.DataFrame, k: int = 3) -> list[list[Contribution]]:
+        """For every row, the ``k`` features that moved its log-odds most, largest first."""
+        terms = self._terms(frame)
+        names = list(terms)
+        matrix = np.column_stack([terms[n] for n in names]) if names else np.zeros((len(frame), 0))
+        order = np.argsort(-np.abs(matrix), axis=1, kind="stable")[:, :k]
+        return [
+            [
+                Contribution(names[j], _plain(frame[names[j]].iloc[i]), float(matrix[i, j]))
+                for j in order[i]
+            ]
+            for i in range(len(frame))
+        ]
 
     def explain(self, features: Mapping[str, object]) -> Explanation:
         """One order's probability, and how much each feature moved it."""

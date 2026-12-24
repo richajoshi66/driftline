@@ -9,13 +9,17 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md); decisions that rejected a rea
 ```text
 apps/api/
 ├── src/driftline/
-│   ├── core/        # settings, errors, correlation ids, logs. Depends on nothing else here
+│   ├── core/        # settings, database, errors, correlation ids, logs. Depends on nothing else here
+│   ├── events/      # the event log: shipments, events, risk scores, the outbox
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
 │   ├── ml/          # registry, labels, as-of view, loading, audit, features, metrics, models, train
+│   ├── sim/         # the replay: clock, tick, and the script of the future (private: rule 17)
 │   └── main.py      # application factory
-├── scripts/         # check_architecture.py, download_olist.py
+├── migrations/      # Alembic
+├── scripts/         # check_architecture.py, download_olist.py, dev_db.py
 └── tests/
-    ├── unit/  api/  ml/
+    ├── unit/  api/  ml/  sim/
+    ├── db/          # against real PostgreSQL; skipped without DRIFTLINE_TEST_DATABASE_URL
     └── guardrails/  # the architecture rules and their canaries
 ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
@@ -46,6 +50,8 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 14 | The validation protocol is changed only by appending a dated section | Review. This rule has no automated check yet |
 | 15 | The holdout is scored once, and its reports match `holdout.json` | `holdout score` refuses an existing report; `holdout render --check` in CI |
 | 16 | A model is served only if it is a released artefact, unchanged | The release refuses an export that differs from scikit-learn; `release --check` in CI; the API refuses to start on a SHA-256 mismatch |
+| 17 | Only `driftline.sim` reads the replay's script, which holds every order's future | `sim-script-private`, with two canaries |
+| 18 | The tables in code match the migrations, and the migrations reverse | `tests/db/test_migrations.py`, against PostgreSQL in CI |
 
 ## Commands
 
@@ -64,6 +70,9 @@ uv run python -m driftline.ml.train select      # development folds only, about 
 uv run python -m driftline.ml.train render      # regenerate selection.md from selection.json
 uv run python -m driftline.ml.holdout render    # regenerate holdout.md, its figure and the model card's tables
 uv run python -m driftline.ml.release           # train, export and verify the monthly artefacts
+uv run python scripts/dev_db.py start           # a project-local PostgreSQL on port 54331; never the system service
+uv run alembic upgrade head                     # with DRIFTLINE_DATABASE_URL set
+uv run python -m driftline.sim.world seed       # load the replay window (needs the data)
 ```
 
 ## Conventions
