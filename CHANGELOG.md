@@ -33,7 +33,10 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - `GET /api/v1/clock`; database tests against PostgreSQL in CI; Alembic migrations with a round-trip test; `scripts/dev_db.py`.
 - `GET /api/v1/shipments`: the review queue of open shipments, late-by-rule first and then by risk, with each score's three largest factors, a minimum-risk filter and keyset pages.
 - `GET /api/v1/stream`: server-sent events from the outbox, resumable with `Last-Event-ID`, with a `clock` frame on every poll.
+- The console (`apps/web`): the review queue with the dataset clock, the model in service at each moment with its holdout verdict, each score's top factors in plain words, a minimum-risk filter, and live updates from the stream. Unit tests, Playwright journeys and axe checks (WCAG 2.2 AA, light and dark, wide and narrow) against an API mocked from recorded responses, in a new CI job.
+- `scripts/record_console_fixtures.py`: records those responses from the real API on the dev database.
 
 ### Fixed
 
+- The replay scored orders that have no item rows, and the model put them at 0.998, at the top of the queue. Their missing items record that they were never fulfilled, which no live system knows at checkout, so the replay leaves them out. The evaluation never scored them.
 - `global_throughput_7d` counted handovers recorded before their own purchase, so features could see orders not yet placed. Found by the equivalence test on real data; written up in the postmortem.

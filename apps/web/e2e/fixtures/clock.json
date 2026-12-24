@@ -1,0 +1,8 @@
+{
+ "epoch": 1,
+ "dataset_time": "2018-05-21T09:36:15.126720",
+ "window_start": "2018-05-01",
+ "window_end": "2018-06-26",
+ "speed": 60.0,
+ "caught_up": true
+}

@@ -1,0 +1,1658 @@
+{
+ "epoch": 1,
+ "dataset_time": "2018-05-21T09:36:15.126720",
+ "total": 2618,
+ "items": [
+  {
+   "order_id": "f00c74caaa25430b1fa361c158e8996a",
+   "status": "approved",
+   "p_late": 0.9751704221530026,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-09T19:19:19",
+   "promised_end": "2018-06-08T00:00:00",
+   "warning_hours": 422.4,
+   "customer_state": "AL",
+   "seller_state": "SP",
+   "category": "audio",
+   "total_price": 137.2,
+   "top_factors": [
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 13.915393518516794,
+     "contribution": 1.0873491659149441
+    },
+    {
+     "feature": "customer_state",
+     "value": "AL",
+     "contribution": 0.9775466896518911
+    },
+    {
+     "feature": "distance_km",
+     "value": 1933.3506053440176,
+     "contribution": 0.5410730641934764
+    }
+   ]
+  },
+  {
+   "order_id": "ef830fd38d5bbbd14e58c18b0459a35e",
+   "status": "handed_to_carrier",
+   "p_late": 0.9722507185284442,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T05:29:00",
+   "promised_end": "2018-06-08T00:00:00",
+   "warning_hours": 422.4,
+   "customer_state": "AL",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 99.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "AL",
+     "contribution": 1.2224567516165596
+    },
+    {
+     "feature": "distance_km",
+     "value": 1817.6447051175915,
+     "contribution": 0.653412423645727
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 61.20494893887791,
+     "contribution": -0.5502506963002837
+    }
+   ]
+  },
+  {
+   "order_id": "afd8111e2263ddf8cf41bea299457693",
+   "status": "handed_to_carrier",
+   "p_late": 0.9566696340052344,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-10T11:29:00",
+   "promised_end": "2018-05-29T00:00:00",
+   "warning_hours": 182.4,
+   "customer_state": "MA",
+   "seller_state": "SP",
+   "category": "sports_leisure",
+   "total_price": 427.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2343.9114836181875,
+     "contribution": 0.9420677113388413
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.398406972698808,
+     "contribution": 0.6772179994210537
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.27939623654929535,
+     "contribution": 0.5458120939863775
+    }
+   ]
+  },
+  {
+   "order_id": "7a728c0fe2dd475aabd244294168bc39",
+   "status": "handed_to_carrier",
+   "p_late": 0.9440723186058096,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-17T15:34:00",
+   "promised_end": "2018-06-02T00:00:00",
+   "warning_hours": 278.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "toys",
+   "total_price": 89.9,
+   "top_factors": [
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.3866679958794404,
+     "contribution": 0.8221566545361354
+    },
+    {
+     "feature": "handover_days",
+     "value": 12.580162037037036,
+     "contribution": 0.7992121448448122
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 57.105214989662855,
+     "contribution": -0.6581457006796889
+    }
+   ]
+  },
+  {
+   "order_id": "0b6230647ed16f4b3e70282dc4b5b87f",
+   "status": "approved",
+   "p_late": 0.9400973053543524,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-16T13:05:37",
+   "promised_end": "2018-06-15T00:00:00",
+   "warning_hours": 590.4,
+   "customer_state": "ES",
+   "seller_state": "SP",
+   "category": "health_beauty",
+   "total_price": 1050.0,
+   "top_factors": [
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 17.46012152777803,
+     "contribution": 1.4602489792148359
+    },
+    {
+     "feature": "volume_l",
+     "value": 251.625,
+     "contribution": 0.6253382040279827
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 59.278988711058076,
+     "contribution": -0.4284408124954901
+    }
+   ]
+  },
+  {
+   "order_id": "84f22866255c63a5269b53fe16d592bc",
+   "status": "handed_to_carrier",
+   "p_late": 0.9302102362590313,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T10:13:00",
+   "promised_end": "2018-05-29T00:00:00",
+   "warning_hours": 182.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "furniture_decor",
+   "total_price": 69.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2386.998634819677,
+     "contribution": 0.965700846725761
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3958926554071506,
+     "contribution": 0.6720030173304268
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.421496137907286,
+     "contribution": 0.5360992871036376
+    }
+   ]
+  },
+  {
+   "order_id": "7400bc8ee7d289b54690fd540a3cdb8b",
+   "status": "handed_to_carrier",
+   "p_late": 0.9105397690952305,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T13:47:00",
+   "promised_end": "2018-06-02T00:00:00",
+   "warning_hours": 278.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "pet_shop",
+   "total_price": 35.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2356.267680399132,
+     "contribution": 0.9488450373687273
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.34108964160861666,
+     "contribution": 0.5583352887505802
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 61.96537511411257,
+     "contribution": -0.5302381329184901
+    }
+   ]
+  },
+  {
+   "order_id": "cd1fd3d0c575167477e03169f9198518",
+   "status": "handed_to_carrier",
+   "p_late": 0.9098331179537719,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-11T11:57:00",
+   "promised_end": "2018-05-30T00:00:00",
+   "warning_hours": 206.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "stationery",
+   "total_price": 119.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2374.7318269141765,
+     "contribution": 0.9589725501474992
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.38508813880708465,
+     "contribution": 0.6495932121900095
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4276001912960306,
+     "contribution": 0.5454244762220518
+    }
+   ]
+  },
+  {
+   "order_id": "174fb39de9de15c80ea4076ba0cb6c83",
+   "status": "handed_to_carrier",
+   "p_late": 0.8898009176992078,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-11T13:58:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "sports_leisure",
+   "total_price": 74.7,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2361.8961873526273,
+     "contribution": 0.9519322516112314
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.38508813880708465,
+     "contribution": 0.6495932121900095
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4276001912960306,
+     "contribution": 0.5454244762220518
+    }
+   ]
+  },
+  {
+   "order_id": "fc7ff0e22c4d9fc5789816ee0131296b",
+   "status": "handed_to_carrier",
+   "p_late": 0.8867775042449122,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-14T08:20:00",
+   "promised_end": "2018-05-30T00:00:00",
+   "warning_hours": 206.4,
+   "customer_state": "MA",
+   "seller_state": "SP",
+   "category": "health_beauty",
+   "total_price": 59.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2359.1082464996434,
+     "contribution": 0.9504030768621008
+    },
+    {
+     "feature": "promise_days",
+     "value": 15.652777777777779,
+     "contribution": 0.5895455992748676
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3066744845945449,
+     "contribution": 0.4869543106735504
+    }
+   ]
+  },
+  {
+   "order_id": "1b5a25c6c507c850755e92c42bc30359",
+   "status": "handed_to_carrier",
+   "p_late": 0.8735269336851039,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T14:59:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "furniture_decor",
+   "total_price": 70.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2370.9353282339725,
+     "contribution": 0.9568901853402751
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3958926554071506,
+     "contribution": 0.6720030173304268
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.421496137907286,
+     "contribution": 0.5360992871036376
+    }
+   ]
+  },
+  {
+   "order_id": "c919ace1499c5ef88133bf33307ba863",
+   "status": "handed_to_carrier",
+   "p_late": 0.871148803758511,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T10:00:00",
+   "promised_end": "2018-06-09T00:00:00",
+   "warning_hours": 446.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "office_furniture",
+   "total_price": 159.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2381.8934069491625,
+     "contribution": 0.9629006490315404
+    },
+    {
+     "feature": "handover_days",
+     "value": 13.901655092592593,
+     "contribution": 0.9136601783344076
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 59.3504999999915,
+     "contribution": -0.5990552721242446
+    }
+   ]
+  },
+  {
+   "order_id": "6ef0f9767ffbe09ebed8593fed89b73d",
+   "status": "handed_to_carrier",
+   "p_late": 0.8679565766540116,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-12T08:02:00",
+   "promised_end": "2018-06-06T00:00:00",
+   "warning_hours": 374.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 118.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2174.2560884427457,
+     "contribution": 0.8490123848320387
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.36725523379561376,
+     "contribution": 0.6126057243469909
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4223995915126481,
+     "contribution": 0.5374794971367363
+    }
+   ]
+  },
+  {
+   "order_id": "7eee54ba457fae7999f42b79f623fd66",
+   "status": "handed_to_carrier",
+   "p_late": 0.8670258402662955,
+   "late_by_rule": false,
+   "promise_passed": true,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-17T15:34:00",
+   "promised_end": "2018-05-19T00:00:00",
+   "warning_hours": -57.6,
+   "customer_state": "MG",
+   "seller_state": "SP",
+   "category": "toys",
+   "total_price": 89.9,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 1.351388888888889,
+     "contribution": 1.8036906917580742
+    },
+    {
+     "feature": "handover_days",
+     "value": 16.188333333333333,
+     "contribution": 1.1116981678463569
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.3866679958794404,
+     "contribution": 0.8221566545361354
+    }
+   ]
+  },
+  {
+   "order_id": "c38db22a86ae94a2a5a9dd2d5700f6cb",
+   "status": "handed_to_carrier",
+   "p_late": 0.8654928081492999,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T05:29:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 99.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "promise_days",
+     "value": 14.771527777777777,
+     "contribution": 0.6643610854534241
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 61.20494893887791,
+     "contribution": -0.5502506963002837
+    }
+   ]
+  },
+  {
+   "order_id": "6f3e13f4ef62b348e815f6375cbdd675",
+   "status": "handed_to_carrier",
+   "p_late": 0.8582300228965074,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T05:29:00",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "PB",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 99.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2006.1527927112556,
+     "contribution": 0.7568083788528185
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 61.20494893887791,
+     "contribution": -0.5502506963002837
+    },
+    {
+     "feature": "customer_state",
+     "value": "PB",
+     "contribution": 0.5242739200083388
+    }
+   ]
+  },
+  {
+   "order_id": "f2933e4d8f850da97ab10a79953c0c8b",
+   "status": "handed_to_carrier",
+   "p_late": 0.8574927156994615,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-10T14:00:00",
+   "promised_end": "2018-05-30T00:00:00",
+   "warning_hours": 206.4,
+   "customer_state": "MA",
+   "seller_state": "SP",
+   "category": "health_beauty",
+   "total_price": 189.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2366.6961645595934,
+     "contribution": 0.9545650204999399
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.398406972698808,
+     "contribution": 0.6772179994210537
+    },
+    {
+     "feature": "customer_state",
+     "value": "MA",
+     "contribution": 0.4109676507799569
+    }
+   ]
+  },
+  {
+   "order_id": "560d3fab356e794f6cae1c03cff6466e",
+   "status": "handed_to_carrier",
+   "p_late": 0.8480860204797173,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T13:41:00",
+   "promised_end": "2018-06-02T00:00:00",
+   "warning_hours": 278.4,
+   "customer_state": "SC",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 64.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2828.0667779780047,
+     "contribution": 1.2076250132452149
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 58.99630777617224,
+     "contribution": -0.6083767481062281
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.2820061440751096,
+     "contribution": 0.5525355201033757
+    }
+   ]
+  },
+  {
+   "order_id": "59b4abe1af7c9b48dcc8330a65a2be81",
+   "status": "handed_to_carrier",
+   "p_late": 0.847161200438198,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-17T14:25:00",
+   "promised_end": "2018-06-06T00:00:00",
+   "warning_hours": 374.4,
+   "customer_state": "MA",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 241.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2331.146854463776,
+     "contribution": 0.9350663617355841
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 56.70321706045103,
+     "contribution": -0.6687253063004698
+    },
+    {
+     "feature": "customer_state",
+     "value": "MA",
+     "contribution": 0.4109676507799569
+    }
+   ]
+  },
+  {
+   "order_id": "363298a11fe308fc97c376a8a9707a2b",
+   "status": "approved",
+   "p_late": 0.8386265304693757,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-19T19:12:08",
+   "promised_end": "2018-06-23T00:00:00",
+   "warning_hours": 782.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "construction_tools_safety",
+   "total_price": 29.0,
+   "top_factors": [
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 17.283715277784115,
+     "contribution": 1.441691319073974
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 55.92529150226637,
+     "contribution": -0.4932019214454364
+    },
+    {
+     "feature": "promise_days",
+     "value": 34.19990740740741,
+     "contribution": -0.3944217677895858
+    }
+   ]
+  },
+  {
+   "order_id": "a8913a7a82fc8acaeb44c6e9909944e0",
+   "status": "handed_to_carrier",
+   "p_late": 0.8355016290894187,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-14T15:06:00",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "baby",
+   "total_price": 178.5,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2221.610950777698,
+     "contribution": 0.8749863432299236
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.35793297721067935,
+     "contribution": 0.5932702962783185
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4223995915126481,
+     "contribution": 0.5374794971367363
+    }
+   ]
+  },
+  {
+   "order_id": "c2e9150ecca583eb68c1e2e2b650caac",
+   "status": "handed_to_carrier",
+   "p_late": 0.8124339325150954,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T15:46:00",
+   "promised_end": "2018-06-08T00:00:00",
+   "warning_hours": 422.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "consoles_games",
+   "total_price": 51.81,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2184.316807153052,
+     "contribution": 0.8545306500396528
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 60.57833239306989,
+     "contribution": -0.5667417163985778
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.34108964160861666,
+     "contribution": 0.5583352887505802
+    }
+   ]
+  },
+  {
+   "order_id": "1d6d28833a5f36495de13114e3f5f505",
+   "status": "handed_to_carrier",
+   "p_late": 0.796006987686414,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-10T11:18:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "furniture_decor",
+   "total_price": 44.99,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "BA",
+     "contribution": 0.4658266811969023
+    },
+    {
+     "feature": "distance_km",
+     "value": 1427.3834408667271,
+     "contribution": 0.43935563323085536
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.26836542776846845,
+     "contribution": 0.40749693832055645
+    }
+   ]
+  },
+  {
+   "order_id": "04082ed3fe3aa0b4af00796e94ead6ba",
+   "status": "handed_to_carrier",
+   "p_late": 0.795361816032926,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-12T08:14:00",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 118.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2181.614368072548,
+     "contribution": 0.8530483726812406
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.36725523379561376,
+     "contribution": 0.6126057243469909
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4223995915126481,
+     "contribution": 0.5374794971367363
+    }
+   ]
+  },
+  {
+   "order_id": "a0e747c954a595b0e3458c87ab1a4958",
+   "status": "approved",
+   "p_late": 0.7923044753188552,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-09T14:47:10",
+   "promised_end": "2018-06-14T00:00:00",
+   "warning_hours": 566.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "office_furniture",
+   "total_price": 899.5,
+   "top_factors": [
+    {
+     "feature": "volume_l",
+     "value": 464.625,
+     "contribution": 1.1956928946656264
+    },
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 12.719534004257772,
+     "contribution": 0.961546625230581
+    },
+    {
+     "feature": "n_items",
+     "value": 5.0,
+     "contribution": -0.5204153600620424
+    }
+   ]
+  },
+  {
+   "order_id": "b323a1bf3949211f3d9fbc43772534e6",
+   "status": "handed_to_carrier",
+   "p_late": 0.7866474761506203,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T11:00:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "BA",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 64.99,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 14.541666666666666,
+     "contribution": 0.6838756054889656
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 59.520883802057995,
+     "contribution": -0.5945711857669668
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.2820061440751096,
+     "contribution": 0.5525355201033757
+    }
+   ]
+  },
+  {
+   "order_id": "b4a53c6fa9bc78adf59983a160f5470f",
+   "status": "handed_to_carrier",
+   "p_late": 0.7847470610750259,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T15:48:00",
+   "promised_end": "2018-05-29T00:00:00",
+   "warning_hours": 182.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 99.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.25091623535488156,
+     "contribution": 0.47244428997465393
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.34599159355258846,
+     "contribution": 0.4207506637273179
+    }
+   ]
+  },
+  {
+   "order_id": "08a79aa47b2dc809df77206f0660fe5b",
+   "status": "handed_to_carrier",
+   "p_late": 0.7787523467114299,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T14:11:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "RJ",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 64.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2234.005425610656,
+     "contribution": 0.8817846646229366
+    },
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.2704075469662373,
+     "contribution": 0.5226561814865783
+    }
+   ]
+  },
+  {
+   "order_id": "40edd29fcc7f120710d42d0400bc8e29",
+   "status": "handed_to_carrier",
+   "p_late": 0.7759641169411523,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-08T13:01:00",
+   "promised_end": "2018-05-29T00:00:00",
+   "warning_hours": 182.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "computers_accessories",
+   "total_price": 309.0,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "BA",
+     "contribution": 0.4658266811969023
+    },
+    {
+     "feature": "distance_km",
+     "value": 1462.6322462263922,
+     "contribution": 0.45868946631247587
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.24143007287884713,
+     "contribution": 0.44800682929429514
+    }
+   ]
+  },
+  {
+   "order_id": "37e7875cdce5a9e5b3a692971f370151",
+   "status": "approved",
+   "p_late": 0.775677156709777,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-18T12:15:11",
+   "promised_end": "2018-06-15T00:00:00",
+   "warning_hours": 590.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "sports_leisure",
+   "total_price": 34.9,
+   "top_factors": [
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 15.357557870360324,
+     "contribution": 1.2390625882551514
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 56.108774953867226,
+     "contribution": -0.48965878947499936
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.20923534330576973,
+     "contribution": 0.3544494475972451
+    }
+   ]
+  },
+  {
+   "order_id": "47b70930d56276c49d6e642ed8cc70b4",
+   "status": "handed_to_carrier",
+   "p_late": 0.7704627988678934,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-14T11:02:00",
+   "promised_end": "2018-05-30T00:00:00",
+   "warning_hours": 206.4,
+   "customer_state": "BA",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 119.99,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 15.540277777777778,
+     "contribution": 0.599096512404045
+    },
+    {
+     "feature": "handover_days",
+     "value": 9.488391203703705,
+     "contribution": 0.5314490337274935
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.2699641562061724,
+     "contribution": 0.5215139551866921
+    }
+   ]
+  },
+  {
+   "order_id": "b0d16135605a90abbfc74a9e2221ab55",
+   "status": "approved",
+   "p_late": 0.7490239021480388,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-12T19:00:42",
+   "promised_end": "2018-06-27T00:00:00",
+   "warning_hours": 878.4,
+   "customer_state": "PE",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 535.0,
+   "top_factors": [
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 13.576462577159933,
+     "contribution": 1.0516941637756207
+    },
+    {
+     "feature": "promise_days",
+     "value": 45.20784722222222,
+     "contribution": -0.9237376567920974
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.330564513597916,
+     "contribution": 0.6573290193401395
+    }
+   ]
+  },
+  {
+   "order_id": "4820438862b5615d0c4b3d7c2ae30855",
+   "status": "handed_to_carrier",
+   "p_late": 0.7454375466420219,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T15:06:00",
+   "promised_end": "2018-06-06T00:00:00",
+   "warning_hours": 374.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "telephony",
+   "total_price": 37.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2375.1954139496042,
+     "contribution": 0.9592268258391236
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 60.168777537729774,
+     "contribution": -0.5775202018949328
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.34108964160861666,
+     "contribution": 0.5583352887505802
+    }
+   ]
+  },
+  {
+   "order_id": "55101b36a58251926b6cbfdb540c0461",
+   "status": "handed_to_carrier",
+   "p_late": 0.7415409654514076,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T08:21:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "electronics",
+   "total_price": 103.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "promise_days",
+     "value": 15.652083333333334,
+     "contribution": 0.5896045555287516
+    },
+    {
+     "feature": "distance_km",
+     "value": null,
+     "contribution": 0.5445584760836895
+    }
+   ]
+  },
+  {
+   "order_id": "0231a1f06afc507072e11f93fa6e736b",
+   "status": "handed_to_carrier",
+   "p_late": 0.7408542353512583,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-11T08:17:00",
+   "promised_end": "2018-05-29T00:00:00",
+   "warning_hours": 182.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "electronics",
+   "total_price": 103.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": null,
+     "contribution": 0.5445584760836895
+    },
+    {
+     "feature": "customer_state",
+     "value": "BA",
+     "contribution": 0.4658266811969023
+    },
+    {
+     "feature": "promise_days",
+     "value": 17.65486111111111,
+     "contribution": 0.41957471932784035
+    }
+   ]
+  },
+  {
+   "order_id": "00254baeb6c932b0a8aeead91fbd02b5",
+   "status": "handed_to_carrier",
+   "p_late": 0.7351154339869168,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T13:51:00",
+   "promised_end": "2018-06-06T00:00:00",
+   "warning_hours": 374.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "baby",
+   "total_price": 149.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2286.4396138255847,
+     "contribution": 0.9105446135736529
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3958926554071506,
+     "contribution": 0.6720030173304268
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.421496137907286,
+     "contribution": 0.5360992871036376
+    }
+   ]
+  },
+  {
+   "order_id": "767ed97fc7b0133058b858a89951972a",
+   "status": "handed_to_carrier",
+   "p_late": 0.7338632301835619,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T15:31:00",
+   "promised_end": "2018-06-05T00:00:00",
+   "warning_hours": 350.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 99.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 58.733503992477246,
+     "contribution": -0.6152931031048553
+    },
+    {
+     "feature": "seller_late_rate_90d",
+     "value": 0.24342328221638568,
+     "contribution": 0.45314156896767516
+    }
+   ]
+  },
+  {
+   "order_id": "037fdead4ade679aec8ee3dc6a75368c",
+   "status": "handed_to_carrier",
+   "p_late": 0.730601985551876,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-14T15:01:00",
+   "promised_end": "2018-05-26T00:00:00",
+   "warning_hours": 110.4,
+   "customer_state": "ES",
+   "seller_state": "SP",
+   "category": "home_construction",
+   "total_price": 75.9,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 11.374305555555555,
+     "contribution": 0.9527750794530281
+    },
+    {
+     "feature": "handover_days",
+     "value": 11.033425925925926,
+     "contribution": 0.665256914811771
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 63.8836279823545,
+     "contribution": -0.4797543931969415
+    }
+   ]
+  },
+  {
+   "order_id": "095d64baca2fe257a3dfe98da12f0460",
+   "status": "handed_to_carrier",
+   "p_late": 0.728058563093402,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-08T15:09:00",
+   "promised_end": "2018-05-24T00:00:00",
+   "warning_hours": 62.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "computers_accessories",
+   "total_price": 39.0,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 15.36875,
+     "contribution": 0.6136587071133465
+    },
+    {
+     "feature": "distance_km",
+     "value": 1527.0727429880274,
+     "contribution": 0.49403482895310086
+    },
+    {
+     "feature": "customer_state",
+     "value": "BA",
+     "contribution": 0.4658266811969023
+    }
+   ]
+  },
+  {
+   "order_id": "81a37715c2240c1701ab6b81bb52e737",
+   "status": "handed_to_carrier",
+   "p_late": 0.7150436706243498,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T10:13:00",
+   "promised_end": "2018-05-26T00:00:00",
+   "warning_hours": 110.4,
+   "customer_state": "BA",
+   "seller_state": "SP",
+   "category": "health_beauty",
+   "total_price": 100.0,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 16.574305555555554,
+     "contribution": 0.5113106503710505
+    },
+    {
+     "feature": "distance_km",
+     "value": 1483.3819862376251,
+     "contribution": 0.47007061826275615
+    },
+    {
+     "feature": "customer_state",
+     "value": "BA",
+     "contribution": 0.4658266811969023
+    }
+   ]
+  },
+  {
+   "order_id": "ec47f6d453c95a0bfc244df7bf0262b8",
+   "status": "handed_to_carrier",
+   "p_late": 0.7126470896609368,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T13:52:00",
+   "promised_end": "2018-06-13T00:00:00",
+   "warning_hours": 542.4,
+   "customer_state": "AL",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 798.9,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "AL",
+     "contribution": 1.2224567516165596
+    },
+    {
+     "feature": "distance_km",
+     "value": 1912.7841754945214,
+     "contribution": 0.7055960542956942
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 59.343113381909156,
+     "contribution": -0.5992496699071778
+    }
+   ]
+  },
+  {
+   "order_id": "a2ea081c06c12c25c068089e4985745a",
+   "status": "handed_to_carrier",
+   "p_late": 0.7087097612177811,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-09T15:48:00",
+   "promised_end": "2018-06-09T00:00:00",
+   "warning_hours": 446.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 110.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2122.675706542077,
+     "contribution": 0.8207207453345221
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3958926554071506,
+     "contribution": 0.6720030173304268
+    },
+    {
+     "feature": "promise_days",
+     "value": 30.341666666666665,
+     "contribution": -0.6574970828755051
+    }
+   ]
+  },
+  {
+   "order_id": "45623f1421557207f2d93ca576418a4e",
+   "status": "handed_to_carrier",
+   "p_late": 0.7061073712370993,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T11:12:00",
+   "promised_end": "2018-06-08T00:00:00",
+   "warning_hours": 422.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "watches_gifts",
+   "total_price": 35.0,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2383.1785414653523,
+     "contribution": 0.9636055403312572
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.34108964160861666,
+     "contribution": 0.5583352887505802
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.41733469255363514,
+     "contribution": 0.5297418287956392
+    }
+   ]
+  },
+  {
+   "order_id": "96483030ebe9ba32808037bfadaa1119",
+   "status": "handed_to_carrier",
+   "p_late": 0.7058263071655194,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-14T14:29:00",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "furniture_decor",
+   "total_price": 69.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2318.1750781707124,
+     "contribution": 0.9279513927298771
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.35793297721067935,
+     "contribution": 0.5932702962783185
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.4223995915126481,
+     "contribution": 0.5374794971367363
+    }
+   ]
+  },
+  {
+   "order_id": "bceb7ee558b90b3b5fe8965cc787d374",
+   "status": "handed_to_carrier",
+   "p_late": 0.7045253825545936,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T14:28:00",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "auto",
+   "total_price": 59.9,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2324.650003832371,
+     "contribution": 0.9315028643522788
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 60.39283020647079,
+     "contribution": -0.5716236817854613
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.34108964160861666,
+     "contribution": 0.5583352887505802
+    }
+   ]
+  },
+  {
+   "order_id": "271f637085c45e7e58268625604724a9",
+   "status": "approved",
+   "p_late": 0.6906911880051047,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "ordered",
+   "model_version": "ordered@2018-05",
+   "scored_at": "2018-05-15T13:04:20",
+   "promised_end": "2018-06-07T00:00:00",
+   "warning_hours": 398.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "bed_bath_table",
+   "total_price": 179.0,
+   "top_factors": [
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.5907503351706993
+    },
+    {
+     "feature": "seller_handover_days_60d",
+     "value": 7.511871141975765,
+     "contribution": 0.4137086799777763
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.3461490916350901,
+     "contribution": 0.3867285426488842
+    }
+   ]
+  },
+  {
+   "order_id": "1f9c4827a2d12030d6f364aa01425f65",
+   "status": "handed_to_carrier",
+   "p_late": 0.6899414301602159,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-15T11:07:00",
+   "promised_end": "2018-05-30T00:00:00",
+   "warning_hours": 206.4,
+   "customer_state": "GO",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 64.99,
+   "top_factors": [
+    {
+     "feature": "handover_days",
+     "value": 11.778831018518519,
+     "contribution": 0.7298127947248045
+    },
+    {
+     "feature": "promise_days",
+     "value": 14.536805555555556,
+     "contribution": 0.6842882992661521
+    },
+    {
+     "feature": "distance_km",
+     "value": 1668.974106702449,
+     "contribution": 0.5718671768047622
+    }
+   ]
+  },
+  {
+   "order_id": "6c2d7d5f598317a20719a7e5f5487ece",
+   "status": "handed_to_carrier",
+   "p_late": 0.6881146207460939,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-16T13:35:00",
+   "promised_end": "2018-06-05T00:00:00",
+   "warning_hours": 350.4,
+   "customer_state": "RJ",
+   "seller_state": "MA",
+   "category": "health_beauty",
+   "total_price": 64.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2095.3475755225572,
+     "contribution": 0.8057313714203456
+    },
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 58.98895459400821,
+     "contribution": -0.6085702659372918
+    }
+   ]
+  },
+  {
+   "order_id": "b18478bbf9b2283e3d12452f69fd9ce2",
+   "status": "handed_to_carrier",
+   "p_late": 0.6876846608701579,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-17T14:39:00",
+   "promised_end": "2018-05-31T00:00:00",
+   "warning_hours": 230.4,
+   "customer_state": "RJ",
+   "seller_state": "SP",
+   "category": "furniture_decor",
+   "total_price": 150.0,
+   "top_factors": [
+    {
+     "feature": "promise_days",
+     "value": 13.389583333333333,
+     "contribution": 0.7816840306822083
+    },
+    {
+     "feature": "global_handover_hours_7d",
+     "value": 56.57611297093205,
+     "contribution": -0.6720703761184554
+    },
+    {
+     "feature": "customer_state",
+     "value": "RJ",
+     "contribution": 0.6667032830513979
+    }
+   ]
+  },
+  {
+   "order_id": "cb73ee65ccf0d207e4397612b10346dc",
+   "status": "handed_to_carrier",
+   "p_late": 0.6844418029013902,
+   "late_by_rule": false,
+   "promise_passed": false,
+   "moment": "handed_to_carrier",
+   "model_version": "handed_to_carrier@2018-05",
+   "scored_at": "2018-05-10T13:09:00",
+   "promised_end": "2018-06-06T00:00:00",
+   "warning_hours": 374.4,
+   "customer_state": "CE",
+   "seller_state": "SP",
+   "category": "garden_tools",
+   "total_price": 379.99,
+   "top_factors": [
+    {
+     "feature": "distance_km",
+     "value": 2314.9404617671885,
+     "contribution": 0.9261772181730179
+    },
+    {
+     "feature": "dest_late_rate_30d",
+     "value": 0.3904039410906306,
+     "contribution": 0.6606187950780513
+    },
+    {
+     "feature": "lane_late_rate_90d",
+     "value": 0.42588228376662357,
+     "contribution": 0.542800021359123
+    }
+   ]
+  }
+ ],
+ "next_cursor": "WzAsIDAuNjg0NDQxODAyOTAxMzkwMiwgImNiNzNlZTY1Y2NmMGQyMDdlNDM5NzYxMmIxMDM0NmRjIl0="
+}

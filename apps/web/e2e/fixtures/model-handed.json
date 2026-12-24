@@ -1,0 +1,25 @@
+{
+ "version": "handed_to_carrier@2018-05",
+ "moment": "handed_to_carrier",
+ "configuration": "logistic(C=0.1)/sigmoid",
+ "month": "2018-05",
+ "cutoff": "2018-04-24",
+ "in_service_from": "2018-05-01",
+ "trained_rows": 55012,
+ "calibration_rows": 9708,
+ "sha256": "47eb76a06de79ca29f8dcb236fb9c3ddb812447b26e555cbefa7d1c9837cabdd",
+ "holdout": {
+  "source": "ml/reports/holdout.json",
+  "recall_at_budget": 0.44625407166123776,
+  "recall_at_budget_low": 0.3994044880436057,
+  "recall_at_budget_high": 0.4888226345640987,
+  "lead_time_recall_at_budget": 0.3346905537459283,
+  "difference": 0.11156351791530944,
+  "difference_low": 0.02629597173031437,
+  "difference_high": 0.16832442289952942,
+  "passes_protocol_test": true,
+  "brier": 0.05016564483478022,
+  "calibration_error": 0.04061068518224581
+ },
+ "model_card": "ml/reports/model-card.md"
+}
