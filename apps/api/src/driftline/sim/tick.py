@@ -10,7 +10,11 @@ One tick, in one transaction, under an advisory lock so concurrent ticks queue:
 3. Append them to the event log, update each shipment, score the purchases and
    handovers with the model **in service at that instant**, and write one
    outbox notification per event for the live stream.
-4. Move the position to where it stopped.
+4. Open cases (``driftline.cases.opening``): at once for a missed promise or a
+   handover after the promised day, and at each dataset midnight for that day's
+   review list. The work is split at midnights, so the review list sees the world
+   exactly as it stood when the day ended, however large the tick.
+5. Move the position to where it stopped.
 
 Applying the same instant twice is impossible: events are read from
 ``position`` onwards and the position moves in the same transaction. The
@@ -27,6 +31,7 @@ import pandas as pd
 from sqlalchemy import Select, delete, insert, literal, select, text, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from driftline.cases.opening import Trigger, open_for, open_review_list
 from driftline.core.settings import Settings
 from driftline.events.tables import Outbox, RiskScore, Shipment, ShipmentEvent
 from driftline.ml.artefact import Artefact
@@ -175,9 +180,10 @@ def _iso(value: datetime | None) -> str | None:
 
 async def _apply(
     session: AsyncSession, epoch: int, events: list[Event], models: ModelLookup
-) -> None:
+) -> list[tuple[str, Trigger, datetime]]:
+    """Apply the events; return the case triggers among them."""
     if not events:
-        return
+        return []
     ids = sorted({e.order_id for e in events})
     script = {
         row.order_id: row
@@ -230,6 +236,7 @@ async def _apply(
 
     state: dict[str, dict[str, Any]] = defaultdict(dict)
     log, risks, notes = [], [], []
+    triggers: list[tuple[str, Trigger, datetime]] = []
     for e in events:
         script_row = script[e.order_id]
         payload: dict[str, Any] = {}
@@ -249,8 +256,10 @@ async def _apply(
             payload = {"late_by_rule": e.order_id in late_by_rule}
             if e.order_id in late_by_rule:
                 change.update(late_by_rule=True, p_late=None, moment=None, top_factors=None)
+                triggers.append((e.order_id, "late_handover", e.at))
         elif e.kind == "exception":
             change["promise_passed"] = True
+            triggers.append((e.order_id, "missed_promise", e.at))
             payload = {"reason": "the promised day ended without a delivery"}
         elif e.kind == "delivered":
             change["status"] = "delivered"
@@ -274,6 +283,11 @@ async def _apply(
                     "p_late": probability,
                     "top_factors": factors,
                     "scored_at": e.at,
+                    "features": (
+                        script_row.features_ordered
+                        if e.kind == "ordered"
+                        else script_row.features_handed
+                    ),
                 }
             )
         state[e.order_id].update(change)
@@ -308,6 +322,11 @@ async def _apply(
         [{"epoch": epoch, "order_id": order_id, **change} for order_id, change in state.items()],
     )
     await session.execute(insert(Outbox), notes)
+    return triggers
+
+
+def _next_midnight(at: datetime) -> datetime:
+    return datetime.combine(at.date() + timedelta(days=1), datetime.min.time())
 
 
 async def tick(
@@ -325,13 +344,28 @@ async def tick(
         restarted = True
     if restarted:
         session.add(Outbox(epoch=clock.epoch, kind="clock.restarted", payload={}))
-    events, position, caught_up = await _due(
-        session, window, clock.position, target.position, settings.sim_max_events_per_tick
-    )
-    await _apply(session, clock.epoch, events, models)
+    budget = settings.sim_max_events_per_tick
+    position, applied, caught_up = clock.position, 0, False
+    while budget > 0:
+        # Stop at the next midnight, so the review list sees the day as it ended.
+        midnight = _next_midnight(position)
+        end = min(target.position, midnight)
+        events, reached, done = await _due(session, window, position, end, budget)
+        triggers = await _apply(session, clock.epoch, events, models)
+        await open_for(session, clock.epoch, triggers)
+        applied += len(events)
+        budget -= len(events)
+        position = reached
+        if done and reached == midnight:
+            await open_review_list(session, clock.epoch, midnight, settings.review_cases_per_day)
+        if not done:
+            break
+        if end == target.position:
+            caught_up = True
+            break
     clock.position = position
     clock.last_tick_at = now
-    result = TickResult(clock.epoch, position, len(events), caught_up, restarted)
+    result = TickResult(clock.epoch, position, applied, caught_up, restarted)
     await session.commit()
     return result
 

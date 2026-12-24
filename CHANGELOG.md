@@ -38,6 +38,12 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The model layer (`driftline.ai`): a provider-neutral port, logical model names and published prices in `config/models.toml`, one gateway for every call with an estimated cost, the Gemini adapter, and record-and-replay cassettes so runs reproduce without a key.
 - The policy check (`driftline.agents.policy`) and `config/policy.toml`: the actions the agent may propose, what each costs, the coordinator's and the manager's approval limits, and the escalation timeout. Pure functions, with property tests that nobody may approve above their limit.
 - Architecture rules `models-through-gateway` and `policy-is-pure`, each with a canary.
+- Cases (`driftline.cases`): each dataset midnight opens the day's review list (the 50 highest-risk open shipments without a case); a missed promise or a late handover opens one at once. Opened inside the tick, so a capped catch-up opens the same cases.
+- The simulated outside world (`driftline.sim.outside`, `driftline.sim.carrier`): a carrier that reports only what has happened, with timeouts, errors and contradictions drawn deterministically from the order, and effects stored once per idempotency key.
+- The case graph (`driftline.agents.graph`), on LangGraph with the PostgreSQL checkpointer: triage, four investigation branches in parallel with time limits, one retry and conflict flags, a plan from the strong model, the policy check, a pause for a person, execution with idempotency keys, verification and a closing note. Decision record 5.
+- The runner (`driftline.agents.runner`): leases claimed with `SKIP LOCKED`, escalation to a manager after four dataset hours, recovery from dead workers, blocked cases retried when the model mode changes, and a daily case budget. The scheduler's tick drains it.
+- `GET /api/v1/cases`, `GET /api/v1/cases/{id}` (the timeline, options, decisions, actions, effects and estimated model cost) and `POST /api/v1/cases/{id}/decision` (approve, edit or reject, checked again against the policy and the role).
+- Rule 23, with a property test over crash points and a database test that kills a worker mid-action.
 
 ### Fixed
 

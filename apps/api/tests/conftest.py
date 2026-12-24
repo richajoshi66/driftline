@@ -1,6 +1,8 @@
 """Shared fixtures."""
 
+import asyncio
 import logging
+import sys
 from collections.abc import Iterator
 
 import pytest
@@ -9,6 +11,10 @@ from fastapi.testclient import TestClient
 
 from driftline.core.settings import Settings
 from driftline.main import create_app
+
+if sys.platform == "win32":  # pragma: no cover - CI runs on Linux
+    # psycopg's async mode (the agent's checkpointer) refuses the Proactor loop.
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
 @pytest.fixture(autouse=True)

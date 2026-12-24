@@ -107,6 +107,9 @@ class RiskScore(Base):
     p_late: Mapped[float] = mapped_column(Float)
     top_factors: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     scored_at: Mapped[datetime] = mapped_column(DateTime)
+    features: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    """The as-of feature values the score was computed from: what was known then.
+    The agent's tools read the seller's and the route's history from here."""
 
 
 class Outbox(Base):

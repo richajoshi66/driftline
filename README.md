@@ -15,12 +15,21 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | 1. Repository, CI, data download, exploration, leakage audit | Done |
 | 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Done |
 | 4. Replay clock, event log, scoring on events, first console screen with live updates | Done: replay, event log, review queue, live stream, and the console's first screen |
+| 5 to 6. Agent graph, tools with fakes, human approval with checkpointing, case view | In progress: the graph, the approval pause and the cases API are done; the case view is next |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
 ## The replay
 
 The console shows a replay, not live traffic. The API loops 56 days of real orders (1 May to 26 June 2018, inside the holdout) at 60 times real speed, appends each purchase, approval, handover, missed promise and delivery to an event log in PostgreSQL, and scores purchases and handovers with the model that was in service at that instant. The features for each order are computed in advance by the same builder the evaluation used, so the replay shows what such a system would have shown; there is no live feature pipeline. [Decision record 4](docs/adr/0004-replay-real-orders-through-an-event-log.md) explains the choices.
+
+## The agent
+
+Each dataset midnight opens a case for each of the day's 50 highest-risk open shipments, the budget the model was evaluated on. A missed promise or a late handover opens one at once. An agent graph (LangGraph, checkpointed to PostgreSQL) investigates four sources in parallel, has a model propose two or three options, and stops for a person. Code prices every option and decides who may approve it; the model decides nothing. A person approves, edits or rejects, and the graph resumes, hours later or in another process, and carries out the approved actions under idempotency keys. [Decision record 5](docs/adr/0005-a-checkpointed-graph-where-code-decides.md) explains the choices.
+
+What the tests enforce: no option above a role's limit can be approved, and an edit is checked like any option. A tool that times out or contradicts another is reported to the planner and the person. The property test crashes the run at every point Hypothesis draws, and each action still happens exactly once; a worker killed mid-action leaves the case for another worker, which finishes it without repeating anything.
+
+What has not been run yet: any case with a real model. The free Gemini tier allows about 200 calls a day and no run has been recorded, so in a fresh checkout every case stops at the plan, marked blocked for replay mode. How often the planner's options are approved unedited, and what a case costs, are **not run yet**.
 
 ## The console
 

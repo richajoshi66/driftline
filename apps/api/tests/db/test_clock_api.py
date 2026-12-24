@@ -54,7 +54,9 @@ def test_the_scheduler_ticks_only_with_the_shared_secret(api: TestClient) -> Non
     ok = api.post("/internal/tick", headers={"X-Tick-Secret": SECRET})
 
     assert ok.status_code == 200
-    assert set(ok.json()) == {"epoch", "dataset_time", "applied", "caught_up", "restarted"}
+    body = ok.json()
+    assert set(body) == {"epoch", "dataset_time", "applied", "caught_up", "restarted", "agent"}
+    assert set(body["agent"]) == {"escalated", "recovered", "retried", "started"}
 
 
 def test_without_a_secret_the_tick_endpoint_does_not_exist(seeded: str) -> None:

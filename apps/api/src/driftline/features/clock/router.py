@@ -1,5 +1,8 @@
 """``GET /api/v1/clock`` for visitors, ``POST /internal/tick`` for the scheduler.
 
+The scheduler's tick also drains the agent's work (``Agent.drain``): visitors
+move the world, but only the scheduler spends model calls.
+
 A visit advances the world too (at most every ``sim_visit_tick_seconds``), so the
 replay catches up the moment someone arrives and nothing needs to run between
 visits.
@@ -12,6 +15,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Request
 from pydantic import BaseModel
 
+from driftline.agents.runner import Agent
 from driftline.core.db import Session
 from driftline.core.errors import AppError
 from driftline.core.settings import Settings
@@ -47,12 +51,21 @@ class Clock(BaseModel):
     caught_up: bool
 
 
+class AgentRun(BaseModel):
+    escalated: int
+    recovered: int
+    retried: int
+    started: int
+
+
 class Tick(BaseModel):
     epoch: int
     dataset_time: datetime
     applied: int
     caught_up: bool
     restarted: bool
+    agent: AgentRun | None = None
+    """What the agent did after the tick; ``None`` when it is not running."""
 
 
 def _tick_body(result: TickResult) -> Tick:
@@ -100,4 +113,14 @@ async def scheduled_tick(
     expected = settings.tick_secret.get_secret_value().encode()
     if x_tick_secret is None or not hmac.compare_digest(x_tick_secret.encode(), expected):
         raise TickForbiddenError("A valid X-Tick-Secret header is required.")
-    return _tick_body(await tick(session, settings, lookup(request), datetime.now(UTC)))
+    body = _tick_body(await tick(session, settings, lookup(request), datetime.now(UTC)))
+    agent: Agent | None = request.app.state.agent
+    if agent is not None:
+        done = await agent.drain()
+        body.agent = AgentRun(
+            escalated=done.escalated,
+            recovered=done.recovered,
+            retried=done.retried,
+            started=done.started,
+        )
+    return body
