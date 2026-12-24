@@ -9,10 +9,13 @@ export interface StreamHandlers {
   lost: (closed: boolean) => void;
   clock: (frame: ClockFrame) => void;
   changed: (note: Note) => void;
+  /** A case opened or moved on. */
+  cased: (note: Note) => void;
   restarted: (epoch: number) => void;
 }
 
 const CHANGES = ["risk.updated", "shipment.updated"] as const;
+const CASES = ["case.opened", "case.updated"] as const;
 
 function parse<T>(schema: { safeParse: (v: unknown) => { success: boolean; data?: T } }) {
   return (event: Event): T | undefined => {
@@ -42,6 +45,12 @@ export function openStream(on: StreamHandlers): () => void {
     source.addEventListener(kind, (event) => {
       const parsed = note(event);
       if (parsed) on.changed(parsed);
+    });
+  }
+  for (const kind of CASES) {
+    source.addEventListener(kind, (event) => {
+      const parsed = note(event);
+      if (parsed) on.cased(parsed);
     });
   }
   source.addEventListener("clock.restarted", (event) => {

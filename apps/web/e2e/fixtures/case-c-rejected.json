@@ -1,0 +1,419 @@
+{
+ "case": {
+  "id": "84c6152a-5f3a-40ae-9e12-1affe1e91cfc",
+  "order_id": "a5d7086b3574973a5df31d93bf524039",
+  "kind": "at_risk",
+  "severity": "medium",
+  "state": "rejected",
+  "opened_at": "2018-05-21T00:00:00",
+  "review_day": "2018-05-20",
+  "p_late": 0.3398749406953681,
+  "model_version": "ordered@2018-05",
+  "required_role": null,
+  "waiting_since": null,
+  "blocked_reason": null,
+  "note": "Rejected by the coordinator: The customer already called; support has told them."
+ },
+ "promised_end": "2018-06-19T00:00:00",
+ "customer_state": "GO",
+ "seller_state": "SP",
+ "category": "computers_accessories",
+ "total_price": 79.9,
+ "steps": [
+  {
+   "id": 274,
+   "node": "triage",
+   "kind": "node",
+   "name": "triage",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:16.794929Z",
+   "latency_ms": 178.6,
+   "detail": {
+    "kind": "at_risk",
+    "route": "investigate",
+    "severity": "medium"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 275,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_order",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:16.980678Z",
+   "latency_ms": 55.0,
+   "detail": {
+    "result": {
+     "events": [
+      {
+       "at": "2018-05-20T20:41:30",
+       "kind": "ordered"
+      },
+      {
+       "at": "2018-05-20T21:01:24",
+       "kind": "approved"
+      }
+     ],
+     "status": "approved",
+     "category": "computers_accessories",
+     "total_price_brl": 79.9,
+     "promised_end_of_day": "2018-06-19T00:00:00"
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 276,
+   "node": "seller",
+   "kind": "tool",
+   "name": "get_seller_history",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.004950Z",
+   "latency_ms": 72.0,
+   "detail": {
+    "result": {
+     "seller_known_90d": 34.0,
+     "seller_orders_30d": 63.0,
+     "seller_late_rate_90d": 0.34776429042870866,
+     "seller_handover_days_60d": 8.36915698223682
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 277,
+   "node": "route",
+   "kind": "tool",
+   "name": "get_route_conditions",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.007888Z",
+   "latency_ms": 71.0,
+   "detail": {
+    "result": {
+     "same_state": 0.0,
+     "distance_km": 722.2894162380182,
+     "global_orders_7d": 1851.0,
+     "dest_late_rate_30d": 0.0872538643196316,
+     "lane_late_rate_90d": 0.17536109408701192,
+     "global_late_rate_14d": 0.04987248512326438,
+     "global_transit_days_14d": 8.716430304725984,
+     "global_handover_hours_7d": 55.92529150226637
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 278,
+   "node": "similar",
+   "kind": "tool",
+   "name": "find_similar_cases",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.025824Z",
+   "latency_ms": 86.1,
+   "detail": {
+    "result": {
+     "cases": []
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 279,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.061083Z",
+   "latency_ms": 217.3,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 280,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.070722Z",
+   "latency_ms": 228.6,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 281,
+   "node": "similar",
+   "kind": "node",
+   "name": "similar",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.081706Z",
+   "latency_ms": 236.3,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 282,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_carrier_status",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.094918Z",
+   "latency_ms": 56.8,
+   "detail": {
+    "result": {
+     "note": "Not yet received from the seller.",
+     "scans": [],
+     "status": "awaiting_pickup",
+     "estimated_delivery": null
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 283,
+   "node": "carrier",
+   "kind": "node",
+   "name": "carrier",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.148621Z",
+   "latency_ms": 308.6,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 284,
+   "node": "plan",
+   "kind": "model",
+   "name": "plan.strong",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.205945Z",
+   "latency_ms": 0.2,
+   "detail": {
+    "options": 3,
+    "assessment": "Scripted for the console fixtures, not written by a model. The parcel is with the carrier and the lane has been running late; the promised day is close.",
+    "recommended": 0
+   },
+   "model": "scripted-planner",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 285,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 0",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.378949Z",
+   "latency_ms": 0.1,
+   "detail": {
+    "cost": "3",
+    "approver": "coordinator",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 286,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 1",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.434185Z",
+   "latency_ms": 0.1,
+   "detail": {
+    "cost": "43",
+    "approver": "manager",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 287,
+   "node": "policy_check",
+   "kind": "policy",
+   "name": "option 2",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:17.481661Z",
+   "latency_ms": 0.0,
+   "detail": {
+    "cost": "0",
+    "approver": "coordinator",
+    "problems": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 311,
+   "node": "await_human",
+   "kind": "decision",
+   "name": "reject",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.424174Z",
+   "latency_ms": 2.0,
+   "detail": {
+    "role": "coordinator",
+    "reason": "The customer already called; support has told them.",
+    "position": null
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  },
+  {
+   "id": 312,
+   "node": "reject",
+   "kind": "node",
+   "name": "reject",
+   "status": "ok",
+   "started_at": "2026-12-24T17:37:19.430842Z",
+   "latency_ms": 4.2,
+   "detail": {
+    "reason": "The customer already called; support has told them."
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null
+  }
+ ],
+ "proposals": [
+  {
+   "position": 0,
+   "title": "Tell the customer and chase the carrier",
+   "rationale": "Scripted. Costs little and sets expectations before the promise passes.",
+   "actions": [
+    {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait."
+    },
+    {
+     "kind": "open_carrier_ticket"
+    }
+   ],
+   "cost": "3.00",
+   "approver": "coordinator",
+   "problems": [],
+   "recommended": true
+  },
+  {
+   "position": 1,
+   "title": "Also offer a voucher",
+   "rationale": "Scripted. For a customer likely to be let down twice.",
+   "actions": [
+    {
+     "kind": "notify_customer",
+     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait."
+    },
+    {
+     "kind": "open_carrier_ticket"
+    },
+    {
+     "kind": "goodwill_voucher",
+     "voucher_amount": 40.0
+    }
+   ],
+   "cost": "43.00",
+   "approver": "manager",
+   "problems": [],
+   "recommended": false
+  },
+  {
+   "position": 2,
+   "title": "Wait",
+   "rationale": "Scripted. The carrier may still make it.",
+   "actions": [],
+   "cost": "0.00",
+   "approver": "coordinator",
+   "problems": [],
+   "recommended": false
+  }
+ ],
+ "decisions": [
+  {
+   "action": "reject",
+   "actor_role": "coordinator",
+   "proposal_position": null,
+   "actions": null,
+   "reason": "The customer already called; support has told them.",
+   "decided_at": "2018-05-21T09:36:15.126720"
+  }
+ ],
+ "actions": [],
+ "effects": [],
+ "totals": {
+  "model_calls": 1,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0.0
+ }
+}

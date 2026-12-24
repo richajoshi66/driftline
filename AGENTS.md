@@ -28,8 +28,9 @@ apps/api/
     └── guardrails/  # the architecture rules and their canaries
 apps/web/            # the console: React, Vite, TanStack Query, zod
 ├── src/api/         # client.ts makes every request, stream.ts opens the event stream (eslint)
-├── src/features/    # one folder per screen, imported only through its index (eslint)
-├── src/lib/         # pure helpers with unit tests: formatting, factor names, the live-state reducer
+├── src/features/    # one folder per screen (queue, models, cases), imported only through its index (eslint)
+├── src/lib/         # pure helpers with unit tests: formatting, factor names, the live-state reducer,
+│                    # routes (the URL hash) and the words for cases and their timeline
 └── e2e/             # Playwright journeys and axe checks against an API mocked from recorded responses
 ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
@@ -102,7 +103,7 @@ npm run e2e                                     # journeys and axe; E2E_PORT=437
 npm run dev                                     # the console on :5173, proxying /api to the API on :8000
 ```
 
-To record the end-to-end fixtures again from the dev database: `uv run python scripts/record_console_fixtures.py ../web/e2e/fixtures` from `apps/api` (it empties the replay tables first).
+To record the end-to-end fixtures again from the dev database: `uv run python scripts/record_console_fixtures.py ../web/e2e/fixtures` from `apps/api` (it empties the replay tables first). It replays to a fixed dataset instant, so the queue fixtures come out byte for byte the same; the case fixtures use a scripted planner, as their README says.
 
 ## Conventions
 

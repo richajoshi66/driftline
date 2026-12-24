@@ -1,8 +1,17 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useReducer, useRef } from "react";
 import { initial, reduce, type Connection } from "../lib/live";
-import { request } from "./client";
-import { Clock, CurrentModel, Queue, type Moment } from "./schemas";
+import type { CaseGroup } from "../lib/route";
+import { request, send } from "./client";
+import {
+  CaseDetail,
+  CaseList,
+  Clock,
+  CurrentModel,
+  Queue,
+  type DecisionBody,
+  type Moment,
+} from "./schemas";
 import { openStream } from "./stream";
 
 export const PAGE = 50;
@@ -20,6 +29,8 @@ export const keys = {
   queue: (minRisk: number | null) => ["queue", minRisk] as const,
   clock: ["clock"] as const,
   model: (moment: Moment, month: string | null) => ["model", moment, month] as const,
+  cases: (group: CaseGroup) => ["cases", group] as const,
+  case: (id: string) => ["case", id] as const,
 };
 
 export function useQueue(minRisk: number | null, connection: Connection) {
@@ -58,11 +69,40 @@ export function useModel(moment: Moment, month: string | null) {
   });
 }
 
+export function useCases(group: CaseGroup, connection: Connection) {
+  return useQuery({
+    queryKey: keys.cases(group),
+    queryFn: () => request(`/api/v1/cases?state=${group}&limit=50`, CaseList),
+    refetchInterval: connection === "live" ? false : POLL_MS,
+  });
+}
+
+export function useCase(id: string) {
+  return useQuery({
+    queryKey: keys.case(id),
+    queryFn: () => request(`/api/v1/cases/${encodeURIComponent(id)}`, CaseDetail),
+  });
+}
+
+/** Send a decision; the answer is the case after the graph has run on. */
+export function useDecide(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: DecisionBody) =>
+      send(`/api/v1/cases/${encodeURIComponent(id)}/decision`, body, CaseDetail),
+    onSuccess: (detail) => {
+      client.setQueryData(keys.case(id), detail);
+      void client.invalidateQueries({ queryKey: ["cases"] });
+    },
+  });
+}
+
 /** Follow the stream: the clock, which orders just changed, and restarts. */
 export function useLive() {
   const client = useQueryClient();
   const [state, dispatch] = useReducer(reduce, initial);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingCases = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let close: (() => void) | null = null;
@@ -102,6 +142,14 @@ export function useLive() {
             now: Date.now(),
           });
         },
+        cased: (note) => {
+          if (note.case_id) void client.invalidateQueries({ queryKey: keys.case(note.case_id) });
+          if (pendingCases.current) return;
+          pendingCases.current = setTimeout(() => {
+            pendingCases.current = null;
+            void client.invalidateQueries({ queryKey: ["cases"] });
+          }, REFRESH_MS);
+        },
         changed: (note) => {
           if (note.order_id === undefined) return;
           dispatch({ type: "changed", epoch: note.epoch, orderId: note.order_id, now: Date.now() });
@@ -119,12 +167,17 @@ export function useLive() {
       if (grace) clearTimeout(grace);
       if (pending.current) clearTimeout(pending.current);
       pending.current = null;
+      if (pendingCases.current) clearTimeout(pendingCases.current);
+      pendingCases.current = null;
     };
   }, [client]);
 
   // A restart wipes the world: drop the pages held, and start from the top.
   useEffect(() => {
-    if (state.restarts > 0) void client.resetQueries({ queryKey: ["queue"] });
+    if (state.restarts > 0) {
+      void client.resetQueries({ queryKey: ["queue"] });
+      void client.resetQueries({ queryKey: ["cases"] });
+    }
   }, [client, state.restarts]);
 
   return state;

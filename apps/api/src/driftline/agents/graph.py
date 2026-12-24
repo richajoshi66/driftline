@@ -69,6 +69,13 @@ BRANCH_TOOLS: dict[str, tuple[tuple[str, ReadTool], ...]] = {
     "similar": (("similar_cases", "find_similar_cases"),),
 }
 ATTEMPTS = 2
+DONE = {
+    "notify_customer": "customer messaged",
+    "update_promise_date": "promised date moved",
+    "open_carrier_ticket": "carrier asked to trace it",
+    "goodwill_voucher": "voucher issued",
+}
+"""How the note code writes, when the note model cannot, names each action."""
 """Each tool is tried once more after a timeout or an error, then reported unavailable."""
 
 
@@ -438,11 +445,13 @@ class CaseGraph:
                 {"error": str(error)},
                 reply,
             )
-            done = [a["kind"] for a in outcome["actions"] if a["took_effect"]]
-            failed = [a["kind"] for a in outcome["actions"] if not a["took_effect"]]
-            parts = [f"Approved and carried out: {', '.join(done) or 'nothing'}."]
+            done = [DONE.get(a["kind"], a["kind"]) for a in outcome["actions"] if a["took_effect"]]
+            failed = [
+                DONE.get(a["kind"], a["kind"]) for a in outcome["actions"] if not a["took_effect"]
+            ]
+            parts = [f"Approved. Done: {'; '.join(done) or 'nothing'}."]
             if failed:
-                parts.append(f"Did not take effect: {', '.join(failed)}.")
+                parts.append(f"Did not take effect: {'; '.join(failed)}.")
             return " ".join(parts)
         await self._step(
             case_id, "verify", "model", "note.fast", "ok", started, {"note": note}, reply

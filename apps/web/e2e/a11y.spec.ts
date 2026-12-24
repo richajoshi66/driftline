@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { FIRST, mockApi } from "./mock-api";
+import { CASES, FIRST, mockApi } from "./mock-api";
 
 // Check the settled page: mid-transition, fading colours would be measured half way.
 test.use({ reducedMotion: "reduce" });
@@ -34,6 +34,36 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
+    test("the cases list has no WCAG 2.2 AA violations", async ({ page }) => {
+      await mockApi(page);
+      await page.goto("/#/cases");
+      await expect(page.locator("li.case-row")).toHaveCount(4);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("a case waiting for a decision, while editing, has no WCAG 2.2 AA violations", async ({
+      page,
+    }) => {
+      await mockApi(page);
+      await page.goto(`/#/case/${CASES.b.case.id}`);
+      await expect(page.getByRole("region", { name: "What the agent did" })).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await page.getByRole("button", { name: "Edit before approving" }).click();
+      await expect(page.getByLabel("Message to the customer")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("a decided case and a blocked case have no WCAG 2.2 AA violations", async ({ page }) => {
+      await mockApi(page);
+      await page.goto(`/#/case/${CASES.a.case.id}`);
+      await page.getByRole("button", { name: "Approve" }).click();
+      await expect(page.getByRole("region", { name: "Outcome" })).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await page.goto(`/#/case/${CASES.blocked.case.id}`);
+      await expect(page.getByText("Blocked at the plan")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
     test("the error state has no WCAG 2.2 AA violations", async ({ page }) => {
       const api = await mockApi(page);
       api.noDatabase();
@@ -44,12 +74,16 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
 test("nothing scrolls sideways", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
   await expect(page.locator("li.queue-row")).toHaveCount(FIRST.items.length);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+
+  await page.goto(`/#/case/${CASES.a.case.id}`);
+  await expect(page.getByRole("region", { name: "What the agent did" })).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
