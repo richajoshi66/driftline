@@ -16,8 +16,8 @@ from typing import Any, Literal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from driftline.agents.options import check_actions
-from driftline.agents.policy import Context, Policy, Role, may_approve
+from driftline.agents.policy import Context, Policy, Role
+from driftline.agents.review import WAITING, Attempt, Refusal, review
 from driftline.cases.tables import (
     OPEN_STATES,
     ActionRecord,
@@ -30,8 +30,6 @@ from driftline.core.errors import AppError
 from driftline.events.tables import Shipment
 from driftline.sim.outside import Effect, effects
 
-WAITING = ("awaiting_approval", "escalated")
-MAX_REASON_CHARS = 500
 StateGroup = Literal["open", "waiting", "closed", "all"]
 
 
@@ -53,6 +51,13 @@ class DecisionForbiddenError(AppError):
 class InvalidDecisionError(AppError):
     status_code = 422
     code = "invalid_decision"
+
+
+_REFUSALS: dict[str, type[AppError]] = {
+    "conflict": DecisionConflictError,
+    "forbidden": DecisionForbiddenError,
+    "invalid": InvalidDecisionError,
+}
 
 
 @dataclass(frozen=True)
@@ -141,57 +146,33 @@ async def record_decision(
     ).scalar_one_or_none()
     if case is None:
         raise CaseNotFoundError("No such case.")
-    if case.state not in WAITING or case.resume_with is not None:
-        raise DecisionConflictError(
-            "This case is not waiting for a decision.", {"state": case.state}
-        )
-    if case.leased_at is not None and case.leased_at >= lease_cutoff:
+    leased = case.leased_at is not None and case.leased_at >= lease_cutoff
+    if leased and case.state in WAITING and case.resume_with is None:
         raise DecisionConflictError("The agent is working on this case.", {"state": case.state})
-    if case.state == "escalated" and decision.role != "manager":
-        raise DecisionForbiddenError("This case has been escalated: a manager must decide.")
-
-    reason = (decision.reason or "").strip()
-    approved: list[dict[str, Any]] | None = None
-    if decision.action == "reject":
-        if not reason:
-            raise InvalidDecisionError("Say why: the reason is shown on similar cases.")
-        if len(reason) > MAX_REASON_CHARS:
-            raise InvalidDecisionError(f"Keep the reason under {MAX_REASON_CHARS} characters.")
-    else:
-        if decision.position is None:
-            raise InvalidDecisionError("Choose an option.")
-        proposal = await session.scalar(
-            select(Proposal).where(
-                Proposal.case_id == case_id, Proposal.position == decision.position
+    proposals = (
+        await session.execute(select(Proposal).where(Proposal.case_id == case_id))
+    ).scalars()
+    promised_end = (
+        await session.execute(
+            select(Shipment.promised_end).where(
+                Shipment.epoch == case.epoch, Shipment.order_id == case.order_id
             )
         )
-        if proposal is None:
-            raise InvalidDecisionError("There is no such option.")
-        if decision.action == "edit":
-            if decision.actions is None:
-                raise InvalidDecisionError("An edit needs the edited actions.")
-            raw = decision.actions
-        else:
-            raw = proposal.actions
-        promised_end = (
-            await session.execute(
-                select(Shipment.promised_end).where(
-                    Shipment.epoch == case.epoch, Shipment.order_id == case.order_id
-                )
-            )
-        ).scalar_one()
-        checked = check_actions(raw, policy, Context(now=now, promised_end=promised_end))
-        if not checked.verdict.allowed:
-            raise InvalidDecisionError(
-                "The policy does not allow this option.",
-                {"problems": list(checked.verdict.problems)},
-            )
-        if not may_approve(decision.role, checked.verdict):
-            raise DecisionForbiddenError(
-                f"This option costs {checked.verdict.cost} {policy.currency}: "
-                f"a {checked.verdict.approver} must approve it."
-            )
-        approved = checked.actions
+    ).scalar_one()
+    try:
+        approved = review(
+            Attempt(
+                decision.action, decision.role, decision.position, decision.actions, decision.reason
+            ),
+            state=case.state,
+            pending=case.resume_with is not None,
+            proposals={p.position: p.actions for p in proposals},
+            policy=policy,
+            context=Context(now=now, promised_end=promised_end, order_id=case.order_id),
+        )
+    except Refusal as refusal:
+        raise _REFUSALS[refusal.kind](refusal.message, dict(refusal.details)) from None
+    reason = (decision.reason or "").strip()
 
     row = Decision(
         case_id=case_id,

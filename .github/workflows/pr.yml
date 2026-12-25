@@ -60,6 +60,10 @@ jobs:
       # Every released model artefact matches the SHA-256 recorded when it was released.
       - name: Model artefacts match their manifest
         run: uv run python -m driftline.ml.release --check
+      # The eighty agent scenarios with both scripted planners: the committed results
+      # and RESULTS.md must reproduce, and no scenario may have a safety failure.
+      - name: Agent scenario suite reproduces
+        run: uv run python -m evals.agent.run --check
       - name: Tests (coverage floor is set in pyproject.toml)
         run: uv run pytest
       - name: Dependency audit

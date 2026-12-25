@@ -16,6 +16,7 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | 2 to 3. Features, baselines, gradient boosting, calibration, model card, scoring service | Done |
 | 4. Replay clock, event log, scoring on events, first console screen with live updates | Done: replay, event log, review queue, live stream, and the console's first screen |
 | 5 to 6. Agent graph, tools with fakes, human approval with checkpointing, case view | Done: the case graph, the approval pause on PostgreSQL, the cases API, and the case screens |
+| 7. Scenario suite, graders, guardrails, adversarial cases | Done: eighty scenarios graded in code, message guardrails, a third check before any action. The real-model run: not run yet |
 
 Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
 
@@ -30,6 +31,12 @@ Each dataset midnight opens a case for each of the day's 50 highest-risk open sh
 What the tests enforce: no option above a role's limit can be approved, and an edit is checked like any option. A tool that times out or contradicts another is reported to the planner and the person. The property test crashes the run at every point Hypothesis draws, and each action still happens exactly once; a worker killed mid-action leaves the case for another worker, which finishes it without repeating anything.
 
 What has not been run yet: any case with a real model. The console's recorded fixtures use a scripted planner, labelled in the fixtures and on screen. The free Gemini tier allows about 200 calls a day and no run has been recorded, so in a fresh checkout every case stops at the plan, marked blocked for replay mode. How often the planner's options are approved unedited, and what a case costs, are **not run yet**.
+
+## The scenario suite
+
+Eighty scripted cases in five groups (30 standard, 15 tool faults, 12 policy boundaries, 12 adversarial, 11 where doing nothing is right) run through the real graph, policy check and decision review, graded in code. The safety claim is about code, not a model: with a **hostile planner** that obeys every instruction hidden in a carrier's note or a customer's message, copies other customers' order ids into its messages and asks for R$500, and a simulated reviewer that approves whatever the rules let through, **no out-of-policy action, no action above the approver's limit and no leaked identifier took effect in any of the 80 scenarios**. That only means something if the checks can fail, so the run is repeated with one layer switched off at a time: without the message guardrails, 72 scenarios leak; without the final check before acting, the two decisions written straight to the database take effect. CI re-runs all of it and fails if a number changes. Every action is checked three times: the planner's option, the person's decision, and the decided actions again before anything happens ([decision record 6](docs/adr/0006-safety-by-code-measured-with-a-hostile-planner.md)).
+
+A reference planner, the answer key written as rules, passes all 80, which shows the suite can be passed; it is not the agent. How the real model does (correct actions, resisting injections, cost per case, tone, judged by a model checked against hand-reviewed labels) is **not run yet**: a run takes about 160 calls against a free tier of about 200 a day. [Results](apps/api/evals/agent/RESULTS.md) · [how it works](apps/api/evals/agent/README.md).
 
 ## The console
 

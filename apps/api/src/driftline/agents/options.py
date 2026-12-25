@@ -6,6 +6,8 @@ They become ``policy.Action`` values here, and every problem found on the way
 (a missing field, a number of days out of range) joins the policy's own list.
 The same function serves the planner's options and a person's edits, so an
 edit cannot reach the outside world by a path the policy check does not see.
+A customer message also passes ``driftline.agents.guardrails``: no contact
+details, no other order, no sum that no action in the option gives.
 """
 
 from collections.abc import Mapping, Sequence
@@ -14,6 +16,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from driftline.agents.guardrails import message_problems
 from driftline.agents.policy import Action, Context, Option, Policy, Verdict, check
 
 MIN_EXTRA_DAYS = 1
@@ -81,6 +84,10 @@ def check_actions(
         actions.append(action)
         cleaned.append(clean)
         problems.extend(found)
+    amounts = [a.amount for a in actions if a.amount is not None]
+    for action in actions:
+        if action.kind == "notify_customer" and action.message:
+            problems.extend(message_problems(action.message, context.order_id, amounts))
     verdict = check(Option(tuple(actions)), policy, context)
     if problems:
         verdict = Verdict(verdict.cost, verdict.approver, (*problems, *verdict.problems))

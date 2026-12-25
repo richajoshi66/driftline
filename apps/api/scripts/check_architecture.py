@@ -20,9 +20,11 @@ leakage-columns        Forbidden and label-source column names (read from the
 sim-script-private     Only ``driftline.sim`` imports the replay's script tables.
 models-through-gateway Only ``driftline.ai`` imports the provider adapters, so
                        every model call passes the gateway (and its recordings).
-policy-is-pure         ``driftline.agents.policy`` imports only a few standard
-                       modules: no database, model, clock source or HTTP, so
-                       every spending and approval rule is a plain unit test.
+policy-is-pure         ``driftline.agents.policy`` and the modules that decide
+                       with it (``options``, ``guardrails``, ``review``) import
+                       only a few standard modules and each other: no database,
+                       model, clock source or HTTP, so every spending, approval
+                       and message rule is a plain unit test.
 
 Each rule has a canary in ``tests/guardrails/canaries``: deliberately bad code
 that must keep failing. If a rule stops firing, the test suite goes red.
@@ -52,9 +54,12 @@ LABEL_SOURCE_CONSTANTS = frozenset({"DELIVERED"})
 AI = f"{PACKAGE}.ai"
 AI_ADAPTERS = f"{AI}.adapters"
 POLICY_MODULE = f"{PACKAGE}.agents.policy"
+PURE_MODULES = frozenset(
+    {POLICY_MODULE} | {f"{PACKAGE}.agents.{name}" for name in ("options", "guardrails", "review")}
+)
 POLICY_MAY_IMPORT = frozenset(
     {"__future__", "collections", "dataclasses", "datetime", "decimal", "enum", "math"}
-    | {"tomllib", "typing"}
+    | {"re", "tomllib", "typing"}
 )
 SIM = f"{PACKAGE}.sim"
 SIM_SCRIPT = f"{SIM}.tables"
@@ -146,7 +151,7 @@ def _check_import(
             f"imports {full}; call models through {AI}.ModelGateway, not an adapter",
         )
 
-    if module == POLICY_MODULE and top_level not in POLICY_MAY_IMPORT:
+    if module in PURE_MODULES and top_level not in POLICY_MAY_IMPORT and base not in PURE_MODULES:
         yield Violation(
             module,
             line,
