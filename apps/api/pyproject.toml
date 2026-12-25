@@ -84,12 +84,13 @@ ban-relative-imports = "all"
 "tests/**" = ["S101", "S311"]
 # Fakes implement the graph's ports and ignore what they do not need.
 "tests/agents/fakes.py" = ["ARG002"]
+"evals/agent/world.py" = ["ARG002"]
 
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
 python_version = "3.13"
-files = ["src", "scripts", "tests"]
+files = ["src", "scripts", "tests", "evals"]
 mypy_path = ["src", "scripts", "."]
 explicit_package_bases = true
 exclude = ["tests/guardrails/canaries/"]

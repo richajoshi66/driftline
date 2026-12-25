@@ -9,6 +9,12 @@
 provider = "gemini"
 model = "gemini-3.5-flash-lite"
 
+# Grades the tone of customer messages in the evaluation, never in the product.
+# Trusted only as far as it agrees with hand-reviewed labels (evals/agent/judge.py).
+[models."judge.fast"]
+provider = "gemini"
+model = "gemini-3.5-flash-lite"
+
 # The planner: two or three options with reasoning, from the investigation's facts.
 [models."plan.strong"]
 provider = "gemini"

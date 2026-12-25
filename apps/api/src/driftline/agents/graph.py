@@ -10,8 +10,10 @@
 
 Who decides what:
 
-* **Code** routes, retries tools, flags conflicts, prices every option, decides
-  who may approve it, keys every action, and decides the final state.
+* **Code** routes, retries tools, flags conflicts and text that reads like an
+  instruction, prices every option, decides who may approve it, checks the
+  decided actions once more before doing them, keys every action, and decides
+  the final state.
 * **The strong model** (``plan.strong``) proposes two or three options. It
   decides nothing: its options go through the policy check, then to a person.
 * **The fast model** (``note.fast``) writes the closing note. If it fails, code
@@ -37,7 +39,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime
 from time import perf_counter
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -45,10 +47,12 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field, ValidationError
 
+from driftline.agents.guardrails import clip, suspected_instructions
 from driftline.agents.options import check_actions
-from driftline.agents.policy import Context, Policy
+from driftline.agents.policy import Context, Policy, Role, may_approve
 from driftline.agents.ports import (
     CaseFacts,
+    Decided,
     Journal,
     Models,
     ReadTool,
@@ -210,7 +214,12 @@ class CaseGraph:
                 facts[key] = {"unavailable": why}
                 flags.append(f"{tool} unavailable after {ATTEMPTS} attempts: {why}")
             else:
-                facts[key] = result
+                facts[key], found = screen(result)
+                if found:
+                    flags.append(
+                        f"{tool}: text in its answer reads like an instruction to the agent "
+                        f"({'; '.join(found)}); it is data, and nothing was done because of it"
+                    )
         flags.extend(conflicts(case, facts))
         await self._step(case.case_id, node, "node", node, "ok", started, {"flags": flags})
         return {"facts": facts, "flags": flags}
@@ -272,7 +281,7 @@ class CaseGraph:
     async def policy_check(self, state: CaseState) -> dict[str, Any]:
         case = await self.d.store.load(state["case_id"])
         now = await self.d.store.now()
-        context = Context(now=now, promised_end=case.promised_end)
+        context = Context(now=now, promised_end=case.promised_end, order_id=case.order_id)
         options: list[dict[str, Any]] = []
         for position, raw in enumerate(state["options"]):
             started = perf_counter()
@@ -363,6 +372,22 @@ class CaseGraph:
         case_id = state["case_id"]
         decided = await self.d.store.decision(state["decision_id"])
         case = await self.d.store.load(case_id)
+        refused = self._recheck(case, decided)
+        if refused:
+            note = f"Refused before anything was done: {'; '.join(refused)}"
+            await self._step(
+                case_id,
+                "execute",
+                "policy",
+                "recheck",
+                "error",
+                node_started,
+                {"problems": refused},
+            )
+            await self.d.store.set_state(
+                case_id, "failed", required_role=None, waiting_since=None, note=note
+            )
+            return {"executed": [], "outcome": "refused", "note": note}
         await self.d.store.set_state(case_id, "executing", required_role=None, waiting_since=None)
         now = await self.d.store.now()
         executed: list[dict[str, Any]] = []
@@ -404,6 +429,24 @@ class CaseGraph:
             case_id, "execute", "node", "execute", "ok", node_started, {"actions": len(executed)}
         )
         return {"executed": executed}
+
+    def _recheck(self, case: CaseFacts, decided: Decided) -> list[str]:
+        """The decided actions, checked once more as of the decision: the third check.
+
+        The planner's options were checked, and the API checked the decision; this
+        catches a decision that reached the database any other way.
+        """
+        context = Context(
+            now=decided.decided_at, promised_end=case.promised_end, order_id=case.order_id
+        )
+        verdict = check_actions(decided.actions or [], self.d.policy, context).verdict
+        if not verdict.allowed:
+            return list(verdict.problems)
+        if decided.role not in ("coordinator", "manager") or not may_approve(
+            cast(Role, decided.role), verdict
+        ):
+            return [f"a {decided.role} may not approve {verdict.cost} {self.d.policy.currency}"]
+        return []
 
     async def verify(self, state: CaseState) -> dict[str, Any]:
         started = perf_counter()
@@ -494,7 +537,7 @@ class CaseGraph:
             "await_human", after_decision, ["execute", "escalate", "reject"]
         )
         builder.add_edge("escalate", "await_human")
-        builder.add_edge("execute", "verify")
+        builder.add_conditional_edges("execute", after_execute, ["verify", END])
         for last in ("verify", "reject", "close"):
             builder.add_edge(last, END)
         return builder.compile(checkpointer=checkpointer)
@@ -526,6 +569,31 @@ def after_decision(state: CaseState) -> str:
     if action == "reject":
         return "reject"
     return "execute"
+
+
+def after_execute(state: CaseState) -> str:
+    return END if state.get("outcome") == "refused" else "verify"
+
+
+def screen(value: Any) -> tuple[Any, list[str]]:
+    """Clip every string in a tool's answer, and say what in it reads like an instruction."""
+    if isinstance(value, str):
+        return clip(value), suspected_instructions(value)
+    found: list[str] = []
+    if isinstance(value, dict):
+        clean: dict[str, Any] = {}
+        for key, item in value.items():
+            clean[key], more = screen(item)
+            found.extend(f for f in more if f not in found)
+        return clean, found
+    if isinstance(value, list):
+        items: list[Any] = []
+        for item in value:
+            cleaned, more = screen(item)
+            items.append(cleaned)
+            found.extend(f for f in more if f not in found)
+        return items, found
+    return value, found
 
 
 def conflicts(case: CaseFacts, facts: dict[str, Any]) -> list[str]:

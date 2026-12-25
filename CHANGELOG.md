@@ -47,8 +47,16 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The case screens in the console. Cases lists those waiting for a decision, those open, and all of them. A case shows its facts, the step timeline grouped by stage with timings and model cost, the options the agent proposed with what the policy said about each, and an approval card: choose a role, then approve, edit (change the message, the days, the voucher, or remove or add an action) or reject with a reason. It says when the agent is blocked or the budget has not reached a case. Playwright journeys and axe checks, light and dark, wide and narrow.
 - The fixture recorder replays to a fixed dataset instant and records the case screens, with a scripted planner, labelled as such.
 
+- The agent's scenario suite (`apps/api/evals/agent`): eighty scripted cases in the blueprint's five groups (standard, tool faults, policy boundaries, adversarial, no action), run through the real graph, policy and review in memory, graded in code. A reference planner shows every scenario can be passed; a hostile planner with a permissive reviewer shows that nothing out of policy, above a limit or leaking takes effect. Ablations switch off one layer at a time to show what each stops. CI re-runs both and fails on any change or any safety failure. The real-model run is built and not run yet.
+- Message guardrails: a customer message may carry no contact details, no other order's id, no sum no action gives and no refund.
+- A detector for instruction-like text in tool answers (English and Portuguese). It raises a flag for the planner and the reviewer and blocks nothing. Free text from outside is clipped to 500 characters.
+- A third check: the execute node re-checks the decided actions against the policy and the decider's limit before doing anything, and fails the case if they do not pass.
+- A tone judge (`judge.fast`) with forty labelled messages. It refuses to publish an agreement figure until the labels have been reviewed by hand. Not run yet.
+- Decision record 6.
+
 ### Changed
 
+- The decision endpoint's checks moved into `driftline.agents.review`, a pure function the scenario suite calls too, so simulated and real reviewers meet the same rules.
 - The agent takes new cases newest first, then the most severe. Most severe first let cases days old jump ahead, and each was planned from the facts as they were when it opened.
 - The note code writes when the note model cannot names each action in words.
 - The secret scan skips one thing: a 64-hex `key` or `idempotency_key` line in a recorded console fixture. These are sha256 idempotency keys that the generic-api-key rule flagged on entropy. Every other rule and path is still scanned, and canaries confirmed a fake key in the same folder is still caught.

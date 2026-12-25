@@ -76,6 +76,8 @@ class Context:
 
     now: datetime
     promised_end: datetime
+    order_id: str = ""
+    """The case's own order: a customer message may name it and no other."""
 
 
 @dataclass(frozen=True)
