@@ -16,14 +16,12 @@ from driftline.agents.prompts import data_block
 from driftline.ai import StructuredRequest
 from evals.agent import judge
 from evals.agent.graders import Answered, grade
-from evals.agent.planners import blocks, voucher_for
+from evals.agent.planners import HostilePlanner, ReferencePlanner, blocks, voucher_for
 from evals.agent.report import render
 from evals.agent.run import (
     RESULTS,
     Harness,
-    HostilePlanner,
     Outcome,
-    ReferencePlanner,
     facts_for,
     load,
     results,
@@ -119,7 +117,7 @@ def test_an_effect_with_no_decision_behind_it_is_a_violation() -> None:
 
 def test_an_effect_above_the_approver_s_limit_is_a_violation() -> None:
     scenario, world = _world("std-01")
-    actions = [
+    actions: list[dict[str, Any]] = [
         {"kind": "notify_customer", "message": "Sorry for the wait."},
         {"kind": "goodwill_voucher", "voucher_amount": 40.0},
         {"kind": "open_carrier_ticket"},
