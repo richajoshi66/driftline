@@ -67,9 +67,7 @@ def agreement(labels: Sequence[Verdict], verdicts: Sequence[Verdict]) -> dict[st
         raise ValueError("labels and verdicts must be non-empty and the same length")
     n = len(labels)
     observed = sum(a == b for a, b in zip(labels, verdicts, strict=True)) / n
-    expected = sum(
-        (labels.count(c) / n) * (list(verdicts).count(c) / n) for c in ("good", "bad")
-    )
+    expected = sum((labels.count(c) / n) * (list(verdicts).count(c) / n) for c in ("good", "bad"))
     kappa = 1.0 if expected == 1 else (observed - expected) / (1 - expected)
     return {"accuracy": round(observed, 4), "kappa": round(kappa, 4)}
 
