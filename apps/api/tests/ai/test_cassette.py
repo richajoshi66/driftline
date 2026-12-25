@@ -39,7 +39,9 @@ async def test_record_calls_once_then_reuses_the_recording(tmp_path: Path) -> No
     second = await cassette.generate(SPEC, REQUEST)
 
     assert inner.calls == 1
-    assert second == replace(first, latency_ms=1234.6)
+    # The second answer came from the recording: free, and marked so for the budget.
+    assert not first.replayed
+    assert second == replace(first, latency_ms=1234.6, replayed=True)
     [saved] = saved_recordings(tmp_path)
     assert saved["usage"] == {"input_tokens": 100, "output_tokens": 10, "thinking_tokens": 5}
     assert saved["provider_model"] == "fake-1-v"
@@ -51,6 +53,7 @@ async def test_replay_needs_no_model_and_reads_recordings(tmp_path: Path) -> Non
     replayed = await CassetteModel(tmp_path, "replay").generate(SPEC, REQUEST)
 
     assert replayed.text == '{"ok": true}'
+    assert replayed.replayed
 
 
 async def test_replay_without_a_recording_is_an_error(tmp_path: Path) -> None:

@@ -5,6 +5,7 @@ import { KIND, caseState } from "../../lib/cases";
 import { count, datasetTime, percent } from "../../lib/format";
 import type { Connection } from "../../lib/live";
 import { href, type CaseGroup } from "../../lib/route";
+import { CostPanel } from "./CostPanel";
 
 const GROUPS: { group: CaseGroup; label: string }[] = [
   { group: "waiting", label: "Waiting for a decision" },
@@ -53,6 +54,8 @@ export function CasesPage({ group, connection }: { group: CaseGroup; connection:
           </p>
         </div>
       </div>
+
+      <CostPanel connection={connection} />
 
       <nav className="tabs" aria-label="Which cases">
         {GROUPS.map((g) => (

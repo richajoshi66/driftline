@@ -1,0 +1,71 @@
+name: retrain
+
+# Retrain and re-release the monthly model artefacts from the downloaded data,
+# re-run the drift study, and open a pull request if anything changed. The data
+# is a fixed historical release, so a run that changes nothing is the expected
+# result: it shows the release reproduces from a clean machine.
+#
+# Opening the pull request needs the repository setting "Allow GitHub Actions to
+# create and approve pull requests" (RUNBOOK.md). Without it the branch is
+# pushed and the job summary says so.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 1 * *" # 03:00 UTC on the first of each month
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: retrain
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    name: Retrain, release, compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      # Checks the licence is still CC BY-NC-SA 4.0 and the archive's SHA-256.
+      - name: Download the data
+        run: uv run python scripts/download_olist.py
+      - name: Retrain and release the monthly artefacts
+        run: uv run python -m driftline.ml.release
+      - name: The artefacts match their manifest
+        run: uv run python -m driftline.ml.release --check
+      - name: Drift study on the development months
+        run: uv run python -m driftline.ml.drift run
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          if git diff --quiet -- ml/; then
+            echo "Retrained from a clean machine: every artefact and report is unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="retrain/${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add ml/
+          git commit -m "Retrained model artefacts and drift report (run ${GITHUB_RUN_ID})"
+          git push origin "$branch"
+          {
+            echo "Retraining changed these files:"
+            git diff --stat HEAD~1 -- ml/
+          } >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --head "$branch" --title "Retrained model artefacts (run ${GITHUB_RUN_ID})" \
+            --body "Opened by the retrain workflow. Review the model card and the drift report before merging." \
+            || echo "The branch $branch is pushed; opening the pull request was not permitted (see RUNBOOK.md)." >> "$GITHUB_STEP_SUMMARY"

@@ -20,6 +20,7 @@ from driftline.features.cases.service import (
     Detail,
     StateGroup,
     case_detail,
+    case_metrics,
     list_cases,
     record_decision,
 )
@@ -67,6 +68,9 @@ class Step(BaseModel):
     output_tokens: int | None
     thinking_tokens: int | None
     estimated_cost_usd: float | None
+    prompt_version: str | None
+    replayed: bool | None
+    trace_id: str | None
 
 
 class ProposalOut(BaseModel):
@@ -126,6 +130,31 @@ class CaseDetail(BaseModel):
     actions: list[ActionOut]
     effects: list[EffectOut]
     totals: Totals
+
+
+class CaseMetrics(BaseModel):
+    epoch: int
+    model_mode: str
+    cases_investigated: int
+    cases_proposed: int
+    cases_blocked: int
+    median_seconds_to_proposal: float | None
+    """Wall time from triage to the policy check, over cases that reached one."""
+    p90_seconds_to_proposal: float | None
+    model_calls: int
+    model_calls_replayed: int
+    """Answered from a recording: free, and not counted against the budget."""
+    provider_calls_last_24h: int
+    provider_calls_per_day: int
+    """The daily budget; the free tier's own quota is higher."""
+    estimated_cost_usd: float
+    """At published prices; the free tier bills nothing."""
+    cost_per_case_usd: float | None
+    input_tokens: int
+    output_tokens: int
+    decisions: dict[str, int]
+    share_approved_unedited: float | None
+    """Approvals as a share of the approvals, edits and rejections people made."""
 
 
 class DecisionBody(BaseModel):
@@ -199,6 +228,38 @@ async def cases(
     epoch, now = position
     total, rows = await list_cases(session, epoch, state, limit)
     return CaseList(epoch=epoch, dataset_time=now, total=total, items=[_summary(c) for c in rows])
+
+
+@router.get("/metrics")
+async def metrics(request: Request, session: Session) -> CaseMetrics:
+    settings: Settings = request.app.state.settings
+    position = await current(session)
+    epoch = position[0] if position else 0
+    m = await case_metrics(session, epoch, datetime.now(UTC))
+    decided = sum(m.decisions.get(a, 0) for a in ("approve", "edit", "reject"))
+    return CaseMetrics(
+        epoch=epoch,
+        model_mode=settings.model_mode,
+        cases_investigated=m.cases_investigated,
+        cases_proposed=m.cases_proposed,
+        cases_blocked=m.cases_blocked,
+        median_seconds_to_proposal=m.median_seconds_to_proposal,
+        p90_seconds_to_proposal=m.p90_seconds_to_proposal,
+        model_calls=m.model_calls,
+        model_calls_replayed=m.model_calls_replayed,
+        provider_calls_last_24h=m.provider_calls_last_24h,
+        provider_calls_per_day=settings.model_calls_per_day,
+        estimated_cost_usd=m.estimated_cost_usd,
+        cost_per_case_usd=(
+            round(m.estimated_cost_usd / m.cases_investigated, 6) if m.cases_investigated else None
+        ),
+        input_tokens=m.input_tokens,
+        output_tokens=m.output_tokens,
+        decisions=m.decisions,
+        share_approved_unedited=(
+            round(m.decisions.get("approve", 0) / decided, 4) if decided else None
+        ),
+    )
 
 
 @router.get("/{case_id}")

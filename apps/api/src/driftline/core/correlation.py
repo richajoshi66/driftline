@@ -9,6 +9,7 @@ import re
 import uuid
 from contextvars import ContextVar
 
+from opentelemetry import trace
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -43,6 +44,8 @@ class CorrelationIdMiddleware:
 
         correlation_id = _supplied_id(scope) or uuid.uuid4().hex
         token = _current.set(correlation_id)
+        # FastAPI's request span is current here: a trace and a log line can be matched.
+        trace.get_current_span().set_attribute("driftline.correlation_id", correlation_id)
 
         async def send_with_header(message: Message) -> None:
             if message["type"] == "http.response.start":

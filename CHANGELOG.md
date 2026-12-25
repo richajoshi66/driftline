@@ -53,6 +53,14 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - A third check: the execute node re-checks the decided actions against the policy and the decider's limit before doing anything, and fails the case if they do not pass.
 - A tone judge (`judge.fast`) with forty labelled messages. It refuses to publish an agreement figure until the labels have been reviewed by hand. Not run yet.
 - Decision record 6.
+- Tracing with OpenTelemetry: a span per agent run, graph node, tool attempt and model call, the model spans with the generative-AI conventions (`gen_ai.*`), FastAPI's request span tagged with the correlation id. Spans carry no prompts. They are exported over OTLP only when `DRIFTLINE_OTEL_ENDPOINT` is set.
+- The cost ledger: each case step records its prompt version, its trace id and whether a recording or a provider answered (migration 0003).
+- A daily model-call budget (`DRIFTLINE_MODEL_CALLS_PER_DAY`, 150), counted from the ledger and enforced before the call. A case it stops is blocked as `budget` and resumes when the window has room; nothing new starts while it is spent.
+- Case memory by structured similarity (`driftline.agents.memory`): trigger, lane, destination, category and risk score, each match with its reasons. Decision record 7.
+- `GET /api/v1/cases/metrics` (cost per case, time to proposal, the share approved unedited, provider calls in 24 hours), `GET /api/v1/models/report` (the committed holdout and drift study) and `GET /api/v1/models/drift` (a live watch on the replay with the studied alarm rule).
+- The drift study (`python -m driftline.ml.drift run`, development months only), `ml/reports/drift.md` and its figure, checked in CI.
+- The console's Model page (calibration, month by month, the drift study, the live watch), a cost and quality panel on Cases, and the trace id, prompt version and source of each step in the timeline.
+- A monthly retraining workflow (`.github/workflows/retrain.yml`) that re-runs the release and the drift study and opens a pull request when anything changed.
 
 ### Changed
 
@@ -62,6 +70,8 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The secret scan skips one thing: a 64-hex `key` or `idempotency_key` line in a recorded console fixture. These are sha256 idempotency keys that the generic-api-key rule flagged on entropy. Every other rule and path is still scanned, and canaries confirmed a fake key in the same folder is still caught.
 
 ### Fixed
+
+- The live drift watch first counted an order once it was delivered or its promise had passed. Early deliveries are known within days and late ones only weeks later, so a recent window held mostly on-time orders and showed the model over-predicting thirty-fold. It now counts an order only once its promised day has ended, which selects on the promise, not the outcome. Caught on the recorded fixtures, before merge.
 
 - The replay scored orders that have no item rows, and the model put them at 0.998, at the top of the queue. Their missing items record that they were never fulfilled, which no live system knows at checkout, so the replay leaves them out. The evaluation never scored them.
 - `global_throughput_7d` counted handovers recorded before their own purchase, so features could see orders not yet placed. Found by the equivalence test on real data; written up in the postmortem.

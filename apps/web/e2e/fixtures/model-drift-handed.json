@@ -1,0 +1,15 @@
+{
+ "moment": "handed_to_carrier",
+ "epoch": 1,
+ "dataset_time": "2018-05-21T09:36:15.126720",
+ "scores_this_week": 1934,
+ "scores_last_week": 1950,
+ "psi_week_over_week": 0.051,
+ "matured": 406,
+ "mean_predicted": 0.1501,
+ "observed_late_rate": 0.0394,
+ "ratio": 0.263,
+ "alarm": [
+  "observed/predicted 0.26 outside 0.67-1.50"
+ ]
+}

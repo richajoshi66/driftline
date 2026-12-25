@@ -57,6 +57,9 @@ jobs:
       # The holdout report and its figure are rendered from the committed holdout.json.
       - name: Holdout report is current
         run: uv run python -m driftline.ml.holdout render --check
+      # The drift study's document and figure are rendered from the committed drift.json.
+      - name: Drift study is current
+        run: uv run python -m driftline.ml.drift render --check
       # Every released model artefact matches the SHA-256 recorded when it was released.
       - name: Model artefacts match their manifest
         run: uv run python -m driftline.ml.release --check

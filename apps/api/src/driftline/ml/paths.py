@@ -1,7 +1,9 @@
 """Where the data and the reports live in a checkout of this repository.
 
 These are defaults for the command-line tools that train and audit. Every tool
-takes its paths as arguments too; the running service never reads them.
+takes its paths as arguments too. The running service reads only the released
+models and, once at start-up, the committed reports the Model page draws; a
+container image points both settings at where it copied them.
 """
 
 from pathlib import Path

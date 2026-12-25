@@ -55,7 +55,8 @@ AI = f"{PACKAGE}.ai"
 AI_ADAPTERS = f"{AI}.adapters"
 POLICY_MODULE = f"{PACKAGE}.agents.policy"
 PURE_MODULES = frozenset(
-    {POLICY_MODULE} | {f"{PACKAGE}.agents.{name}" for name in ("options", "guardrails", "review")}
+    {POLICY_MODULE}
+    | {f"{PACKAGE}.agents.{name}" for name in ("options", "guardrails", "review", "memory")}
 )
 POLICY_MAY_IMPORT = frozenset(
     {"__future__", "collections", "dataclasses", "datetime", "decimal", "enum", "math"}

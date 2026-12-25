@@ -117,6 +117,7 @@ class CaseStep(Base):
     __table_args__ = (
         CheckConstraint(f"kind IN ({_in(STEP_KINDS)})", name="kind"),
         CheckConstraint(f"status IN ({_in(STEP_STATUSES)})", name="status"),
+        Index("ix_case_steps_kind_started_at", "kind", "started_at"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -133,6 +134,12 @@ class CaseStep(Base):
     output_tokens: Mapped[int | None] = mapped_column(Integer)
     thinking_tokens: Mapped[int | None] = mapped_column(Integer)
     estimated_cost_usd: Mapped[float | None] = mapped_column(Float)
+    prompt_version: Mapped[str | None] = mapped_column(String(32))
+    replayed: Mapped[bool | None] = mapped_column()
+    """For a model step: answered from a recording (free) or by the provider (counts
+    against the daily budget). ``None`` for every other step."""
+    trace_id: Mapped[str | None] = mapped_column(String(32))
+    """The OpenTelemetry trace the step ran under, so a timeline row opens its trace."""
 
 
 class Proposal(Base):

@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { useClock, useLive } from "../api/hooks";
 import { CasePage, CasesPage } from "../features/cases";
-import { ModelBadge } from "../features/models";
+import { ModelBadge, ModelPage } from "../features/models";
 import { QueuePage } from "../features/queue";
 import { datasetTime, windowRange } from "../lib/format";
 import type { Connection } from "../lib/live";
@@ -70,9 +70,15 @@ export function App() {
         </a>
         <a
           href={href({ view: "cases", group: "waiting" })}
-          aria-current={route.view !== "queue" ? "page" : undefined}
+          aria-current={route.view === "cases" || route.view === "case" ? "page" : undefined}
         >
           Cases
+        </a>
+        <a
+          href={href({ view: "model", moment: "handed_to_carrier" })}
+          aria-current={route.view === "model" ? "page" : undefined}
+        >
+          Model
         </a>
       </nav>
 
@@ -94,6 +100,7 @@ export function App() {
       )}
       {route.view === "cases" && <CasesPage group={route.group} connection={live.connection} />}
       {route.view === "case" && <CasePage key={route.id} id={route.id} />}
+      {route.view === "model" && <ModelPage moment={route.moment} connection={live.connection} />}
 
       <footer className="foot">
         <p>

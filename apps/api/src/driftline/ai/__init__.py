@@ -12,6 +12,7 @@ from driftline.ai.cassette import CassetteModel, Mode, request_key
 from driftline.ai.catalog import ModelCatalog, Price
 from driftline.ai.gateway import ModelGateway, Reply
 from driftline.ai.port import (
+    BudgetExhaustedError,
     ConfigurationError,
     InvalidResponseError,
     MissingRecordingError,
@@ -26,6 +27,7 @@ from driftline.ai.port import (
 )
 
 __all__ = [
+    "BudgetExhaustedError",
     "CassetteModel",
     "ConfigurationError",
     "InvalidResponseError",

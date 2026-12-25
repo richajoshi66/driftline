@@ -68,6 +68,7 @@ class CassetteModel:
                 provider_model=saved["provider_model"],
                 latency_ms=saved["latency_ms"],
                 attempts=saved["attempts"],
+                replayed=True,
             )
         if self._mode == "replay" or self._inner is None:
             raise MissingRecordingError(f"no recording for {spec.logical_name} at {path.name}")

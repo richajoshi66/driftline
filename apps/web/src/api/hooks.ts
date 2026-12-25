@@ -6,8 +6,11 @@ import { request, send } from "./client";
 import {
   CaseDetail,
   CaseList,
+  CaseMetrics,
   Clock,
   CurrentModel,
+  LiveDrift,
+  ModelReport,
   Queue,
   type DecisionBody,
   type Moment,
@@ -31,6 +34,9 @@ export const keys = {
   model: (moment: Moment, month: string | null) => ["model", moment, month] as const,
   cases: (group: CaseGroup) => ["cases", group] as const,
   case: (id: string) => ["case", id] as const,
+  metrics: ["cases", "metrics"] as const,
+  report: (moment: Moment) => ["report", moment] as const,
+  drift: (moment: Moment) => ["drift", moment] as const,
 };
 
 export function useQueue(minRisk: number | null, connection: Connection) {
@@ -66,6 +72,32 @@ export function useModel(moment: Moment, month: string | null) {
     },
     enabled: month !== null,
     staleTime: Infinity,
+  });
+}
+
+/** The committed evaluation never changes while the console is open. */
+export function useModelReport(moment: Moment) {
+  return useQuery({
+    queryKey: keys.report(moment),
+    queryFn: () => request(`/api/v1/models/report?moment=${moment}`, ModelReport),
+    staleTime: Infinity,
+  });
+}
+
+export function useLiveDrift(moment: Moment, connection: Connection) {
+  return useQuery({
+    queryKey: keys.drift(moment),
+    queryFn: () => request(`/api/v1/models/drift?moment=${moment}`, LiveDrift),
+    refetchInterval: connection === "live" ? 30_000 : POLL_MS,
+  });
+}
+
+/** Refreshed with the case lists: the "cases" key prefix covers it. */
+export function useCaseMetrics(connection: Connection) {
+  return useQuery({
+    queryKey: keys.metrics,
+    queryFn: () => request("/api/v1/cases/metrics", CaseMetrics),
+    refetchInterval: connection === "live" ? false : POLL_MS,
   });
 }
 

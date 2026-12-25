@@ -24,6 +24,8 @@ function StepRow({ step }: { step: Step }) {
             {step.model}
             {tokens > 0 && ` · ${count(tokens, "token")}`}
             {step.estimated_cost_usd !== null && ` · est. ${usd(step.estimated_cost_usd)}`}
+            {step.prompt_version && ` · prompt ${step.prompt_version}`}
+            {step.replayed === true && " · from a recording"}
           </span>
         )}
       </span>
@@ -35,6 +37,8 @@ function StepRow({ step }: { step: Step }) {
 export function Timeline({ detail }: { detail: CaseDetail }) {
   const groups = stages(detail.steps);
   const { totals } = detail;
+  // One trace per run of the agent: a case that paused for a person has two or more.
+  const traces = [...new Set(detail.steps.map((s) => s.trace_id).filter((t) => t !== null))];
   return (
     <section className="panel" aria-labelledby="timeline-title">
       <div className="panel-head">
@@ -45,6 +49,17 @@ export function Timeline({ detail }: { detail: CaseDetail }) {
           {usd(totals.estimated_cost_usd)} at published prices
         </p>
       </div>
+      {traces.length > 0 && (
+        <p className="traces">
+          {traces.length === 1 ? "Trace" : "Traces"}:{" "}
+          {traces.map((t, i) => (
+            <span key={t}>
+              {i > 0 && ", "}
+              <code>{t}</code>
+            </span>
+          ))}
+        </p>
+      )}
       {groups.length === 0 ? (
         <p className="empty">The agent has not started on this case.</p>
       ) : (
