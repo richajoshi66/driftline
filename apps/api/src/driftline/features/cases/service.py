@@ -10,10 +10,10 @@ this process dies before the graph resumes.
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from driftline.agents.policy import Context, Policy, Role
@@ -189,3 +189,96 @@ async def record_decision(
     case.leased_at = wall
     await session.commit()
     return row.id
+
+
+@dataclass(frozen=True)
+class Metrics:
+    cases_investigated: int
+    cases_proposed: int
+    cases_blocked: int
+    median_seconds_to_proposal: float | None
+    p90_seconds_to_proposal: float | None
+    model_calls: int
+    model_calls_replayed: int
+    provider_calls_last_24h: int
+    input_tokens: int
+    output_tokens: int
+    estimated_cost_usd: float
+    decisions: dict[str, int]
+
+
+def _quantile(values: list[float], q: float) -> float | None:
+    """The nearest-rank quantile: an observed value, never an interpolated one."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return round(ordered[max(0, min(len(ordered) - 1, int(q * len(ordered) + 0.5) - 1))], 3)
+
+
+async def case_metrics(session: AsyncSession, epoch: int, wall: datetime) -> Metrics:
+    """What the agent cost and how people received it, for one replay epoch.
+
+    Time to proposal is wall time from the triage step to the policy check: how
+    long a person waits for options once the agent picks a case up. Model calls
+    answered from a recording are counted apart; they cost nothing.
+    """
+    in_epoch = CaseStep.case_id.in_(select(Case.id).where(Case.epoch == epoch))
+    first = (
+        select(CaseStep.case_id, CaseStep.node, func.min(CaseStep.started_at).label("at"))
+        .where(in_epoch, CaseStep.node.in_(("triage", "policy_check")), CaseStep.kind != "model")
+        .group_by(CaseStep.case_id, CaseStep.node)
+    )
+    starts: dict[str, dict[str, datetime]] = {}
+    for row in await session.execute(first):
+        starts.setdefault(row.case_id, {})[row.node] = row.at
+    waits = [
+        (s["policy_check"] - s["triage"]).total_seconds()
+        for s in starts.values()
+        if "triage" in s and "policy_check" in s
+    ]
+    model = (
+        await session.execute(
+            select(
+                func.count(),
+                func.count().filter(CaseStep.replayed.is_(True)),
+                func.count().filter(
+                    CaseStep.replayed.is_(False), CaseStep.started_at >= wall - timedelta(hours=24)
+                ),
+                func.coalesce(func.sum(CaseStep.input_tokens), 0),
+                func.coalesce(
+                    func.sum(
+                        func.coalesce(CaseStep.output_tokens, 0)
+                        + func.coalesce(CaseStep.thinking_tokens, 0)
+                    ),
+                    0,
+                ),
+                func.coalesce(func.sum(CaseStep.estimated_cost_usd), 0.0),
+            ).where(in_epoch, CaseStep.kind == "model", CaseStep.model.is_not(None))
+        )
+    ).one()
+    decisions = {
+        row.action: int(row.n)
+        for row in await session.execute(
+            select(Decision.action, func.count().label("n"))
+            .join(Case, Case.id == Decision.case_id)
+            .where(Case.epoch == epoch)
+            .group_by(Decision.action)
+        )
+    }
+    blocked = await session.scalar(
+        select(func.count()).where(Case.epoch == epoch, Case.blocked_reason.is_not(None))
+    )
+    return Metrics(
+        cases_investigated=sum("triage" in s for s in starts.values()),
+        cases_proposed=len(waits),
+        cases_blocked=int(blocked or 0),
+        median_seconds_to_proposal=_quantile(waits, 0.5),
+        p90_seconds_to_proposal=_quantile(waits, 0.9),
+        model_calls=int(model[0]),
+        model_calls_replayed=int(model[1]),
+        provider_calls_last_24h=int(model[2]),
+        input_tokens=int(model[3]),
+        output_tokens=int(model[4]),
+        estimated_cost_usd=round(float(model[5]), 6),
+        decisions=decisions,
+    )

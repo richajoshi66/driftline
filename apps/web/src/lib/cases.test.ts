@@ -27,6 +27,9 @@ function step(values: Partial<Step>): Step {
     output_tokens: null,
     thinking_tokens: null,
     estimated_cost_usd: null,
+    prompt_version: null,
+    replayed: null,
+    trace_id: null,
     ...values,
   };
 }
@@ -40,6 +43,9 @@ describe("routes", () => {
     ["#/cases/nonsense", { view: "cases", group: "waiting" }],
     ["#/case/abc-1", { view: "case", id: "abc-1" }],
     ["#/case", { view: "queue" }],
+    ["#/model", { view: "model", moment: "handed_to_carrier" }],
+    ["#/model/ordered", { view: "model", moment: "ordered" }],
+    ["#/model/other", { view: "model", moment: "handed_to_carrier" }],
   ])("%s is %o", (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);
   });
@@ -50,6 +56,8 @@ describe("routes", () => {
       { view: "cases", group: "waiting" },
       { view: "cases", group: "open" },
       { view: "case", id: "a b/c" },
+      { view: "model", moment: "handed_to_carrier" },
+      { view: "model", moment: "ordered" },
     ] as const) {
       expect(parseRoute(href(route))).toEqual(route);
     }

@@ -177,6 +177,16 @@ export async function mockApi(page: Page): Promise<MockApi> {
         ),
       );
     }
+    if (url.pathname === "/api/v1/cases/metrics") {
+      return route.fulfill(json(fixture("case-metrics.json")));
+    }
+    const moment = url.searchParams.get("moment") === "ordered" ? "ordered" : "handed";
+    if (url.pathname === "/api/v1/models/report") {
+      return route.fulfill(json(fixture(`model-report-${moment}.json`)));
+    }
+    if (url.pathname === "/api/v1/models/drift") {
+      return route.fulfill(json(fixture(`model-drift-${moment}.json`)));
+    }
     const caseMatch = /^\/api\/v1\/cases\/([^/]+)(\/decision)?$/.exec(url.pathname);
     if (caseMatch?.[1]) {
       const id = decodeURIComponent(caseMatch[1]);

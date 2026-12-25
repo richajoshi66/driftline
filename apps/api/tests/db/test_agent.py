@@ -16,7 +16,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from driftline.agents.db import DbJournal, DbStore, DbToolbox
+from driftline.agents.budget import BudgetedModels
+from driftline.agents.db import DbJournal, DbStore, DbToolbox, model_calls_since
 from driftline.agents.graph import CaseGraph, Deps
 from driftline.agents.policy import load_policy
 from driftline.agents.ports import Models, Toolbox
@@ -75,20 +76,28 @@ async def agent_on(
     per_day: int = 10,
     per_drain: int = 3,
     lease: timedelta = timedelta(minutes=5),
+    calls_per_day: int | None = None,
 ) -> AsyncIterator[Rig]:
     """A fresh agent, its own pools: what a new process would build."""
     engine = create_async_engine(url, poolclass=NullPool)
     sessions = make_sessionmaker(engine)
+    models = models or ScriptedModels()
+    budget = (
+        None
+        if calls_per_day is None
+        else BudgetedModels(models, calls_per_day, model_calls_since(sessions))
+    )
     async with postgres_checkpointer(url) as saver:
         deps = Deps(
             DbStore(sessions),
             tools or DbToolbox(sessions, NO_FAULTS),
             DbJournal(sessions),
-            models or ScriptedModels(),
+            budget or models,
             POLICY,
         )
         graph = CaseGraph(deps).compile(saver)
-        yield Rig(Agent(sessions, graph, POLICY, Limits(mode, per_day, per_drain, lease)), sessions)
+        limits = Limits(mode, per_day, per_drain, lease)
+        yield Rig(Agent(sessions, graph, POLICY, limits, budget=budget), sessions)
     await engine.dispose()
 
 
@@ -358,6 +367,109 @@ async def test_a_killed_worker_leaves_the_case_to_be_finished_once_by_another(
     assert [(a.status, a.attempts) for a in actions] == [("done", 2), ("done", 1)]
 
 
+async def test_a_spent_model_budget_blocks_cases_until_the_window_has_room(
+    session: AsyncSession, opened: str
+) -> None:
+    # ScriptedModels answers as a provider would (not replayed), so each plan counts.
+    async with agent_on(opened, mode="live", per_drain=3, calls_per_day=1) as rig:
+        first = await rig.agent.drain()
+        spent = await rig.agent.drain()
+    blocked = await _cases(session, Case.blocked_reason.is_not(None))
+    assert first.started == 3
+    assert len(blocked) == 2
+    assert all(c.blocked_mode == "budget" for c in blocked)
+    assert all("BudgetExhaustedError" in (c.blocked_reason or "") for c in blocked)
+    # Nothing is retried or started while the budget is spent: it would only block again.
+    assert (spent.retried, spent.started) == (0, 0)
+
+    async with agent_on(opened, mode="live", per_drain=3, calls_per_day=10) as rig:
+        room = await rig.agent.drain()
+
+    # The two blocked cases first, then one new case in the drain's remaining room.
+    assert (room.retried, room.started) == (2, 1)
+    assert not await _cases(session, Case.blocked_reason.is_not(None))
+    assert len(await _cases(session, Case.state == "awaiting_approval")) == 4
+
+
+async def test_replayed_model_calls_cost_nothing_against_the_budget(opened: str) -> None:
+    async with agent_on(opened) as rig:
+        await rig.agent.drain()
+        async with rig.sessions() as session:
+            await session.execute(update(CaseStep).values(replayed=True))
+            await session.commit()
+        assert await model_calls_since(rig.sessions)() == 0
+
+
+async def test_each_step_records_its_trace_and_each_model_step_its_prompt_and_source(
+    session: AsyncSession, opened: str
+) -> None:
+    async with agent_on(opened, per_drain=1) as rig:
+        await rig.agent.drain()
+
+    steps = list((await session.execute(select(CaseStep))).scalars())
+    assert steps
+    assert all(s.trace_id and len(s.trace_id) == 32 for s in steps)
+    # One case, one run: every step of it under one trace.
+    assert len({s.trace_id for s in steps}) == 1
+    model = [s for s in steps if s.kind == "model"]
+    assert [(s.prompt_version, s.replayed) for s in model] == [("plan-v1", False)]
+    assert all(s.prompt_version is None and s.replayed is None for s in steps if s.kind != "model")
+
+
+async def test_case_memory_shows_earlier_decisions_on_similar_cases_and_why(
+    session: AsyncSession, opened: str
+) -> None:
+    async with agent_on(opened, per_drain=2) as rig:
+        await rig.agent.drain()
+    first, second = await _cases(session, Case.state == "awaiting_approval")
+    session.add(
+        Decision(
+            case_id=first.id,
+            action="reject",
+            reason="The carrier already confirmed a new date.",
+            decided_at=second.opened_at - timedelta(hours=1),
+        )
+    )
+    await session.commit()
+
+    facts = await DbStore(make_sessionmaker(session.bind)).load(second.id)  # type: ignore[arg-type]
+    found = await DbToolbox(make_sessionmaker(session.bind), NO_FAULTS).read(  # type: ignore[arg-type]
+        "find_similar_cases", facts, 1
+    )
+
+    [memory] = found["cases"]
+    assert memory["decision"] == "reject"
+    assert memory["reason"] == "The carrier already confirmed a new date."
+    assert "same trigger" in memory["why_similar"]
+    assert memory["similarity"] >= 3
+
+
+async def test_the_live_drift_watch_reads_the_replay_with_the_studied_alarm_rule(
+    session: AsyncSession, empty_db: str, tmp_path: Any
+) -> None:
+    await _seed(session, empty_db, days=42)
+    settings = replay_settings(empty_db, cassettes_dir=tmp_path, sim_visit_tick_seconds=3600)
+    with TestClient(create_app(settings)) as client:
+        body = client.get("/api/v1/models/drift", params={"moment": "ordered"}).json()
+
+    assert body["scores_this_week"] > 0
+    assert body["scores_last_week"] > 0
+    assert body["psi_week_over_week"] >= 0
+    assert body["matured"] > 0
+    assert 0 < body["mean_predicted"] < 1
+    assert body["ratio"] == pytest.approx(
+        body["observed_late_rate"] / body["mean_predicted"], abs=1e-3
+    )
+    # The random world is small: under 200 matured orders, calibration cannot alarm.
+    assert not any("observed/predicted" in reason for reason in body["alarm"])
+
+
+async def test_the_live_drift_watch_is_empty_before_the_clock_starts(empty_db: str) -> None:
+    with TestClient(create_app(replay_settings(empty_db))) as client:
+        body = client.get("/api/v1/models/drift").json()
+    assert (body["epoch"], body["matured"], body["alarm"]) == (0, 0, [])
+
+
 def test_the_checkpointer_speaks_psycopg() -> None:
     assert psycopg_url("postgresql+asyncpg://u@h:1/d") == "postgresql://u@h:1/d"
 
@@ -425,6 +537,33 @@ def test_an_approval_carries_out_the_option_once_and_a_second_decision_conflicts
     )
     assert again.status_code == 409
     assert again.json()["error"]["code"] == "conflict"
+
+
+def test_the_metrics_say_what_the_agent_cost_and_how_people_received_it(api: TestClient) -> None:
+    before = api.get("/api/v1/cases/metrics").json()
+    assert before["cases_investigated"] == before["cases_proposed"] == 2
+    assert before["model_calls"] == 2
+    assert before["model_calls_replayed"] == 0
+    assert before["provider_calls_last_24h"] == 2
+    assert before["cost_per_case_usd"] == pytest.approx(0.0001)
+    assert before["median_seconds_to_proposal"] >= 0
+    assert before["share_approved_unedited"] is None  # nobody has decided yet
+
+    first, second = api.get("/api/v1/cases", params={"state": "waiting"}).json()["items"]
+    api.post(
+        f"/api/v1/cases/{first['id']}/decision",
+        json={"role": "coordinator", "action": "approve", "position": 0},
+    )
+    api.post(
+        f"/api/v1/cases/{second['id']}/decision",
+        json={"role": "coordinator", "action": "reject", "reason": "Not needed yet."},
+    )
+
+    after = api.get("/api/v1/cases/metrics").json()
+    assert after["decisions"] == {"approve": 1, "reject": 1}
+    assert after["share_approved_unedited"] == 0.5
+    timeline = api.get(f"/api/v1/cases/{first['id']}").json()["steps"]
+    assert all(len(step["trace_id"]) == 32 for step in timeline)
 
 
 def test_a_coordinator_cannot_approve_above_their_limit_but_a_manager_can(api: TestClient) -> None:

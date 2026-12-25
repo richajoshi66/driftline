@@ -8,9 +8,13 @@ calls ``Agent.drain``, which does four things in order:
 2. **Recover.** A case whose lease is older than ``agent_lease_seconds`` belongs
    to a worker that died mid-run. Its graph resumes from the last checkpoint.
 3. **Retry blocked cases** when the model mode has changed since they blocked
-   (a case blocked for want of a recording runs once there is a key to record).
+   (a case blocked for want of a recording runs once there is a key to record),
+   and cases blocked by the daily model-call budget once it has room again.
 4. **Start new cases**, newest first and then the most severe, within the daily
-   budget. Cases the budget never reaches stay ``opened``.
+   case budget. Cases the budget never reaches stay ``opened``.
+
+Steps 3 and 4 are skipped while the model-call budget is spent: starting a case
+then would only block it at its first model call.
 
 Every case is claimed with ``UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP
 LOCKED)``, which sets a lease in the same statement: two workers never run the
@@ -42,13 +46,15 @@ from psycopg_pool import AsyncConnectionPool
 from sqlalchemy import ColumnElement, case, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from driftline.agents.db import DbJournal, DbStore, DbToolbox
+from driftline.agents.budget import BudgetedModels
+from driftline.agents.db import DbJournal, DbStore, DbToolbox, model_calls_since
 from driftline.agents.graph import AgentBlockedError, CaseGraph, Deps
 from driftline.agents.policy import Policy, load_policy
 from driftline.ai import ModelCatalog, build_gateway
 from driftline.ai.cassette import Mode
 from driftline.cases.tables import OPEN_STATES, Case, CaseStep, Decision
 from driftline.core.settings import Settings
+from driftline.core.tracing import tracer
 from driftline.ml.paths import repo_root
 from driftline.sim import current
 from driftline.sim.carrier import Faults
@@ -58,6 +64,8 @@ log = logging.getLogger(__name__)
 Sessions = async_sessionmaker[AsyncSession]
 SEVERITY_ORDER = case({"high": 0, "medium": 1, "low": 2}, value=Case.severity, else_=3)
 DAY = timedelta(hours=24)
+BUDGET = "budget"
+"""``blocked_mode`` of a case blocked by the daily model-call budget, not by its mode."""
 
 
 @dataclass(frozen=True)
@@ -84,12 +92,14 @@ class Agent:
         policy: Policy,
         limits: Limits,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        budget: BudgetedModels | None = None,
     ) -> None:
         self._sessions = sessions
         self.graph = graph
         self._policy = policy
         self._limits = limits
         self._clock = clock
+        self._budget = budget
 
     @property
     def policy(self) -> Policy:
@@ -115,19 +125,25 @@ class Agent:
 
     async def run(self, case_id: str, resume: int | None = None) -> bool:
         """Advance a case this worker holds the lease on, then release it. False if blocked."""
-        try:
-            await self.advance(case_id, resume)
-        except AgentBlockedError as blocked:
-            log.info("case %s blocked: %s", case_id, blocked)
-            await self._release(case_id, blocked_reason=str(blocked))
-            return False
+        with tracer().start_as_current_span("invoke_agent driftline") as span:
+            span.set_attributes(
+                {"gen_ai.operation.name": "invoke_agent", "driftline.case_id": case_id}
+            )
+            try:
+                await self.advance(case_id, resume)
+            except AgentBlockedError as blocked:
+                log.info("case %s blocked: %s", case_id, blocked)
+                span.set_attribute("driftline.blocked", True)
+                await self._release(case_id, blocked)
+                return False
         await self._release(case_id)
         return True
 
-    async def _release(self, case_id: str, blocked_reason: str | None = None) -> None:
+    async def _release(self, case_id: str, blocked: AgentBlockedError | None = None) -> None:
         values: dict[str, Any] = {"leased_at": None, "resume_with": None}
-        if blocked_reason is not None:
-            values |= {"blocked_reason": blocked_reason[:500], "blocked_mode": self._limits.mode}
+        if blocked is not None:
+            mode = BUDGET if blocked.budget else self._limits.mode
+            values |= {"blocked_reason": str(blocked)[:500], "blocked_mode": mode}
         async with self._sessions() as session:
             await session.execute(update(Case).where(Case.id == case_id).values(**values))
             await session.commit()
@@ -162,6 +178,8 @@ class Agent:
             recovered += 1
 
         room = self._limits.cases_per_drain
+        if self._budget is not None and await self._budget.remaining() <= 0:
+            room = 0
         retried = 0
         if room > 0:
             other_mode = (
@@ -325,13 +343,19 @@ def build_agent(
     catalog = ModelCatalog.from_file(config_dir(settings) / "models.toml")
     key = settings.gemini_api_key.get_secret_value() if settings.gemini_api_key else None
     gateway = build_gateway(catalog, cassettes_dir(settings), settings.model_mode, key)
+    # Replay answers every call from a recording, so only the other modes spend quota.
+    budget = (
+        None
+        if settings.model_mode == "replay"
+        else BudgetedModels(gateway, settings.model_calls_per_day, model_calls_since(sessions))
+    )
     if faults is None:
         faults = Faults() if settings.carrier_faults else Faults(timeout=0, error=0, conflict=0)
     deps = Deps(
         store=DbStore(sessions),
         tools=DbToolbox(sessions, faults),
         journal=DbJournal(sessions),
-        models=gateway,
+        models=gateway if budget is None else budget,
         policy=policy,
         tool_timeout_seconds=settings.tool_timeout_seconds,
     )
@@ -341,7 +365,7 @@ def build_agent(
         cases_per_drain=settings.agent_cases_per_drain,
         lease=timedelta(seconds=settings.agent_lease_seconds),
     )
-    return Agent(sessions, CaseGraph(deps).compile(checkpointer), policy, limits)
+    return Agent(sessions, CaseGraph(deps).compile(checkpointer), policy, limits, budget=budget)
 
 
 @asynccontextmanager

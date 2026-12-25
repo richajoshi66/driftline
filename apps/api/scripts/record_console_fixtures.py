@@ -99,12 +99,14 @@ class ScriptedPlanner:
     def __init__(self, missing: bool = False) -> None:
         self._missing = missing
 
-    async def generate(self, logical_name: str, request: StructuredRequest) -> Reply:  # noqa: ARG002
+    async def generate(self, logical_name: str, request: StructuredRequest) -> Reply:
         if self._missing or logical_name != "plan.strong":
             raise MissingRecordingError(f"no recording for {logical_name}")
         spec = ModelSpec(logical_name, "scripted", "scripted-planner")
         text = json.dumps(SCRIPTED_PLAN)
-        return Reply(spec, StructuredResponse(text, Usage(0, 0), spec.model, 0.0), None)
+        # Like a recording, a script calls no provider: it spends none of the budget.
+        response = StructuredResponse(text, Usage(0, 0), spec.model, 0.0, replayed=True)
+        return Reply(spec, response, None, request.prompt_version)
 
 
 def _started_for(settings: Settings, wall_now: datetime) -> datetime:
@@ -252,7 +254,18 @@ def main(argv: list[str] | None = None) -> int:
             _get(client, "/api/v1/shipments", limit=50, cursor=cursor),
         )
         cases = _record_cases(client, args.out, waiting, blocked)
-    print(f"recorded {len(RESPONSES) + len(MODELS) + 1 + cases} responses in {args.out}")
+        # After the decisions, so the metrics count them.
+        _save(args.out / "case-metrics.json", _get(client, "/api/v1/cases/metrics"))
+        for name, moment in MODELS.items():
+            suffix = name.removeprefix("model-")
+            body = _get(client, "/api/v1/models/report", moment=moment)
+            _save(args.out / f"model-report-{suffix}", body)
+            _save(
+                args.out / f"model-drift-{suffix}",
+                _get(client, "/api/v1/models/drift", moment=moment),
+            )
+    extra = 1 + 2 * len(MODELS)
+    print(f"recorded {len(RESPONSES) + len(MODELS) + 1 + cases + extra} responses in {args.out}")
     return 0
 
 

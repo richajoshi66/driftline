@@ -1,0 +1,612 @@
+{
+ "moment": "handed_to_carrier",
+ "holdout_source": "ml/reports/holdout.md",
+ "drift_source": "ml/reports/drift.md",
+ "alarm_rule": {
+  "psi_above": 0.2,
+  "ratio_band": [
+   0.6666666666666666,
+   1.5
+  ],
+  "min_matured": 200
+ },
+ "configuration": "logistic(C=0.1)/sigmoid",
+ "configurations": {
+  "chosen": "logistic(C=0.1)/sigmoid",
+  "best_gbm": "gbm(learning_rate=0.05,max_leaf_nodes=15,min_samples_leaf=200)/isotonic"
+ },
+ "headline": {
+  "orders": 23920.0,
+  "late": 1228.0,
+  "recall_at_budget": 0.44625407166123776,
+  "precision_at_budget": 0.12474391076712953,
+  "average_precision": 0.1610841704075085,
+  "brier": 0.05016564483478022,
+  "log_loss": 0.20055710427478252,
+  "calibration_error": 0.04061068518224581,
+  "lead_time_hours_median": 348.39166666666665,
+  "lead_time_hours_p10": 33.01833333333333,
+  "recall_at_budget_low": 0.3994044880436057,
+  "recall_at_budget_high": 0.4888226345640987,
+  "precision_at_budget_low": 0.10328104686683852,
+  "precision_at_budget_high": 0.14653231642291287,
+  "brier_low": 0.04327936145803873,
+  "brier_high": 0.05736558803798677,
+  "calibration_error_low": 0.0294676551829495,
+  "calibration_error_high": 0.055039158154846606
+ },
+ "calibration": {
+  "chosen": [
+   {
+    "predicted": 0.026562755453085844,
+    "observed": 0.00438871473354232,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.029163412575421765,
+    "observed": 0.006269592476489028,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.031423369551639505,
+    "observed": 0.020689655172413793,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.03314233924517856,
+    "observed": 0.0225705329153605,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.03487133250520424,
+    "observed": 0.025705329153605017,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.0370971242832739,
+    "observed": 0.03134796238244514,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.040018746849439624,
+    "observed": 0.02946708463949843,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.04446176123222096,
+    "observed": 0.05579937304075235,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.052873713220265024,
+    "observed": 0.07021943573667712,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.07814806463237438,
+    "observed": 0.07836990595611286,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.11247701194679746,
+    "observed": 0.026976160602258468,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.12460236771733882,
+    "observed": 0.04077791718946048,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.138513886119275,
+    "observed": 0.06649937264742785,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.16981389649463952,
+    "observed": 0.09159347553324969,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.3685317969821742,
+    "observed": 0.19949811794228356,
+    "orders": 1594.0
+   }
+  ],
+  "best_gbm": [
+   {
+    "predicted": 0.0034202389879254467,
+    "observed": 0.006896551724137931,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.010865855734447788,
+    "observed": 0.015047021943573668,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.015767632586798135,
+    "observed": 0.01128526645768025,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.02176429707772423,
+    "observed": 0.010658307210031349,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.031114369600837917,
+    "observed": 0.025078369905956112,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.04456769925149179,
+    "observed": 0.02946708463949843,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.05551616294236697,
+    "observed": 0.023824451410658306,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.06520218826525,
+    "observed": 0.04012539184952978,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.06822775006811262,
+    "observed": 0.05141065830721003,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.08622192015257249,
+    "observed": 0.03385579937304075,
+    "orders": 1595.0
+   },
+   {
+    "predicted": 0.11102239753605143,
+    "observed": 0.04893350062735257,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.13161607286822502,
+    "observed": 0.06398996235884567,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.20034970925645418,
+    "observed": 0.09661229611041405,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.2582842520399745,
+    "observed": 0.09786700125470514,
+    "orders": 1594.0
+   },
+   {
+    "predicted": 0.45937675032607134,
+    "observed": 0.21518193224592222,
+    "orders": 1594.0
+   }
+  ]
+ },
+ "holdout_months": [
+  {
+   "slice": "2018-05",
+   "orders": 6940,
+   "late": 510,
+   "late_rate": 0.07348703170028818,
+   "mean_p": 0.1774888256504207,
+   "brier": 0.07755438140246969,
+   "recall_at_budget": 0.4647058823529412
+  },
+  {
+   "slice": "2018-06",
+   "orders": 6051,
+   "late": 119,
+   "late_rate": 0.019666170880846143,
+   "mean_p": 0.04830640825070342,
+   "brier": 0.020058480007087837,
+   "recall_at_budget": 0.5042016806722689
+  },
+  {
+   "slice": "2018-07",
+   "orders": 5970,
+   "late": 195,
+   "late_rate": 0.032663316582914576,
+   "mean_p": 0.052987793892320306,
+   "brier": 0.030780163429619038,
+   "recall_at_budget": 0.4358974358974359
+  },
+  {
+   "slice": "2018-08",
+   "orders": 4959,
+   "late": 404,
+   "late_rate": 0.08146803791086912,
+   "mean_p": 0.05379883512077959,
+   "brier": 0.07191034065680356,
+   "recall_at_budget": 0.41089108910891087
+  }
+ ],
+ "drift_weeks": [
+  {
+   "week": "2017-12-04",
+   "orders": 2002,
+   "late_rate": 0.1469,
+   "frozen_mean_p": 0.026,
+   "retrained_mean_p": 0.026,
+   "frozen_brier": 0.1384,
+   "retrained_brier": 0.1384,
+   "psi": 2.5589,
+   "matured_labels": 13,
+   "matured_ratio": 10.519,
+   "alarm": [
+    "score PSI 2.56 > 0.2"
+   ]
+  },
+  {
+   "week": "2017-12-11",
+   "orders": 1625,
+   "late_rate": 0.1095,
+   "frozen_mean_p": 0.0316,
+   "retrained_mean_p": 0.0316,
+   "frozen_brier": 0.0964,
+   "retrained_brier": 0.0964,
+   "psi": 2.2465,
+   "matured_labels": 213,
+   "matured_ratio": 7.307,
+   "alarm": [
+    "score PSI 2.25 > 0.2",
+    "observed/predicted 7.31 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2017-12-18",
+   "orders": 1313,
+   "late_rate": 0.0693,
+   "frozen_mean_p": 0.0338,
+   "retrained_mean_p": 0.0338,
+   "frozen_brier": 0.0651,
+   "retrained_brier": 0.0651,
+   "psi": 0.9009,
+   "matured_labels": 962,
+   "matured_ratio": 6.246,
+   "alarm": [
+    "score PSI 0.90 > 0.2",
+    "observed/predicted 6.25 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2017-12-25",
+   "orders": 686,
+   "late_rate": 0.0437,
+   "frozen_mean_p": 0.0442,
+   "retrained_mean_p": 0.0442,
+   "frozen_brier": 0.0392,
+   "retrained_brier": 0.0392,
+   "psi": 0.1943,
+   "matured_labels": 1647,
+   "matured_ratio": 4.607,
+   "alarm": [
+    "observed/predicted 4.61 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-01-01",
+   "orders": 985,
+   "late_rate": 0.0447,
+   "frozen_mean_p": 0.0418,
+   "retrained_mean_p": 0.1597,
+   "frozen_brier": 0.0408,
+   "retrained_brier": 0.0544,
+   "psi": 0.1183,
+   "matured_labels": 1007,
+   "matured_ratio": 3.121,
+   "alarm": [
+    "observed/predicted 3.12 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-01-08",
+   "orders": 1629,
+   "late_rate": 0.0473,
+   "frozen_mean_p": 0.0307,
+   "retrained_mean_p": 0.1355,
+   "frozen_brier": 0.0455,
+   "retrained_brier": 0.0522,
+   "psi": 1.4732,
+   "matured_labels": 680,
+   "matured_ratio": 2.17,
+   "alarm": [
+    "score PSI 1.47 > 0.2",
+    "observed/predicted 2.17 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-01-15",
+   "orders": 1846,
+   "late_rate": 0.0504,
+   "frozen_mean_p": 0.0289,
+   "retrained_mean_p": 0.1307,
+   "frozen_brier": 0.0462,
+   "retrained_brier": 0.0515,
+   "psi": 1.8058,
+   "matured_labels": 498,
+   "matured_ratio": 1.107,
+   "alarm": [
+    "score PSI 1.81 > 0.2"
+   ]
+  },
+  {
+   "week": "2018-01-22",
+   "orders": 1596,
+   "late_rate": 0.0821,
+   "frozen_mean_p": 0.0314,
+   "retrained_mean_p": 0.1323,
+   "frozen_brier": 0.0758,
+   "retrained_brier": 0.0751,
+   "psi": 1.8828,
+   "matured_labels": 752,
+   "matured_ratio": 1.238,
+   "alarm": [
+    "score PSI 1.88 > 0.2"
+   ]
+  },
+  {
+   "week": "2018-01-29",
+   "orders": 1536,
+   "late_rate": 0.0827,
+   "frozen_mean_p": 0.0284,
+   "retrained_mean_p": 0.1149,
+   "frozen_brier": 0.0765,
+   "retrained_brier": 0.0713,
+   "psi": 1.6313,
+   "matured_labels": 1260,
+   "matured_ratio": 1.369,
+   "alarm": [
+    "score PSI 1.63 > 0.2"
+   ]
+  },
+  {
+   "week": "2018-02-05",
+   "orders": 1703,
+   "late_rate": 0.057,
+   "frozen_mean_p": 0.0278,
+   "retrained_mean_p": 0.0849,
+   "frozen_brier": 0.0523,
+   "retrained_brier": 0.0513,
+   "psi": 2.3562,
+   "matured_labels": 1763,
+   "matured_ratio": 1.785,
+   "alarm": [
+    "score PSI 2.36 > 0.2",
+    "observed/predicted 1.78 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-02-12",
+   "orders": 1345,
+   "late_rate": 0.1204,
+   "frozen_mean_p": 0.0304,
+   "retrained_mean_p": 0.1065,
+   "frozen_brier": 0.1121,
+   "retrained_brier": 0.1025,
+   "psi": 1.0164,
+   "matured_labels": 1202,
+   "matured_ratio": 2.339,
+   "alarm": [
+    "score PSI 1.02 > 0.2",
+    "observed/predicted 2.34 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-02-19",
+   "orders": 1741,
+   "late_rate": 0.147,
+   "frozen_mean_p": 0.0283,
+   "retrained_mean_p": 0.1192,
+   "frozen_brier": 0.1381,
+   "retrained_brier": 0.1167,
+   "psi": 1.4307,
+   "matured_labels": 1357,
+   "matured_ratio": 2.798,
+   "alarm": [
+    "score PSI 1.43 > 0.2",
+    "observed/predicted 2.80 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-02-26",
+   "orders": 1868,
+   "late_rate": 0.2345,
+   "frozen_mean_p": 0.0286,
+   "retrained_mean_p": 0.0948,
+   "frozen_brier": 0.2201,
+   "retrained_brier": 0.1895,
+   "psi": 1.6926,
+   "matured_labels": 1048,
+   "matured_ratio": 2.18,
+   "alarm": [
+    "score PSI 1.69 > 0.2",
+    "observed/predicted 2.18 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-03-05",
+   "orders": 1741,
+   "late_rate": 0.286,
+   "frozen_mean_p": 0.0292,
+   "retrained_mean_p": 0.0543,
+   "frozen_brier": 0.2684,
+   "retrained_brier": 0.2489,
+   "psi": 1.1483,
+   "matured_labels": 1477,
+   "matured_ratio": 3.742,
+   "alarm": [
+    "score PSI 1.15 > 0.2",
+    "observed/predicted 3.74 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-03-12",
+   "orders": 1558,
+   "late_rate": 0.2548,
+   "frozen_mean_p": 0.0339,
+   "retrained_mean_p": 0.0541,
+   "frozen_brier": 0.2344,
+   "retrained_brier": 0.2192,
+   "psi": 0.6628,
+   "matured_labels": 2119,
+   "matured_ratio": 5.074,
+   "alarm": [
+    "score PSI 0.66 > 0.2",
+    "observed/predicted 5.07 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-03-19",
+   "orders": 1761,
+   "late_rate": 0.1738,
+   "frozen_mean_p": 0.0323,
+   "retrained_mean_p": 0.0568,
+   "frozen_brier": 0.161,
+   "retrained_brier": 0.1468,
+   "psi": 1.1351,
+   "matured_labels": 2438,
+   "matured_ratio": 7.538,
+   "alarm": [
+    "score PSI 1.14 > 0.2",
+    "observed/predicted 7.54 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-03-26",
+   "orders": 1381,
+   "late_rate": 0.1238,
+   "frozen_mean_p": 0.0334,
+   "retrained_mean_p": 0.0646,
+   "frozen_brier": 0.1129,
+   "retrained_brier": 0.1013,
+   "psi": 0.5997,
+   "matured_labels": 2068,
+   "matured_ratio": 7.461,
+   "alarm": [
+    "score PSI 0.60 > 0.2",
+    "observed/predicted 7.46 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-04-02",
+   "orders": 1746,
+   "late_rate": 0.1128,
+   "frozen_mean_p": 0.0382,
+   "retrained_mean_p": 0.1709,
+   "frozen_brier": 0.1004,
+   "retrained_brier": 0.0935,
+   "psi": 0.3218,
+   "matured_labels": 2046,
+   "matured_ratio": 5.616,
+   "alarm": [
+    "score PSI 0.32 > 0.2",
+    "observed/predicted 5.62 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-04-09",
+   "orders": 1496,
+   "late_rate": 0.0702,
+   "frozen_mean_p": 0.0368,
+   "retrained_mean_p": 0.1387,
+   "frozen_brier": 0.0599,
+   "retrained_brier": 0.0598,
+   "psi": 0.621,
+   "matured_labels": 2293,
+   "matured_ratio": 4.127,
+   "alarm": [
+    "score PSI 0.62 > 0.2",
+    "observed/predicted 4.13 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-04-16",
+   "orders": 1643,
+   "late_rate": 0.0523,
+   "frozen_mean_p": 0.0316,
+   "retrained_mean_p": 0.1291,
+   "frozen_brier": 0.0462,
+   "retrained_brier": 0.0534,
+   "psi": 1.293,
+   "matured_labels": 2072,
+   "matured_ratio": 2.939,
+   "alarm": [
+    "score PSI 1.29 > 0.2",
+    "observed/predicted 2.94 outside 0.67-1.50"
+   ]
+  },
+  {
+   "week": "2018-04-23",
+   "orders": 1717,
+   "late_rate": 0.0396,
+   "frozen_mean_p": 0.0293,
+   "retrained_mean_p": 0.1298,
+   "frozen_brier": 0.0368,
+   "retrained_brier": 0.0466,
+   "psi": 1.1747,
+   "matured_labels": 2028,
+   "matured_ratio": 2.492,
+   "alarm": [
+    "score PSI 1.17 > 0.2",
+    "observed/predicted 2.49 outside 0.67-1.50"
+   ]
+  }
+ ],
+ "drift_months": [
+  {
+   "month": "2017-12",
+   "orders": 6061,
+   "late_rate": 0.1127,
+   "frozen_brier": 0.1043,
+   "retrained_brier": 0.1043,
+   "frozen_ece": 0.0816,
+   "retrained_ece": 0.0816
+  },
+  {
+   "month": "2018-01",
+   "orders": 6999,
+   "late_rate": 0.0614,
+   "frozen_brier": 0.0571,
+   "retrained_brier": 0.0612,
+   "frozen_ece": 0.0338,
+   "retrained_ece": 0.0751
+  },
+  {
+   "month": "2018-02",
+   "orders": 6534,
+   "late_rate": 0.1252,
+   "frozen_brier": 0.1169,
+   "retrained_brier": 0.1017,
+   "frozen_ece": 0.0969,
+   "retrained_ece": 0.0354
+  },
+  {
+   "month": "2018-03",
+   "orders": 7157,
+   "late_rate": 0.2164,
+   "frozen_brier": 0.2009,
+   "retrained_brier": 0.1853,
+   "frozen_ece": 0.1847,
+   "retrained_ece": 0.1594
+  },
+  {
+   "month": "2018-04",
+   "orders": 6977,
+   "late_rate": 0.0681,
+   "frozen_brier": 0.0604,
+   "retrained_brier": 0.0629,
+   "frozen_ece": 0.04,
+   "retrained_ece": 0.0732
+  }
+ ],
+ "first_alarm_week": "2017-12-04"
+}

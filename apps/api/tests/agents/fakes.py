@@ -231,7 +231,7 @@ class ScriptedModels:
         text = self.plan_text if logical_name == "plan.strong" else self.note_text
         spec = ModelSpec(logical_name, "fake", f"fake-{logical_name}")
         response = StructuredResponse(text, Usage(100, 50, 10), spec.model, 12.0)
-        return Reply(spec, response, 0.0001)
+        return Reply(spec, response, 0.0001, request.prompt_version)
 
     def replaying_nothing(self) -> "ScriptedModels":
         return replace(self, plan_error=MissingRecordingError("no recording for plan.strong"))

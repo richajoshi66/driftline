@@ -36,6 +36,7 @@ Two rules make that safe, and the tests hold the graph to both:
 import asyncio
 import hashlib
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 from time import perf_counter
@@ -63,7 +64,8 @@ from driftline.agents.ports import (
 )
 from driftline.agents.prompts import note_request, plan_request
 from driftline.agents.state import CaseState
-from driftline.ai import InvalidResponseError, ModelError, Reply
+from driftline.ai import BudgetExhaustedError, InvalidResponseError, ModelError, Reply
+from driftline.core.tracing import TracedNode, tracer
 
 BRANCHES = ("carrier", "seller", "route", "similar")
 BRANCH_TOOLS: dict[str, tuple[tuple[str, ReadTool], ...]] = {
@@ -88,8 +90,13 @@ class AgentBlockedError(Exception):
 
     The runner marks the case blocked for this model mode and does not retry it
     until the mode changes. The checkpoint keeps every step before the block, so
-    a retry starts at the step that failed, not at the beginning.
+    a retry starts at the step that failed, not at the beginning. A block for a
+    spent daily budget (``budget``) is retried once the budget has room again.
     """
+
+    def __init__(self, reason: str, *, budget: bool = False) -> None:
+        super().__init__(reason)
+        self.budget = budget
 
 
 class _PlannedOption(BaseModel):
@@ -165,9 +172,13 @@ class CaseGraph:
         for attempt in range(1, ATTEMPTS + 1):
             started = perf_counter()
             try:
-                result = await asyncio.wait_for(
-                    self.d.tools.read(tool, case, attempt), self.d.tool_timeout_seconds
-                )
+                with tracer().start_as_current_span(
+                    f"execute_tool {tool}",
+                    attributes={"gen_ai.tool.name": tool, "attempt": attempt},
+                ):
+                    result = await asyncio.wait_for(
+                        self.d.tools.read(tool, case, attempt), self.d.tool_timeout_seconds
+                    )
             except (TimeoutError, ToolTimeoutError) as error:
                 why = f"timed out ({error})" if str(error) else "timed out"
                 await self._step(
@@ -265,7 +276,9 @@ class CaseGraph:
             await self._step(
                 case_id, "plan", "model", "plan.strong", "error", started, {"error": reason}, reply
             )
-            raise AgentBlockedError(reason) from None
+            raise AgentBlockedError(
+                reason, budget=isinstance(error, BudgetExhaustedError)
+            ) from None
         detail = {
             "assessment": plan.assessment,
             "options": len(plan.options),
@@ -516,17 +529,20 @@ class CaseGraph:
         self, checkpointer: BaseCheckpointSaver[Any]
     ) -> CompiledStateGraph[Any, Any, Any, Any]:
         builder = StateGraph(CaseState)
-        builder.add_node("triage", self.triage)
-        for node in BRANCHES:
-            builder.add_node(node, _Branch(self, node))
-        builder.add_node("plan", self.plan)
-        builder.add_node("policy_check", self.policy_check)
-        builder.add_node("await_human", self.await_human)
-        builder.add_node("escalate", self.escalate)
-        builder.add_node("reject", self.reject)
-        builder.add_node("execute", self.execute)
-        builder.add_node("verify", self.verify)
-        builder.add_node("close", self.close)
+        nodes: dict[str, Callable[[CaseState], Awaitable[Any]]] = {
+            "triage": self.triage,
+            **{node: _Branch(self, node) for node in BRANCHES},
+            "plan": self.plan,
+            "policy_check": self.policy_check,
+            "await_human": self.await_human,
+            "escalate": self.escalate,
+            "reject": self.reject,
+            "execute": self.execute,
+            "verify": self.verify,
+            "close": self.close,
+        }
+        for name, node in nodes.items():
+            builder.add_node(name, TracedNode(name, node))
 
         builder.add_edge(START, "triage")
         builder.add_conditional_edges("triage", after_triage, ["close", *BRANCHES])

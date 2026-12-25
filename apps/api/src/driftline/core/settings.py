@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     # Released model artefacts and their manifest. Unset means ``ml/models`` in this
     # checkout; a container image sets it to where the artefacts were copied.
     models_dir: Path | None = None
+    # The committed evaluation reports the Model page draws (``ml/reports``), read once.
+    reports_dir: Path | None = None
 
     # PostgreSQL. Unset, the endpoints that need it answer 503. Tests that need a
     # database read ``test_database_url`` and are skipped without it.
@@ -87,6 +89,16 @@ class Settings(BaseSettings):
     tool_timeout_seconds: float = Field(default=2.0, gt=0)
     # The simulated carrier times out, errors and contradicts itself on purpose.
     carrier_faults: bool = True
+    # Model calls that are not replays, in any 24 wall-clock hours, across the
+    # service. The free tier allows about 200 a day for the lite model; this
+    # leaves room for evaluation runs. Counted from the cost ledger.
+    model_calls_per_day: int = Field(default=150, ge=0)
+
+    # Traces. Spans are always made (each case step records its trace id); they
+    # are exported over OTLP/HTTP only when an endpoint is set, for example
+    # Langfuse's. Headers are ``key=value`` pairs separated by commas.
+    otel_endpoint: str | None = None
+    otel_headers: SecretStr | None = None
 
 
 @lru_cache

@@ -50,6 +50,8 @@ class StructuredResponse:
     provider_model: str
     latency_ms: float
     attempts: int = 1
+    replayed: bool = False
+    """True when a recording answered: no call was made and nothing was spent."""
 
 
 class StructuredModel(Protocol):
@@ -86,3 +88,7 @@ class ConfigurationError(ModelError):
 
 class MissingRecordingError(ModelError):
     """Replay mode found no recording for a request."""
+
+
+class BudgetExhaustedError(ModelError):
+    """The service's daily allowance of model calls is spent; replays still work."""

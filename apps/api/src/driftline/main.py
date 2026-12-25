@@ -21,19 +21,23 @@ from driftline.core.db import create_engine, make_sessionmaker
 from driftline.core.errors import UnhandledErrorMiddleware, register_error_handlers
 from driftline.core.logs import configure_logging
 from driftline.core.settings import Settings, get_settings
+from driftline.core.tracing import configure
 from driftline.features.cases import router as cases_router
 from driftline.features.clock import internal_router as tick_router
 from driftline.features.clock import router as clock_router
 from driftline.features.health import router as health_router
-from driftline.features.models import load_registry
+from driftline.features.models import load_registry, load_report
 from driftline.features.models import router as models_router
 from driftline.features.shipments import router as shipments_router
+from driftline.ml.paths import reports_dir
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the API. Tests pass their own settings; production reads the environment."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    headers = settings.otel_headers.get_secret_value() if settings.otel_headers else None
+    configure(settings.otel_endpoint, headers)
 
     engine = create_engine(settings)
 
@@ -58,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.agent = None
     # Fails start-up if any released artefact differs from its manifest.
     app.state.models = load_registry(settings.models_dir)
+    app.state.model_report = load_report(settings.reports_dir or reports_dir())
 
     register_error_handlers(app)
     # The last middleware added is the outermost, so the correlation id is set

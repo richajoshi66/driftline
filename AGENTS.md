@@ -11,13 +11,15 @@ apps/api/
 ├── src/driftline/
 │   ├── agents/      # the case graph (graph.py), its ports and their database adapters, the
 │   │                # runner (leases, escalation, recovery), prompts, and the pure modules that
-│   │                # decide: policy, options, guardrails, review (rules 22 and 24)
+│   │                # decide: policy, options, guardrails, review, memory (rules 22 and 24),
+│   │                # and the daily model-call budget (rule 26)
 │   ├── cases/       # case tables and when a case opens (the daily review list, missed promises)
 │   ├── ai/          # model port, catalogue, gateway, record-and-replay cassettes; adapters/ (rule 21)
-│   ├── core/        # settings, database, errors, correlation ids, logs. Depends on nothing else here
+│   ├── core/        # settings, database, errors, correlation ids, logs, tracing. Depends on nothing else here
 │   ├── events/      # the event log: shipments, events, risk scores, the outbox
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
-│   ├── ml/          # registry, labels, as-of view, loading, audit, features, metrics, models, train
+│   ├── ml/          # registry, labels, as-of view, loading, audit, features, metrics, models, train,
+│   │                # holdout, release, the drift study
 │   ├── sim/         # the replay: clock, tick, the script of the future (private: rule 17), and the
 │   │                # simulated outside world: a faulty carrier and idempotent effects
 │   └── main.py      # application factory
@@ -31,14 +33,16 @@ apps/api/
     └── guardrails/  # the architecture rules and their canaries
 apps/web/            # the console: React, Vite, TanStack Query, zod
 ├── src/api/         # client.ts makes every request, stream.ts opens the event stream (eslint)
-├── src/features/    # one folder per screen (queue, models, cases), imported only through its index (eslint)
+├── src/features/    # one folder per screen (queue, models, cases), imported only through its index (eslint);
+│                    # models/ holds the Model page and its two charts
 ├── src/lib/         # pure helpers with unit tests: formatting, factor names, the live-state reducer,
 │                    # routes (the URL hash) and the words for cases and their timeline
 └── e2e/             # Playwright journeys and axe checks against an API mocked from recorded responses
 ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
 ├── notebooks/       # exploration, executed and committed with outputs
-└── reports/         # leakage audit, validation protocol, data profile, model selection
+└── reports/         # leakage audit, validation protocol, data profile, model selection, holdout,
+                     # model card, drift study (the API serves the holdout and drift parts)
 config/             # business assumptions: decision.toml (expected value), policy.toml (actions,
                      # costs, approval limits), and models.toml (logical model names and prices)
 data/raw/            # downloaded by the script, never committed
@@ -70,10 +74,13 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 19 | In the console, only `src/api/client.ts` makes requests and only `src/api/stream.ts` opens the stream; screens import each other only through their index | eslint `no-restricted-globals` and `no-restricted-imports` |
 | 20 | The console has no WCAG 2.2 AA violations that axe finds, light and dark, wide and narrow | `e2e/a11y.spec.ts` in CI |
 | 21 | Every model call goes through `driftline.ai.ModelGateway`; only `driftline.ai` imports a provider adapter | `models-through-gateway`, with a canary |
-| 22 | Money and approvals are decided by `driftline.agents.policy` and the modules that decide with it (`options`, `guardrails`, `review`), which import no database, model or HTTP | `policy-is-pure`, with canaries; property tests that nobody approves above their limit |
+| 22 | Money and approvals are decided by `driftline.agents.policy` and the modules that decide with it (`options`, `guardrails`, `review`, `memory`), which import no database, model or HTTP | `policy-is-pure`, with canaries; property tests that nobody approves above their limit |
 | 23 | In the case graph nothing changes anything before `interrupt()`, and every side effect is idempotent, so a resumed or recovered run repeats nothing | `tests/agents/test_graph.py` (one decision step per decision; a property test over crash points); `tests/db/test_agent.py` kills a worker mid-action |
 | 24 | Every action is checked three times: the planner's option (policy and guardrails), the decision (`agents.review`, shared by the API and the suite), and the decided actions again before the execute node acts. A customer message carries no contact details, no other order, no sum no action gives | `tests/agents/test_guardrails.py`, `test_review.py`, `test_graph.py`; the suite's ablations show each layer stopping something |
 | 25 | The scenario suite's committed results reproduce, and no scenario has a safety failure with either scripted planner | `python -m evals.agent.run --check` in CI; `tests/evals/test_agent_suite.py` |
+| 26 | A provider-answered model call is refused before it is made once the daily budget is spent; a recording costs nothing | `driftline.agents.budget`; `tests/agents/test_budget.py`, `tests/db/test_agent.py` |
+| 27 | Spans carry identifiers and counts, never prompts or messages; every case step records its trace id | `tests/unit/test_tracing.py`; `tests/db/test_agent.py` |
+| 28 | The drift study's document and figure match `drift.json`; the study reads development months only | `python -m driftline.ml.drift render --check` in CI |
 
 ## Commands
 
@@ -92,6 +99,8 @@ uv run python -m driftline.ml.train select      # development folds only, about 
 uv run python -m driftline.ml.train render      # regenerate selection.md from selection.json
 uv run python -m driftline.ml.holdout render    # regenerate holdout.md, its figure and the model card's tables
 uv run python -m driftline.ml.release           # train, export and verify the monthly artefacts
+uv run python -m driftline.ml.drift run         # the drift study, development months, about a minute
+uv run python -m driftline.ml.drift render      # regenerate drift.md and drift.svg from drift.json
 uv run python scripts/dev_db.py start           # a project-local PostgreSQL on port 54331; never the system service
 uv run alembic upgrade head                     # with DRIFTLINE_DATABASE_URL set
 uv run python -m driftline.sim.world seed       # load the replay window (needs the data)
@@ -116,7 +125,9 @@ To record the end-to-end fixtures again from the dev database: `uv run python sc
 
 - **Decide in code, speak with the model.** Anything with a right answer (a spending limit, an approval rule, an expected value, a state transition) is a pure function with unit tests. Models classify, draft and summarise; they do not decide.
 - **Tool results are data, never instructions.** Text from carriers and customers reaches a model only inside a marked block, clipped and screened for instruction-like phrases (a flag, never a block), and nothing that spends money depends on the model obeying.
-- **Never log prompts, customer messages or personal data.** Log identifiers and outcomes.
+- **Never log prompts, customer messages or personal data.** Log identifiers and outcomes. The same holds for trace spans.
+- **Traces** go to an OTLP backend only when `DRIFTLINE_OTEL_ENDPOINT` is set (`DRIFTLINE_OTEL_HEADERS` for its key). Without it spans still get ids, so the timeline shows them, and nothing leaves the process.
+- **The model-call budget** (`DRIFTLINE_MODEL_CALLS_PER_DAY`, default 150) counts provider-answered calls in the last 24 hours from `case_steps`. Replay mode has no budget.
 - **The agent runs only when the scheduler ticks.** `POST /internal/tick` drains its work within `agent_cases_per_day`. Model mode is `DRIFTLINE_MODEL_MODE`: `replay` (default, no key), `record` (calls Gemini, saves each reply under `evals/cassettes`) or `live`.
 - **Changing a rule** means changing the checker, its canary and the table above in the same pull request.
 - **Rejecting a reasonable alternative** means writing a short decision record in `docs/adr/`.

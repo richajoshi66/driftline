@@ -74,6 +74,80 @@ export const CurrentModel = z.object({
 });
 export type CurrentModel = z.infer<typeof CurrentModel>;
 
+const CalibrationBin = z.object({
+  predicted: z.number(),
+  observed: z.number(),
+  orders: z.number(),
+});
+export type CalibrationBin = z.infer<typeof CalibrationBin>;
+
+const DriftWeek = z.object({
+  week: z.string(),
+  orders: z.number().int(),
+  late_rate: z.number(),
+  frozen_mean_p: z.number(),
+  psi: z.number(),
+  matured_labels: z.number().int(),
+  matured_ratio: z.number().nullable(),
+  alarm: z.array(z.string()),
+});
+export type DriftWeek = z.infer<typeof DriftWeek>;
+
+/** The committed evaluation: the holdout (scored once) and the drift study. */
+export const ModelReport = z.object({
+  moment: Moment,
+  holdout_source: z.string(),
+  drift_source: z.string(),
+  alarm_rule: z.object({
+    psi_above: z.number(),
+    ratio_band: z.tuple([z.number(), z.number()]),
+    min_matured: z.number().int(),
+  }),
+  configuration: z.string(),
+  configurations: z.object({ chosen: z.string(), best_gbm: z.string() }),
+  headline: z.looseObject({ brier: z.number(), calibration_error: z.number() }),
+  calibration: z.object({ chosen: z.array(CalibrationBin), best_gbm: z.array(CalibrationBin) }),
+  holdout_months: z.array(
+    z.object({
+      slice: z.string(),
+      orders: z.number(),
+      late: z.number(),
+      late_rate: z.number(),
+      mean_p: z.number(),
+      brier: z.number(),
+      recall_at_budget: z.number(),
+    }),
+  ),
+  drift_weeks: z.array(DriftWeek),
+  drift_months: z.array(
+    z.object({
+      month: z.string(),
+      orders: z.number().int(),
+      late_rate: z.number(),
+      frozen_brier: z.number(),
+      retrained_brier: z.number(),
+    }),
+  ),
+  first_alarm_week: z.string().nullable(),
+});
+export type ModelReport = z.infer<typeof ModelReport>;
+
+/** The live watch on the replay, with the alarm rule the drift study measured. */
+export const LiveDrift = z.object({
+  moment: Moment,
+  epoch: z.number().int(),
+  dataset_time: z.string().nullable(),
+  scores_this_week: z.number().int(),
+  scores_last_week: z.number().int(),
+  psi_week_over_week: z.number().nullable(),
+  matured: z.number().int(),
+  mean_predicted: z.number().nullable(),
+  observed_late_rate: z.number().nullable(),
+  ratio: z.number().nullable(),
+  alarm: z.array(z.string()),
+});
+export type LiveDrift = z.infer<typeof LiveDrift>;
+
 /** A stream frame from the outbox: what happened to one order, or a restart. */
 export const Note = z.looseObject({
   epoch: z.number().int(),
@@ -141,6 +215,9 @@ export const Step = z.object({
   output_tokens: z.number().int().nullable(),
   thinking_tokens: z.number().int().nullable(),
   estimated_cost_usd: z.number().nullable(),
+  prompt_version: z.string().nullable(),
+  replayed: z.boolean().nullable(),
+  trace_id: z.string().nullable(),
 });
 export type Step = z.infer<typeof Step>;
 
@@ -205,6 +282,27 @@ export const CaseDetail = z.object({
   }),
 });
 export type CaseDetail = z.infer<typeof CaseDetail>;
+
+export const CaseMetrics = z.object({
+  epoch: z.number().int(),
+  model_mode: z.enum(["replay", "record", "live"]),
+  cases_investigated: z.number().int(),
+  cases_proposed: z.number().int(),
+  cases_blocked: z.number().int(),
+  median_seconds_to_proposal: z.number().nullable(),
+  p90_seconds_to_proposal: z.number().nullable(),
+  model_calls: z.number().int(),
+  model_calls_replayed: z.number().int(),
+  provider_calls_last_24h: z.number().int(),
+  provider_calls_per_day: z.number().int(),
+  estimated_cost_usd: z.number(),
+  cost_per_case_usd: z.number().nullable(),
+  input_tokens: z.number().int(),
+  output_tokens: z.number().int(),
+  decisions: z.record(z.string(), z.number().int()),
+  share_approved_unedited: z.number().nullable(),
+});
+export type CaseMetrics = z.infer<typeof CaseMetrics>;
 
 export interface DecisionBody {
   role: Role;

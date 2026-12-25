@@ -6,13 +6,15 @@ the steps after it.
 """
 
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from driftline.agents.budget import Spent
+from driftline.agents.memory import Past, Profile, recall
 from driftline.agents.ports import (
     CaseFacts,
     Decided,
@@ -24,6 +26,7 @@ from driftline.agents.ports import (
 )
 from driftline.ai import Reply
 from driftline.cases.tables import ActionRecord, Case, CaseStep, Decision, Proposal
+from driftline.core.tracing import current_trace_id
 from driftline.events.tables import Outbox, RiskScore, Shipment, ShipmentEvent
 from driftline.sim import current, outside
 from driftline.sim.carrier import CarrierError, CarrierTimeoutError, Faults, carrier_status
@@ -333,22 +336,41 @@ class DbJournal:
                     output_tokens=usage.output_tokens if usage else None,
                     thinking_tokens=usage.thinking_tokens if usage else None,
                     estimated_cost_usd=reply.estimated_cost_usd if reply else None,
+                    prompt_version=reply.prompt_version if reply else None,
+                    replayed=reply.response.replayed if reply else None,
+                    trace_id=current_trace_id(),
                 )
             )
             await session.commit()
+
+
+CANDIDATES = 200
+"""How many of the most recent earlier decisions case memory scores."""
 
 
 async def _similar(session: AsyncSession, case: CaseFacts, limit: int = 3) -> list[dict[str, Any]]:
     """What people decided on similar cases before this one opened, and why: a
     reviewer's rejection reason reaches the next planner.
 
-    Until case memory arrives (milestone 8) "similar" means the same lane and the
-    same trigger, newest first. Only decisions made before this case opened, in
-    dataset time, are visible: the agent cannot learn from the future either.
+    Similarity is structured (``driftline.agents.memory``): trigger, lane,
+    destination, category and risk score. Only decisions made before this case
+    opened, in dataset time, are candidates: the agent cannot learn from the
+    future either. The newest ``CANDIDATES`` are scored, which bounds the cost.
     """
     rows = (
         await session.execute(
-            select(Case.state, Case.note, Decision.action, Decision.reason, Decision.actions)
+            select(
+                Case.kind,
+                Case.state,
+                Case.p_late,
+                Decision.action,
+                Decision.reason,
+                Decision.actions,
+                Decision.decided_at,
+                Shipment.seller_state,
+                Shipment.customer_state,
+                Shipment.category,
+            )
             .join(Decision, Decision.case_id == Case.id)
             .join(
                 Shipment,
@@ -357,22 +379,41 @@ async def _similar(session: AsyncSession, case: CaseFacts, limit: int = 3) -> li
             .where(
                 Case.epoch == case.epoch,
                 Case.id != case.case_id,
-                Case.kind == case.kind,
                 Decision.action.in_(("approve", "edit", "reject")),
                 Decision.decided_at < case.opened_at,
-                Shipment.seller_state == case.seller_state,
-                Shipment.customer_state == case.customer_state,
             )
             .order_by(Decision.decided_at.desc(), Decision.id.desc())
-            .limit(limit)
+            .limit(CANDIDATES)
         )
     ).all()
-    return [
-        {
-            "decision": r.action,
-            "reason": r.reason,
-            "actions": [a.get("kind") for a in r.actions or []],
-            "final_state": r.state,
-        }
+    pasts = [
+        Past(
+            profile=Profile(r.kind, r.seller_state, r.customer_state, r.category, r.p_late),
+            decided_at=r.decided_at,
+            decision=r.action,
+            reason=r.reason,
+            actions=[str(a.get("kind")) for a in r.actions or []],
+            final_state=r.state,
+        )
         for r in rows
     ]
+    profile = Profile(case.kind, case.seller_state, case.customer_state, case.category, case.p_late)
+    return recall(profile, pasts, limit)
+
+
+def model_calls_since(sessions: Sessions, window: timedelta = timedelta(hours=24)) -> Spent:
+    """Count the model steps a provider answered (not a recording) within the window."""
+
+    async def spent() -> int:
+        since = datetime.now(UTC) - window
+        async with sessions() as session:
+            count = await session.scalar(
+                select(func.count()).where(
+                    CaseStep.kind == "model",
+                    CaseStep.replayed.is_(False),
+                    CaseStep.started_at >= since,
+                )
+            )
+        return int(count or 0)
+
+    return spent

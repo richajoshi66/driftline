@@ -93,6 +93,10 @@ The review list is shared across all orders, so the model decides where the 50 d
 
 The South-east region, where most orders go, shows the same pattern in [holdout.md](holdout.md). The two rankers are complementary, which suggests combining them. But the holdout has now been used, and Olist has no later untouched period. Any such change could only be shown on the development folds and would have to be reported that way.
 
+## Drift and retraining
+
+A separate study on the development months, December 2017 to April 2018, so the holdout stays scored once: [drift.md](drift.md). It froze the November model and compared it with the same configuration retrained each month, under an alarm rule fixed before it ran. The rule alarmed in nearly every week, so on this data it does not separate a drifting model from a steady one. Retraining lowered the Brier score in two of the four months and raised it in the other two. The console shows the same rule on the replay as a live watch, beside that verdict. Monthly retraining is a scheduled workflow that opens a pull request; nothing is deployed by it.
+
 ## Limits
 
 - **The data stops in 2018, and the holdout is four months** that include a national truckers' strike. Treat the intervals as the uncertainty within this period, not a forecast for any other.

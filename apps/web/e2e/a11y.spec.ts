@@ -34,6 +34,16 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
+    test("the model page, with its tables open, has no WCAG 2.2 AA violations", async ({
+      page,
+    }) => {
+      await mockApi(page);
+      await page.goto("/#/model");
+      await expect(page.getByText("The rule alarms")).toBeVisible();
+      for (const summary of await page.locator("details summary").all()) await summary.click();
+      expect(await violations(page)).toEqual([]);
+    });
+
     test("the cases list has no WCAG 2.2 AA violations", async ({ page }) => {
       await mockApi(page);
       await page.goto("/#/cases");
