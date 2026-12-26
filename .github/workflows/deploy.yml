@@ -1,0 +1,115 @@
+name: deploy
+
+# The API to Google Cloud Run and the console to a Cloudflare Worker (docs/RUNBOOK.md).
+# Run by hand, from main. It needs the accounts and settings below and stops with a
+# clear message until they exist. Nothing has been deployed yet.
+#
+# Repository variables: GCP_PROJECT, GCP_REGION, GCP_WORKLOAD_IDENTITY_PROVIDER,
+#   GCP_SERVICE_ACCOUNT (Workload Identity Federation: no key file is stored anywhere).
+# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Google Secret Manager: driftline-database-url, driftline-session-secret,
+#   driftline-tick-secret; and driftline-gemini-api-key once the repository variable
+#   DRIFTLINE_MODEL_MODE is set to live (the default, replay, needs no key).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  api:
+    name: API to Cloud Run
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT }}
+      REGION: ${{ vars.GCP_REGION }}
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/driftline/api:${{ github.sha }}
+      MODE: ${{ vars.DRIFTLINE_MODEL_MODE || 'replay' }}
+    steps:
+      - name: Settings are in place
+        env:
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          missing=""
+          for name in PROJECT REGION PROVIDER ACCOUNT; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not configured:$missing. See docs/RUNBOOK.md, 'Deploy'."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f apps/api/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      # Scale to zero; the console's first request wakes it. Migrations run on start.
+      - name: Deploy
+        id: deploy
+        run: |
+          secrets="DRIFTLINE_DATABASE_URL=driftline-database-url:latest"
+          secrets="$secrets,DRIFTLINE_SESSION_SECRET=driftline-session-secret:latest"
+          secrets="$secrets,DRIFTLINE_TICK_SECRET=driftline-tick-secret:latest"
+          if [ "$MODE" != replay ]; then
+            secrets="$secrets,DRIFTLINE_GEMINI_API_KEY=driftline-gemini-api-key:latest"
+          fi
+          gcloud run deploy driftline-api \
+            --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
+            --allow-unauthenticated --min-instances 0 --max-instances 2 \
+            --cpu 1 --memory 1Gi --cpu-boost --timeout 600 \
+            --set-env-vars "DRIFTLINE_ENV=production,DRIFTLINE_MODEL_MODE=$MODE" \
+            --set-secrets "$secrets"
+          url=$(gcloud run services describe driftline-api --project "$PROJECT" --region "$REGION" --format 'value(status.url)')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          curl -sf "$url/health"
+
+  console:
+    name: Console to Cloudflare
+    needs: api
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_VERSION: 4.177.0
+    steps:
+      - name: Settings are in place
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set. See docs/RUNBOOK.md."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Build the console
+        working-directory: apps/web
+        run: npm ci && npm run build
+      - name: Deploy the Worker
+        working-directory: deploy/cloudflare
+        env:
+          API_ORIGIN: ${{ needs.api.outputs.url }}
+        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --var "API_ORIGIN:$API_ORIGIN"

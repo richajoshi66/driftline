@@ -1,0 +1,15 @@
+# The Cloudflare Worker in front of the console. Deployed by .github/workflows/deploy.yml,
+# which passes API_ORIGIN; TICK_SECRET is a Worker secret (docs/RUNBOOK.md).
+name = "driftline"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../../apps/web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# The Worker sees every request first, so /api and /internal never fall through to the files.
+run_worker_first = true
+
+[triggers]
+crons = ["*/5 * * * *"]

@@ -68,6 +68,10 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - A k6 load test of ingestion, alone and under about 50 visitors (`load/`), with three committed runs. The Redis Streams adapter moved to version 1.1, so it ran against PostgreSQL.
 - `python -m driftline.sim.world restart` empties the replayed world and stops the clock.
 - `npm run screenshots` writes the README's pictures to `docs/screenshots`.
+- Container images for the API (built from the repository root, mirroring its layout, so it carries the released models, reports, policy and replays) and the console (nginx forwarding `/api`, the stream unbuffered, `/internal/` refused), and `docker-compose.yml` with a seed job and a five-minute scheduler. A new CI job builds both and checks the stack end to end.
+- The edge Worker (`deploy/cloudflare`): the console's files, `/api` proxied under the same origin, security headers, and the cron tick, with tests. A manual deploy workflow for Cloud Run and Cloudflare using Workload Identity Federation. Not deployed. Decision record 9.
+- A provider's PostgreSQL URL is accepted as printed (`sslmode`, `channel_binding`), and both drivers get the TLS requirement.
+- Documents: the architecture as built, the evaluation report, the runbook (deploy, rollback, rotating each secret, symptoms), the threat model, two write-up drafts and a video script.
 
 ### Changed
 

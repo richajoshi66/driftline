@@ -1,0 +1,20 @@
+# The images need apps/, config/ and ml/{models,reports}; nothing else.
+.git
+.github
+**/.venv
+**/node_modules
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/.env
+**/.env.*
+data
+docs
+load
+ml/notebooks
+apps/api/tests
+apps/api/evals/agent/results
+apps/web/dist
+apps/web/test-results
+apps/web/playwright-report

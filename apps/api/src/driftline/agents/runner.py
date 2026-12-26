@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -329,8 +330,18 @@ def cassettes_dir(settings: Settings) -> Path:
 
 
 def psycopg_url(sqlalchemy_url: str) -> str:
-    """The checkpointer speaks psycopg; the application's URL names asyncpg."""
-    return sqlalchemy_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    """The checkpointer speaks psycopg (libpq); the application's URL is asyncpg's.
+
+    The scheme goes back to ``postgresql`` and asyncpg's ``ssl`` back to libpq's
+    ``sslmode``, so a provider's TLS requirement reaches both drivers.
+    """
+    parts = urlsplit(sqlalchemy_url)
+    scheme = "postgresql" if parts.scheme == "postgresql+asyncpg" else parts.scheme
+    query = [
+        ("sslmode" if name == "ssl" else name, value)
+        for name, value in parse_qsl(parts.query, keep_blank_values=True)
+    ]
+    return urlunsplit(parts._replace(scheme=scheme, query=urlencode(query)))
 
 
 def build_agent(

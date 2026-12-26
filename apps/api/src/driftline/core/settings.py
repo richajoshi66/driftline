@@ -11,9 +11,33 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_SSLMODES = {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+
+
+def asyncpg_url(url: str) -> str:
+    """Accept a PostgreSQL URL as hosting providers print it and return one asyncpg takes.
+
+    Providers such as Neon hand out ``postgres://`` or ``postgresql://`` URLs with
+    libpq options like ``sslmode=require&channel_binding=require``. The async driver
+    needs its own scheme, spells the TLS option ``ssl``, and does not know
+    ``channel_binding``.
+    """
+    parts = urlsplit(url)
+    scheme = "postgresql+asyncpg" if parts.scheme in {"postgres", "postgresql"} else parts.scheme
+    query = []
+    for name, value in parse_qsl(parts.query, keep_blank_values=True):
+        if name == "channel_binding":
+            continue
+        if name == "sslmode" and value in _SSLMODES:
+            name = "ssl"
+        query.append((name, value))
+    return urlunsplit(parts._replace(scheme=scheme, query=urlencode(query)))
+
 
 Environment = Literal["local", "test", "preview", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
@@ -50,6 +74,7 @@ class Settings(BaseSettings):
 
     # PostgreSQL. Unset, the endpoints that need it answer 503. Tests that need a
     # database read ``test_database_url`` and are skipped without it.
+    # A provider's URL is accepted as printed (``asyncpg_url``).
     database_url: SecretStr | None = None
     test_database_url: SecretStr | None = None
 
@@ -108,6 +133,11 @@ class Settings(BaseSettings):
     session_secret: SecretStr | None = None
     # Cases a visitor may ask the agent to start now, in any 24 hours.
     live_runs_per_visitor: int = Field(default=5, ge=0)
+
+    @field_validator("database_url", "test_database_url", mode="after")
+    @classmethod
+    def _for_asyncpg(cls, url: SecretStr | None) -> SecretStr | None:
+        return None if url is None else SecretStr(asyncpg_url(url.get_secret_value()))
 
     @model_validator(mode="after")
     def _deployed_needs_a_session_secret(self) -> "Settings":

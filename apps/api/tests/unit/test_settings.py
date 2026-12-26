@@ -1,7 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from driftline.core.settings import Settings, get_settings
+from driftline.agents.runner import psycopg_url
+from driftline.core.settings import Settings, asyncpg_url, get_settings
 
 
 def test_defaults_are_safe_for_local_development() -> None:
@@ -58,3 +59,29 @@ def test_get_settings_reads_the_environment_once(monkeypatch: pytest.MonkeyPatch
         assert first.log_level == "ERROR"
     finally:
         get_settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        (
+            "postgresql://u:p@ep-x.neon.tech/db?sslmode=require&channel_binding=require",
+            "postgresql+asyncpg://u:p@ep-x.neon.tech/db?ssl=require",
+        ),
+        ("postgres://u@h:5432/db", "postgresql+asyncpg://u@h:5432/db"),
+        ("postgresql+asyncpg://u@h:54331/db", "postgresql+asyncpg://u@h:54331/db"),
+    ],
+)
+def test_a_providers_database_url_is_accepted_as_printed(printed: str, expected: str) -> None:
+    assert asyncpg_url(printed) == expected
+
+
+def test_the_checkpointer_reaches_the_same_database_with_the_same_tls_requirement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DRIFTLINE_DATABASE_URL", "postgresql://u:p@h/db?sslmode=require")
+    url = Settings(_env_file=None).database_url
+
+    assert url is not None
+    assert url.get_secret_value() == "postgresql+asyncpg://u:p@h/db?ssl=require"
+    assert psycopg_url(url.get_secret_value()) == "postgresql://u:p@h/db?sslmode=require"
