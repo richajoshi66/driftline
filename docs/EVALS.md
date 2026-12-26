@@ -110,7 +110,7 @@ These figures describe the plumbing, not a model. They are not evidence of agent
 | Nobody approves above their limit | Property tests | `tests/agents/test_policy.py` |
 | The approval pause survives a restart | Checkpointed to PostgreSQL. The graph resumes in another process | `tests/db/test_agent.py` |
 | Accessibility | No WCAG 2.2 AA violations axe finds, light and dark, wide and narrow | `e2e/a11y.spec.ts` in CI |
-| Architecture | 31 rules in [AGENTS.md](../AGENTS.md), each naming the check that enforces it. Every rule of the architecture checker has a canary that must keep failing | `scripts/check_architecture.py`, `tests/guardrails/` |
+| Architecture | 32 rules in [AGENTS.md](../AGENTS.md), each naming the check that enforces it. Every rule of the architecture checker has a canary that must keep failing | `scripts/check_architecture.py`, `tests/guardrails/` |
 
 ## 5. Load
 
