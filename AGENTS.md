@@ -2,7 +2,7 @@
 
 Rules for anyone changing this code, human or AI assistant. Every rule names the check that enforces it. A rule without a check is only a wish: add the check first, then the rule.
 
-The design is in [docs/DESIGN.md](docs/DESIGN.md); decisions that rejected a reasonable alternative are in [docs/adr/](docs/adr/).
+The design is in [docs/DESIGN.md](docs/DESIGN.md), written before the build; the system as built is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Decisions that rejected a reasonable alternative are in [docs/adr/](docs/adr/). Operations are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Layout
 
@@ -50,7 +50,10 @@ config/             # business assumptions: decision.toml (expected value), poli
                      # costs, approval limits), and models.toml (logical model names and prices)
 data/raw/            # downloaded by the script, never committed
 load/                # the k6 load test and its committed runs
-docs/                # DESIGN.md, decision records (adr/), postmortems/
+deploy/cloudflare/   # the edge Worker: the console's files, /api proxied same-origin, the cron tick
+docs/                # DESIGN.md, ARCHITECTURE.md, EVALS.md, RUNBOOK.md, THREAT_MODEL.md, decision
+                     # records (adr/), postmortems/, writeups/, screenshots/
+docker-compose.yml   # the whole stack on one machine: database, API, scheduler, console behind nginx
 ```
 
 ## Rules
@@ -88,6 +91,7 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 29 | Every write needs a valid signed session cookie and its CSRF token; the console sends the token on every POST | `tests/unit/test_sessions.py`, `tests/db/test_agent.py`; the mock API in `e2e/` refuses a POST without it |
 | 30 | The recorded replays reproduce, and none has a safety failure | `python -m evals.agent.replays --check` in CI |
 | 31 | A tick never waits for another tick, except the very first; a skipped visit reads what is committed | `tests/db/test_tick.py`, `tests/db/test_clock_api.py` |
+| 32 | Both images build, and the stack serves the console, the API, sessions and the stream through the web server, refusing `/internal/` and writes without a CSRF token | the `images` CI job; `node --test` in `deploy/cloudflare` for the edge Worker |
 
 ## Commands
 
@@ -127,6 +131,13 @@ npm test                                        # unit tests (Vitest)
 npm run e2e                                     # journeys and axe; E2E_PORT=4373 where Windows reserves 4173
 npm run dev                                     # the console on :5173, proxying /api to the API on :8000
 npm run screenshots                             # docs/screenshots, from the recorded API
+```
+
+Run from the repository root:
+
+```bash
+docker compose up --build -d && docker compose run --rm seed   # the stack on :8080, as CI checks it
+cd deploy/cloudflare && node --test                             # the edge Worker
 ```
 
 To record the end-to-end fixtures again from the dev database: `uv run python scripts/record_console_fixtures.py ../web/e2e/fixtures` from `apps/api` (it empties the replay tables first). It replays to a fixed dataset instant, so the queue fixtures come out byte for byte the same; the case fixtures use a scripted planner, as their README says.

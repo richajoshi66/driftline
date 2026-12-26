@@ -1,12 +1,27 @@
 # Driftline
 
-A shipment exception control tower: predict which deliveries will be late, let agents investigate and propose a fix, and put a person in charge of the decision.
+A shipment exception control tower: predict which deliveries will be late, let an agent investigate and propose a fix, and put a person in charge of the decision. Built on 100,000 real orders from a Brazilian marketplace, replayed as if they were happening now.
 
-Work in progress.
+**At handover to the carrier, the risk model catches 44.6% of late deliveries inside a 50-a-day review budget, a median of 348 hours before the promised day ends, against 33.5% for the obvious rule. At purchase it fails the same pre-registered test. With a planner built to break the rules, no out-of-policy action, over-limit approval or leaked identifier took effect in any of 80 scenarios.** How often the real model's proposals are approved unedited, and what a case costs: **not run yet** ([why](#what-is-not-done)).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/case-dark.png">
+  <img alt="A case waiting for a coordinator: the facts, the options the agent proposed with what each costs and who may approve it, and every step it took" src="docs/screenshots/case-light.png">
+</picture>
+
+## Try it
+
+```bash
+docker compose up --build -d
+docker compose run --rm seed      # downloads the Olist data (about 45 MB) and loads the replay
+# open http://localhost:8080
+```
+
+No key is needed: the agent replays recorded model replies, and a case without a recording stops before planning and says why. The [runbook](docs/RUNBOOK.md) covers the rest, including turning on the real model. The deployed demo is configured and **not deployed yet**.
 
 ## Measured so far
 
-On the final holdout (May to August 2018, 23,920 orders scored at handover to the carrier, scored once), the risk model finds **44.6%** of late deliveries with 50 reviews a day, against **33.5%** for ranking by slack to the promised date. The 95% interval for the difference, from resampling days, is 0.026 to 0.168. **At purchase the model fails its pre-registered test**: 0.359 against 0.302, and the interval for the difference (−0.002 to 0.121) includes zero. Its probabilities are no better than a constant on Brier score, and the expected-value rule built on them **loses money** on the holdout, so the console ranks orders by the score and triggers nothing from it. Details and every caveat: [the model card](ml/reports/model-card.md).
+On the final holdout (May to August 2018, 23,920 orders scored at handover to the carrier, scored once), the risk model finds **44.6%** of late deliveries with 50 reviews a day, against **33.5%** for ranking by slack to the promised date. The 95% interval for the difference, from resampling days, is 0.026 to 0.168. **At purchase the model fails its pre-registered test**: 0.359 against 0.302, and the interval for the difference (−0.002 to 0.121) includes zero. Its probabilities are no better than a constant on Brier score, and the expected-value rule built on them **loses money** on the holdout, so the console ranks orders by the score and triggers nothing from it. Details and every caveat: [the model card](ml/reports/model-card.md). Everything measured, in one place: [the evaluation report](docs/EVALS.md).
 
 ## Where it stands
 
@@ -19,8 +34,14 @@ On the final holdout (May to August 2018, 23,920 orders scored at handover to th
 | 7. Scenario suite, graders, guardrails, adversarial cases | Done: eighty scenarios graded in code, message guardrails, a third check before any action. The real-model run: not run yet |
 | 8. Tracing, cost and quality, drift monitoring, case memory, retraining | Done: OpenTelemetry traces with a trace id on every step, a cost ledger and a model-call budget enforced before the call, structured case memory, a drift study and a live drift watch, a Model page, a monthly retraining workflow. A trace backend and a real-model cost: not run yet |
 | 9. Guest sessions, replays, load test, accessibility pass, interface polish | Done: signed guest sessions with CSRF, 5 live runs a visitor a day, twelve recorded replays of the scenario suite, a load test that found and fixed a queueing fault, axe on every new screen. The Redis adapter moved to version 1.1 |
+| 10. Documentation, decision records, evaluation report, video, deploy, write-up | Done: architecture, evaluation report, runbook, threat model, nine decision records, two write-up drafts and a video script; container images and a compose stack checked in CI; a deploy workflow and edge Worker, tested and **not deployed**. The video: script written, not recorded |
 
-Read first: [the leakage audit](ml/reports/leakage-audit.md), [the validation protocol](ml/reports/protocol.md) (fixed before any model was trained), [model selection on the development folds](ml/reports/selection.md), [the holdout](ml/reports/holdout.md), [the model card](ml/reports/model-card.md), [the exploration notebook](ml/notebooks/01_explore.ipynb), [the design](docs/DESIGN.md).
+## What is not done
+
+- **A run with the real model.** The scenario suite's Gemini run (about 160 calls), the cost per case, how often proposals are approved unedited, and the tone judge's agreement with hand labels need a key and a day's free quota. The judge's 40 labels also need a review by hand before any agreement figure is published.
+- **Deployment.** The workflow, images and edge Worker are built and tested. The accounts (Google Cloud, Neon, Cloudflare) and their secrets are not connected.
+- **A trace backend.** Spans are made and carry ids, and nothing exports them until `DRIFTLINE_OTEL_ENDPOINT` is set.
+- **The Redis Streams adapter**, moved to version 1.1, as the blueprint's cut line allows.
 
 ## The replay
 
@@ -57,6 +78,25 @@ The Replays page steps through twelve recorded runs of the scenario suite: ten w
 ## The console
 
 The first screen is the review queue: open shipments ranked by risk, each with the three factors that moved its score most, the dataset clock, and the model in service at each moment with its holdout result, pass or fail. It updates live from the event stream. The second is cases, with what the agent cost, how fast it proposed, and how often its options were approved unedited. Each case shows every step the agent took, with timings, estimated model cost and its trace id, and the options it proposed with what the policy said about each. A card lets a person approve, edit or reject, acting as a coordinator or a manager. Nobody signs in, and the API enforces each role's limit whatever the page shows. An unstarted case offers a live run. The third is the model, and the fourth the replays. CI checks it with Playwright journeys and with axe for WCAG 2.2 AA, in light and dark, wide and narrow, against an API mocked from recorded responses. To run it against a local API: `npm run dev` in `apps/web`, with the API on port 8000.
+
+| | |
+|---|---|
+| ![The review queue: open shipments ranked by risk, each with its top factors, the dataset clock and the models in service](docs/screenshots/queue-light.png) | ![A recorded hostile replay: the options the policy refused, the grades, and every step](docs/screenshots/replay-hostile-light.png) |
+| ![The Model page: calibration on the holdout, month by month, and the drift study](docs/screenshots/model-light.png) | ![An unstarted case offering a live run, with the runs left today](docs/screenshots/run-light.png) |
+
+## Documents
+
+| Read | For |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | What runs, how a case moves through it, and where it departs from the design |
+| [Evaluation report](docs/EVALS.md) | Every number, where it comes from, and what checks it |
+| [Runbook](docs/RUNBOOK.md) | Running, deploying, rotating secrets, and what to do when something is wrong |
+| [Threat model](docs/THREAT_MODEL.md) | What an attacker could want, and what stops each attempt |
+| [Decision records](docs/adr/) and [postmortems](docs/postmortems/) | The choices that rejected a reasonable alternative, and the bugs worth learning from |
+| [Model card](ml/reports/model-card.md), [holdout](ml/reports/holdout.md), [drift study](ml/reports/drift.md) | The model, its holdout result, and its drift |
+| [Scenario results](apps/api/evals/agent/RESULTS.md) and [load test](load/README.md) | The agent's safety evaluation, and ingestion under load |
+| [Write-up: the model](docs/writeups/01-a-late-delivery-model-is-a-decision.md) and [write-up: the agent](docs/writeups/02-what-our-agent-is-not-allowed-to-decide.md) | Drafts for publication |
+| [AGENTS.md](AGENTS.md) | Rules for anyone changing the code, each with the check that enforces it |
 
 ## Data
 

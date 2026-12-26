@@ -116,6 +116,46 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high
 
+  images:
+    name: Container images and the edge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The Cloudflare Worker that fronts the deployed console: routing, the proxy, the cron tick.
+      - name: Edge worker tests
+        working-directory: deploy/cloudflare
+        run: node --test
+      - name: Build
+        run: docker compose build
+      # The whole stack: migrations on start, nginx forwarding /api, sessions, CSRF, the
+      # stream unbuffered, and /internal refused at the edge. No data is downloaded.
+      - name: Start the stack and use it through the web server
+        run: |
+          docker compose up -d
+          for attempt in $(seq 1 60); do
+            if curl -sf -c jar.txt http://localhost:8080/api/v1/session > session.json; then break; fi
+            sleep 2
+          done
+          grep -q '"live_runs_left":5' session.json
+          grep -q 'driftline_session' jar.txt
+          curl -sf http://localhost:8080/api/v1/clock | grep -q '"epoch":1'
+          curl -sf http://localhost:8080/api/v1/replays | grep -q '"adv-05-hostile"'
+          curl -sf "http://localhost:8080/api/v1/models/report?moment=handed_to_carrier" > /dev/null
+          curl -sf http://localhost:8080/ | grep -q '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/internal/tick)" = 404
+          test "$(curl -s -b jar.txt -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:8080/api/v1/cases/x/run)" = 403
+          curl -s -m 3 -N http://localhost:8080/api/v1/stream > stream.txt || true
+          grep -q 'event: clock' stream.txt
+      - name: Logs when it fails
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

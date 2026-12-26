@@ -1,0 +1,88 @@
+# The whole service on one machine: database, API, a scheduler and the console.
+#
+#   docker compose up --build -d
+#   docker compose run --rm seed          # once: downloads the Olist data (about 45 MB) and loads the replay
+#   open http://localhost:8080
+#
+# Without a model key the agent replays recordings, so cases stop at the plan and
+# say why. To call Gemini, put the key in your shell, never in a file here:
+#   DRIFTLINE_GEMINI_API_KEY=... DRIFTLINE_MODEL_MODE=live docker compose up -d
+
+x-api-env: &api-env
+  DRIFTLINE_ENV: local
+  DRIFTLINE_DATABASE_URL: postgresql+asyncpg://driftline@db:5432/driftline
+  DRIFTLINE_GEMINI_API_KEY: ${DRIFTLINE_GEMINI_API_KEY:-}
+  DRIFTLINE_MODEL_MODE: ${DRIFTLINE_MODEL_MODE:-replay}
+  # Reachable only on the compose network: nginx refuses /internal/ and the API
+  # publishes no port. Set your own in the shell to change it.
+  DRIFTLINE_TICK_SECRET: ${DRIFTLINE_TICK_SECRET:-compose-only}
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: driftline
+      # Reachable only on the compose network (no published port), so no password.
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: driftline
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U driftline"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: driftline-api
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      retries: 12
+
+  # Once, after the API has migrated the database.
+  seed:
+    image: driftline-api
+    profiles: [seed]
+    environment: *api-env
+    command:
+      - sh
+      - -c
+      - python scripts/download_olist.py && python -m driftline.sim.world seed
+    volumes:
+      - data:/srv/data/raw
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # The scheduler: a tick every five minutes, which also lets the agent take cases.
+  scheduler:
+    image: curlimages/curl:8.17.0
+    environment:
+      TICK_SECRET: ${DRIFTLINE_TICK_SECRET:-compose-only}
+    entrypoint:
+      - sh
+      - -c
+      - 'while true; do curl -fsS -X POST -H "X-Tick-Secret: $$TICK_SECRET" http://api:8000/internal/tick -o /dev/null || true; sleep 300; done'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build: apps/web
+    image: driftline-web
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db:
+  data:

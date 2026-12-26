@@ -1,6 +1,6 @@
 # Driftline design
 
-The design this repository is built to. Where the code has since moved on, the code, the decision records in [adr/](adr/) and [the leakage audit](../ml/reports/leakage-audit.md) win.
+The design this repository is built to. For the system as built, read [ARCHITECTURE.md](ARCHITECTURE.md), which also lists where the build departed from this document. Where the code has since moved on, the code, the decision records in [adr/](adr/) and [the leakage audit](../ml/reports/leakage-audit.md) win.
 
 **A shipment exception control tower: predict which deliveries will be late, let agents investigate and propose a fix, and put a person in charge of the decision.**
 
