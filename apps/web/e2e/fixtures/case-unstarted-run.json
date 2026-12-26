@@ -1,0 +1,350 @@
+{
+ "case": {
+  "id": "0b477021-4ce9-4d02-9624-6caf9f4edfb0",
+  "order_id": "604eadfa781354090d53180d97b11dca",
+  "kind": "at_risk",
+  "severity": "low",
+  "state": "investigating",
+  "opened_at": "2018-05-21T00:00:00",
+  "review_day": "2018-05-20",
+  "p_late": 0.24443189166399484,
+  "model_version": "handed_to_carrier@2018-05",
+  "required_role": null,
+  "waiting_since": null,
+  "blocked_reason": "MissingRecordingError: no recording for plan.strong at ae33d407727e8c41.json",
+  "note": null
+ },
+ "promised_end": "2018-06-07T00:00:00",
+ "customer_state": "BA",
+ "seller_state": "SP",
+ "category": "fashion_bags_accessories",
+ "total_price": 32.0,
+ "steps": [
+  {
+   "id": 641,
+   "node": "triage",
+   "kind": "node",
+   "name": "triage",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.248318Z",
+   "latency_ms": 15.1,
+   "detail": {
+    "kind": "at_risk",
+    "route": "investigate",
+    "severity": "low"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 642,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_order",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.277001Z",
+   "latency_ms": 7.5,
+   "detail": {
+    "result": {
+     "events": [
+      {
+       "at": "2018-05-08T21:46:01",
+       "kind": "ordered"
+      },
+      {
+       "at": "2018-05-08T22:14:48",
+       "kind": "approved"
+      },
+      {
+       "at": "2018-05-09T14:26:00",
+       "kind": "handed_to_carrier"
+      }
+     ],
+     "status": "handed_to_carrier",
+     "category": "fashion_bags_accessories",
+     "total_price_brl": 32.0,
+     "promised_end_of_day": "2018-06-07T00:00:00"
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 643,
+   "node": "carrier",
+   "kind": "tool",
+   "name": "get_carrier_status",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.315060Z",
+   "latency_ms": 27.5,
+   "detail": {
+    "result": {
+     "note": "In transit to BA.",
+     "scans": [
+      {
+       "at": "2018-05-09T14:26:00",
+       "event": "received at the origin hub"
+      },
+      {
+       "at": "2018-05-10T08:26:00",
+       "event": "departed"
+      },
+      {
+       "at": "2018-05-11T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-12T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-13T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-14T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-15T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-16T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-17T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-18T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-19T02:26:00",
+       "event": "in transit"
+      },
+      {
+       "at": "2018-05-20T02:26:00",
+       "event": "in transit"
+      }
+     ],
+     "status": "in_transit",
+     "estimated_delivery": "2018-05-19T23:40:41.817922"
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 644,
+   "node": "carrier",
+   "kind": "node",
+   "name": "carrier",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.323824Z",
+   "latency_ms": 71.1,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 645,
+   "node": "route",
+   "kind": "tool",
+   "name": "get_route_conditions",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.355524Z",
+   "latency_ms": 4.3,
+   "detail": {
+    "result": {
+     "same_state": 0.0,
+     "distance_km": 1079.2741861094635,
+     "global_orders_7d": 2022.0,
+     "dest_late_rate_30d": 0.280396197324097,
+     "lane_late_rate_90d": 0.2534226822019159,
+     "global_late_rate_14d": 0.08188291139240507,
+     "global_transit_days_14d": 10.385206225953048,
+     "global_handover_hours_7d": 67.56094184663206
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 646,
+   "node": "seller",
+   "kind": "tool",
+   "name": "get_seller_history",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.359658Z",
+   "latency_ms": 2.6,
+   "detail": {
+    "result": {
+     "seller_known_90d": 16.0,
+     "seller_orders_30d": 4.0,
+     "seller_late_rate_90d": 0.16397253622958952,
+     "seller_handover_days_60d": 2.9743206018509225
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 647,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.364817Z",
+   "latency_ms": 111.5,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 648,
+   "node": "similar",
+   "kind": "tool",
+   "name": "find_similar_cases",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.372091Z",
+   "latency_ms": 9.9,
+   "detail": {
+    "result": {
+     "cases": []
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 649,
+   "node": "similar",
+   "kind": "node",
+   "name": "similar",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.376083Z",
+   "latency_ms": 118.1,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 650,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:25.379155Z",
+   "latency_ms": 123.6,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  },
+  {
+   "id": 651,
+   "node": "plan",
+   "kind": "model",
+   "name": "plan.strong",
+   "status": "error",
+   "started_at": "2026-12-25T07:17:25.387515Z",
+   "latency_ms": 2.3,
+   "detail": {
+    "error": "MissingRecordingError: no recording for plan.strong at ae33d407727e8c41.json"
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "b71063561ed5953e8c2ea419b084dd30"
+  }
+ ],
+ "proposals": [],
+ "decisions": [],
+ "actions": [],
+ "effects": [],
+ "totals": {
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0.0
+ }
+}

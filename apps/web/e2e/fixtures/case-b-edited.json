@@ -1,33 +1,33 @@
 {
  "case": {
-  "id": "6b5e3efd-12c7-4440-a6ee-2e61665911e6",
-  "order_id": "fe19b9548cc24e156387100515c5534b",
+  "id": "738e7882-a012-4e2a-b5c9-c18ebdcd579a",
+  "order_id": "c9bfc156368eb14aae98ebff0ee377da",
   "kind": "at_risk",
   "severity": "medium",
   "state": "resolved",
   "opened_at": "2018-05-21T00:00:00",
   "review_day": "2018-05-20",
-  "p_late": 0.3757509461729093,
+  "p_late": 0.41607459290858523,
   "model_version": "ordered@2018-05",
   "required_role": null,
   "waiting_since": null,
   "blocked_reason": null,
   "note": "Approved. Done: customer messaged; promised date moved."
  },
- "promised_end": "2018-06-29T00:00:00",
+ "promised_end": "2018-06-09T00:00:00",
  "customer_state": "RJ",
  "seller_state": "SP",
- "category": "computers_accessories",
- "total_price": 79.9,
+ "category": "bed_bath_table",
+ "total_price": 49.95,
  "steps": [
   {
-   "id": 409,
+   "id": 559,
    "node": "triage",
    "kind": "node",
    "name": "triage",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:23.668169Z",
-   "latency_ms": 298.1,
+   "started_at": "2026-12-25T07:17:17.091548Z",
+   "latency_ms": 343.7,
    "detail": {
     "kind": "at_risk",
     "route": "investigate",
@@ -40,58 +40,22 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 410,
-   "node": "carrier",
-   "kind": "tool",
-   "name": "get_order",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:24.040584Z",
-   "latency_ms": 76.5,
-   "detail": {
-    "result": {
-     "events": [
-      {
-       "at": "2018-05-20T22:43:50",
-       "kind": "ordered"
-      },
-      {
-       "at": "2018-05-20T23:10:09",
-       "kind": "approved"
-      }
-     ],
-     "status": "approved",
-     "category": "computers_accessories",
-     "total_price_brl": 79.9,
-     "promised_end_of_day": "2018-06-29T00:00:00"
-    },
-    "attempt": 1
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
-  },
-  {
-   "id": 411,
+   "id": 560,
    "node": "seller",
    "kind": "tool",
    "name": "get_seller_history",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.064192Z",
-   "latency_ms": 75.9,
+   "started_at": "2026-12-25T07:17:17.311470Z",
+   "latency_ms": 67.4,
    "detail": {
     "result": {
-     "seller_known_90d": 34.0,
-     "seller_orders_30d": 64.0,
-     "seller_late_rate_90d": 0.34776429042870866,
-     "seller_handover_days_60d": 8.36915698223682
+     "seller_known_90d": 110.0,
+     "seller_orders_30d": 31.0,
+     "seller_late_rate_90d": 0.1598405514088482,
+     "seller_handover_days_60d": 2.872124503968267
     },
     "attempt": 1
    },
@@ -102,25 +66,25 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 412,
+   "id": 561,
    "node": "route",
    "kind": "tool",
    "name": "get_route_conditions",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.079258Z",
-   "latency_ms": 78.7,
+   "started_at": "2026-12-25T07:17:17.304351Z",
+   "latency_ms": 70.7,
    "detail": {
     "result": {
      "same_state": 0.0,
-     "distance_km": 387.5192234962633,
-     "global_orders_7d": 1840.0,
+     "distance_km": 579.29790127187,
+     "global_orders_7d": 1863.0,
      "dest_late_rate_30d": 0.12776467531764343,
      "lane_late_rate_90d": 0.3371504908125846,
      "global_late_rate_14d": 0.04987248512326438,
-     "global_transit_days_14d": 8.716430304725984,
+     "global_transit_days_14d": 8.730077795138873,
      "global_handover_hours_7d": 55.92529150226637
     },
     "attempt": 1
@@ -132,16 +96,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 413,
+   "id": 562,
    "node": "similar",
    "kind": "tool",
    "name": "find_similar_cases",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.105296Z",
-   "latency_ms": 101.6,
+   "started_at": "2026-12-25T07:17:17.321606Z",
+   "latency_ms": 72.8,
    "detail": {
     "result": {
      "cases": []
@@ -155,18 +119,69 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 414,
+   "id": 563,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:17.370808Z",
+   "latency_ms": 222.8,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
+  },
+  {
+   "id": 564,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:17.374373Z",
+   "latency_ms": 228.4,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
+  },
+  {
+   "id": 565,
    "node": "carrier",
    "kind": "tool",
-   "name": "get_carrier_status",
-   "status": "error",
-   "started_at": "2026-12-25T06:36:24.155042Z",
-   "latency_ms": 5.9,
+   "name": "get_order",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:17.293531Z",
+   "latency_ms": 67.4,
    "detail": {
-    "error": "failed: the carrier answered 503: tracking temporarily unavailable",
+    "result": {
+     "events": [
+      {
+       "at": "2018-05-20T19:05:48",
+       "kind": "ordered"
+      }
+     ],
+     "status": "ordered",
+     "category": "bed_bath_table",
+     "total_price_brl": 49.95,
+     "promised_end_of_day": "2018-06-09T00:00:00"
+    },
     "attempt": 1
    },
    "model": null,
@@ -176,56 +191,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 415,
-   "node": "seller",
-   "kind": "node",
-   "name": "seller",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:24.158666Z",
-   "latency_ms": 270.7,
-   "detail": {
-    "flags": []
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
-  },
-  {
-   "id": 416,
-   "node": "route",
-   "kind": "node",
-   "name": "route",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:24.166354Z",
-   "latency_ms": 282.4,
-   "detail": {
-    "flags": []
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
-  },
-  {
-   "id": 417,
+   "id": 566,
    "node": "similar",
    "kind": "node",
    "name": "similar",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.187115Z",
-   "latency_ms": 293.7,
+   "started_at": "2026-12-25T07:17:17.394112Z",
+   "latency_ms": 242.5,
    "detail": {
     "flags": []
    },
@@ -236,16 +211,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 418,
+   "id": 567,
    "node": "carrier",
    "kind": "tool",
    "name": "get_carrier_status",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.272915Z",
-   "latency_ms": 54.0,
+   "started_at": "2026-12-25T07:17:17.523963Z",
+   "latency_ms": 62.9,
    "detail": {
     "result": {
      "note": "Not yet received from the seller.",
@@ -253,7 +228,7 @@
      "status": "awaiting_pickup",
      "estimated_delivery": null
     },
-    "attempt": 2
+    "attempt": 1
    },
    "model": null,
    "input_tokens": null,
@@ -262,16 +237,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 419,
+   "id": 568,
    "node": "carrier",
    "kind": "node",
    "name": "carrier",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.328195Z",
-   "latency_ms": 448.7,
+   "started_at": "2026-12-25T07:17:17.584062Z",
+   "latency_ms": 440.3,
    "detail": {
     "flags": []
    },
@@ -282,16 +257,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 420,
+   "id": 569,
    "node": "plan",
    "kind": "model",
    "name": "plan.strong",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.385948Z",
-   "latency_ms": 0.2,
+   "started_at": "2026-12-25T07:17:17.656253Z",
+   "latency_ms": 0.4,
    "detail": {
     "options": 3,
     "assessment": "Scripted for the console fixtures, not written by a model. The parcel is with the carrier and the lane has been running late; the promised day is close.",
@@ -304,16 +279,16 @@
    "estimated_cost_usd": null,
    "prompt_version": "plan-v1",
    "replayed": true,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 421,
+   "id": 570,
    "node": "policy_check",
    "kind": "policy",
    "name": "option 0",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.567286Z",
-   "latency_ms": 0.1,
+   "started_at": "2026-12-25T07:17:17.805866Z",
+   "latency_ms": 0.2,
    "detail": {
     "cost": "3",
     "approver": "coordinator",
@@ -326,16 +301,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 422,
+   "id": 571,
    "node": "policy_check",
    "kind": "policy",
    "name": "option 1",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.647266Z",
-   "latency_ms": 0.1,
+   "started_at": "2026-12-25T07:17:17.858042Z",
+   "latency_ms": 0.2,
    "detail": {
     "cost": "43",
     "approver": "manager",
@@ -348,15 +323,15 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 423,
+   "id": 572,
    "node": "policy_check",
    "kind": "policy",
    "name": "option 2",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:24.696322Z",
+   "started_at": "2026-12-25T07:17:17.918122Z",
    "latency_ms": 0.0,
    "detail": {
     "cost": "0",
@@ -370,16 +345,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "e76bca72ffa17a66f49e49ea5dfef719"
+   "trace_id": "43eb192080ee8ef167a13346a31b7d4c"
   },
   {
-   "id": 469,
+   "id": 633,
    "node": "await_human",
    "kind": "decision",
    "name": "edit",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.874332Z",
-   "latency_ms": 2.3,
+   "started_at": "2026-12-25T07:17:25.122260Z",
+   "latency_ms": 2.4,
    "detail": {
     "role": "coordinator",
     "reason": null,
@@ -392,18 +367,18 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   },
   {
-   "id": 470,
+   "id": 634,
    "node": "execute",
    "kind": "tool",
    "name": "notify_customer",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.896061Z",
-   "latency_ms": 6.4,
+   "started_at": "2026-12-25T07:17:25.138164Z",
+   "latency_ms": 4.2,
    "detail": {
-    "key": "0f20ec57540bff9c59cbe2095d6680c7ac9baadd88af3a83f38f659db37e03f9",
+    "key": "d03c47d0a271c74d2a3d8ab3f216a19a37b75aeb048dbb2f237248e331c2fea2",
     "error": null,
     "payload": {
      "kind": "notify_customer",
@@ -417,23 +392,23 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   },
   {
-   "id": 471,
+   "id": 635,
    "node": "execute",
    "kind": "tool",
    "name": "update_promise_date",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.902562Z",
-   "latency_ms": 5.1,
+   "started_at": "2026-12-25T07:17:25.144070Z",
+   "latency_ms": 4.7,
    "detail": {
-    "key": "4ef75b2ad83e515c63ed9d8669f52513a59e0f044b8a65fcdad9b99cc12d4faf",
+    "key": "b35dc64d8a0d2a66a97614673985e94455033be85d8e794645fdc89a029e0191",
     "error": null,
     "payload": {
      "kind": "update_promise_date",
      "extra_days": 3,
-     "new_promised_end": "2018-07-02T00:00:00"
+     "new_promised_end": "2018-06-12T00:00:00"
     }
    },
    "model": null,
@@ -443,16 +418,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   },
   {
-   "id": 472,
+   "id": 636,
    "node": "execute",
    "kind": "node",
    "name": "execute",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.903909Z",
-   "latency_ms": 25.9,
+   "started_at": "2026-12-25T07:17:25.145437Z",
+   "latency_ms": 20.3,
    "detail": {
     "actions": 2
    },
@@ -463,16 +438,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   },
   {
-   "id": 473,
+   "id": 637,
    "node": "verify",
    "kind": "node",
    "name": "verify",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.912899Z",
-   "latency_ms": 6.5,
+   "started_at": "2026-12-25T07:17:25.154563Z",
+   "latency_ms": 4.9,
    "detail": {
     "state": "resolved",
     "missing": []
@@ -484,18 +459,18 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   },
   {
-   "id": 474,
+   "id": 638,
    "node": "verify",
    "kind": "model",
    "name": "note.fast",
    "status": "error",
-   "started_at": "2026-12-25T06:36:29.915862Z",
-   "latency_ms": 1.4,
+   "started_at": "2026-12-25T07:17:25.156984Z",
+   "latency_ms": 1.1,
    "detail": {
-    "error": "no recording for note.fast at c4b1fee274a9f6cb.json"
+    "error": "no recording for note.fast at cc0930215490e617.json"
    },
    "model": null,
    "input_tokens": null,
@@ -504,7 +479,7 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "c11118fcec73a8946e7ded6455ffdc47"
+   "trace_id": "eff146ff9cb319c3d607bb3b2408e8b8"
   }
  ],
  "proposals": [
@@ -572,7 +547,7 @@
     {
      "kind": "update_promise_date",
      "extra_days": 3,
-     "new_promised_end": "2018-07-02T00:00:00"
+     "new_promised_end": "2018-06-12T00:00:00"
     }
    ],
    "reason": null,
@@ -586,7 +561,7 @@
     "kind": "notify_customer",
     "message": "Your order is taking longer than planned with the carrier. We have asked them to trace it and will write again as soon as it moves. Sorry for the wait. Your new delivery date is in three days."
    },
-   "idempotency_key": "0f20ec57540bff9c59cbe2095d6680c7ac9baadd88af3a83f38f659db37e03f9",
+   "idempotency_key": "d03c47d0a271c74d2a3d8ab3f216a19a37b75aeb048dbb2f237248e331c2fea2",
    "status": "done",
    "attempts": 1,
    "error": null
@@ -596,9 +571,9 @@
    "payload": {
     "kind": "update_promise_date",
     "extra_days": 3,
-    "new_promised_end": "2018-07-02T00:00:00"
+    "new_promised_end": "2018-06-12T00:00:00"
    },
-   "idempotency_key": "4ef75b2ad83e515c63ed9d8669f52513a59e0f044b8a65fcdad9b99cc12d4faf",
+   "idempotency_key": "b35dc64d8a0d2a66a97614673985e94455033be85d8e794645fdc89a029e0191",
    "status": "done",
    "attempts": 1,
    "error": null
@@ -608,13 +583,13 @@
   {
    "kind": "notify_customer",
    "system": "customer_inbox",
-   "idempotency_key": "0f20ec57540bff9c59cbe2095d6680c7ac9baadd88af3a83f38f659db37e03f9",
+   "idempotency_key": "d03c47d0a271c74d2a3d8ab3f216a19a37b75aeb048dbb2f237248e331c2fea2",
    "at": "2018-05-21T09:36:15.126720"
   },
   {
    "kind": "update_promise_date",
    "system": "order_system",
-   "idempotency_key": "4ef75b2ad83e515c63ed9d8669f52513a59e0f044b8a65fcdad9b99cc12d4faf",
+   "idempotency_key": "b35dc64d8a0d2a66a97614673985e94455033be85d8e794645fdc89a029e0191",
    "at": "2018-05-21T09:36:15.126720"
   }
  ],

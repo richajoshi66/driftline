@@ -1,16 +1,19 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from driftline.cases.tables import Case
 from driftline.events import Outbox, RiskScore, Shipment, ShipmentEvent
 from driftline.features.models import load_registry
 from driftline.sim import ModelLookup, maybe_tick, tick, window_of
-from driftline.sim.tables import ReplayOrder
-from driftline.sim.world import load, prepare
+from driftline.sim.tables import ReplayOrder, SimClock
+from driftline.sim.tick import LOCK_KEY
+from driftline.sim.world import load, prepare, restart
 from tests.db.conftest import replay_settings
 from tests.ml.test_features import random_world
 
@@ -203,6 +206,47 @@ async def test_a_visit_ticks_only_if_none_ran_recently(
     assert await maybe_tick(session, settings, models(), STARTED) is not None
     assert await maybe_tick(session, settings, models(), STARTED + timedelta(seconds=2)) is None
     assert await maybe_tick(session, settings, models(), STARTED + timedelta(seconds=6)) is not None
+
+
+@pytest.mark.usefixtures("world")
+async def test_a_visit_and_the_scheduler_do_not_wait_for_a_running_tick(
+    session: AsyncSession, empty_db: str
+) -> None:
+    settings = replay_settings(empty_db, sim_visit_tick_seconds=0.0)
+    engine = create_async_engine(empty_db, poolclass=NullPool)
+    async with AsyncSession(engine) as running, AsyncSession(engine) as first:
+        # Before the first tick there is nothing to read: the first visit waits.
+        await running.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": LOCK_KEY})
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(maybe_tick(first, settings, models(), STARTED), 0.5)
+        await running.rollback()
+
+        assert await maybe_tick(session, settings, models(), STARTED) is not None
+        await running.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": LOCK_KEY})
+        assert await maybe_tick(session, settings, models(), after(5)) is None
+        assert await tick(session, settings, models(), after(5), wait=False) is None
+        await running.rollback()
+
+    assert await tick(session, settings, models(), after(5), wait=False) is not None
+    await engine.dispose()
+
+
+async def test_a_restart_empties_the_world_and_keeps_the_script(
+    session: AsyncSession, empty_db: str, world: list[dict[str, Any]]
+) -> None:
+    settings = replay_settings(empty_db)
+    await tick(session, settings, models(), STARTED)
+    await tick(session, settings, models(), after(24 * 10))
+    assert await _count(session, Shipment.order_id) > 0
+
+    await restart(session)
+
+    assert await _count(session, Shipment.order_id) == 0
+    assert await _count(session, Outbox.id) == 0
+    assert await _count(session, SimClock.id) == 0
+    assert await _count(session, ReplayOrder.order_id) == len(world)
+    again = await tick(session, settings, models(), after(24 * 11))
+    assert (again.epoch, again.applied) == (1, 0)
 
 
 async def test_the_script_holds_every_window_order_with_as_of_features(

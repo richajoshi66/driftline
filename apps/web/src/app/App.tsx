@@ -1,9 +1,10 @@
 import type { MouseEvent } from "react";
-import { useClock, useLive } from "../api/hooks";
+import { useClock, useLive, useSession } from "../api/hooks";
 import { CasePage, CasesPage } from "../features/cases";
 import { ModelBadge, ModelPage } from "../features/models";
 import { QueuePage } from "../features/queue";
-import { datasetTime, windowRange } from "../lib/format";
+import { ReplayPage, ReplaysPage } from "../features/replays";
+import { count, datasetTime, windowRange } from "../lib/format";
 import type { Connection } from "../lib/live";
 import { href } from "../lib/route";
 import { useRoute } from "./useRoute";
@@ -25,6 +26,7 @@ export function App() {
   const route = useRoute();
   const live = useLive();
   const clock = useClock(live.connection);
+  const session = useSession();
   const now = live.datasetTime ?? clock.data?.dataset_time ?? null;
   const month = now ? now.slice(0, 7) : null;
 
@@ -55,10 +57,18 @@ export function App() {
             </p>
           )}
         </div>
-        <p className={`connection is-${live.connection}`}>
-          <span className="connection-dot" aria-hidden="true" />
-          {CONNECTION[live.connection]}
-        </p>
+        <div className="top-side">
+          <p className={`connection is-${live.connection}`}>
+            <span className="connection-dot" aria-hidden="true" />
+            {CONNECTION[live.connection]}
+          </p>
+          {session.data && (
+            <p className="guest">
+              Guest <span className="mono">{session.data.visitor.slice(0, 4)}</span> ·{" "}
+              {count(session.data.live_runs_left, "live run")} left
+            </p>
+          )}
+        </div>
       </header>
 
       <nav className="sections" aria-label="Sections">
@@ -79,6 +89,12 @@ export function App() {
           aria-current={route.view === "model" ? "page" : undefined}
         >
           Model
+        </a>
+        <a
+          href={href({ view: "replays" })}
+          aria-current={route.view === "replays" || route.view === "replay" ? "page" : undefined}
+        >
+          Replays
         </a>
       </nav>
 
@@ -101,6 +117,8 @@ export function App() {
       {route.view === "cases" && <CasesPage group={route.group} connection={live.connection} />}
       {route.view === "case" && <CasePage key={route.id} id={route.id} />}
       {route.view === "model" && <ModelPage moment={route.moment} connection={live.connection} />}
+      {route.view === "replays" && <ReplaysPage />}
+      {route.view === "replay" && <ReplayPage key={route.id} id={route.id} />}
 
       <footer className="foot">
         <p>

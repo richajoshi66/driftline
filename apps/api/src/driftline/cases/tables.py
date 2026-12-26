@@ -180,7 +180,22 @@ class Decision(Base):
     """What was approved, after any edit."""
     reason: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime] = mapped_column(DateTime)
+    visitor_id: Mapped[str | None] = mapped_column(String(32))
+    """The guest session that decided; ``None`` for a timeout or the command line."""
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GuestRun(Base):
+    """A case a visitor asked the agent to start now: counted against their daily limit."""
+
+    __tablename__ = "guest_runs"
+    __table_args__ = (Index("ix_guest_runs_visitor_started_at", "visitor_id", "started_at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    visitor_id: Mapped[str] = mapped_column(String(32))
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id", ondelete="CASCADE"))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    """Wall time: the limit is a day of the visitor's time, not of the replay's."""
 
 
 class ActionRecord(Base):

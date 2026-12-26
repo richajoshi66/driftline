@@ -1,19 +1,21 @@
 """``/api/v1/cases``: the cases the agent opened, each one's timeline, and decisions.
 
-Roles are not authenticated yet (guest sessions arrive in milestone 9): the
-console says which role it acts as, and the policy is enforced for that role.
+Writes need a guest session and its CSRF token (``driftline.core.sessions``).
+Nobody signs in, so the role is the one the console says it acts as, and the
+policy is enforced for that role whatever the page showed.
 """
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Path, Query, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from pydantic import BaseModel, Field
 
 from driftline.agents.runner import Agent
 from driftline.cases.tables import Case
 from driftline.core.db import DatabaseNotConfiguredError, Session
+from driftline.core.sessions import Visitor, writing_visitor
 from driftline.core.settings import Settings
 from driftline.features.cases.service import (
     DecisionInput,
@@ -21,6 +23,7 @@ from driftline.features.cases.service import (
     StateGroup,
     case_detail,
     case_metrics,
+    claim_live_run,
     list_cases,
     record_decision,
 )
@@ -267,9 +270,28 @@ async def case(session: Session, case_id: CaseId) -> CaseDetail:
     return _detail(await case_detail(session, case_id))
 
 
+Writer = Annotated[Visitor, Depends(writing_visitor)]
+"""Declared first in each write, so a request without its token is refused before anything else."""
+
+
+@router.post("/{case_id}/run")
+async def run_now(
+    visitor: Writer, request: Request, session: Session, case_id: CaseId
+) -> CaseDetail:
+    """Start the agent on an unstarted case now, within the visitor's daily limit."""
+    agent = _agent(request)
+    settings: Settings = request.app.state.settings
+    await claim_live_run(
+        session, case_id, visitor.id, datetime.now(UTC), settings.live_runs_per_visitor
+    )
+    await agent.run(case_id)
+    session.expire_all()
+    return _detail(await case_detail(session, case_id))
+
+
 @router.post("/{case_id}/decision")
 async def decide(
-    request: Request, session: Session, case_id: CaseId, body: DecisionBody
+    visitor: Writer, request: Request, session: Session, case_id: CaseId, body: DecisionBody
 ) -> CaseDetail:
     agent = _agent(request)
     settings: Settings = request.app.state.settings
@@ -280,7 +302,7 @@ async def decide(
     decision_id = await record_decision(
         session,
         case_id,
-        DecisionInput(body.role, body.action, body.position, body.actions, body.reason),
+        DecisionInput(body.role, body.action, body.position, body.actions, body.reason, visitor.id),
         agent.policy,
         now=position[1],
         wall=wall,

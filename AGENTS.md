@@ -15,7 +15,8 @@ apps/api/
 │   │                # and the daily model-call budget (rule 26)
 │   ├── cases/       # case tables and when a case opens (the daily review list, missed promises)
 │   ├── ai/          # model port, catalogue, gateway, record-and-replay cassettes; adapters/ (rule 21)
-│   ├── core/        # settings, database, errors, correlation ids, logs, tracing. Depends on nothing else here
+│   ├── core/        # settings, database, errors, correlation ids, logs, tracing, guest sessions.
+│   │                # Depends on nothing else here
 │   ├── events/      # the event log: shipments, events, risk scores, the outbox
 │   ├── features/    # vertical slices (router, schemas, service); each exposes __all__
 │   ├── ml/          # registry, labels, as-of view, loading, audit, features, metrics, models, train,
@@ -24,7 +25,8 @@ apps/api/
 │   │                # simulated outside world: a faulty carrier and idempotent effects
 │   └── main.py      # application factory
 ├── evals/agent/     # the eighty-scenario suite: world, scenarios, planners, graders, the tone
-│                    # judge, committed results and RESULTS.md (rule 25)
+│                    # judge, committed results and RESULTS.md (rule 25), and the twelve
+│                    # recorded replays the API serves (replays/, rule 30)
 ├── migrations/      # Alembic
 ├── scripts/         # check_architecture.py, download_olist.py, dev_db.py
 └── tests/
@@ -33,11 +35,12 @@ apps/api/
     └── guardrails/  # the architecture rules and their canaries
 apps/web/            # the console: React, Vite, TanStack Query, zod
 ├── src/api/         # client.ts makes every request, stream.ts opens the event stream (eslint)
-├── src/features/    # one folder per screen (queue, models, cases), imported only through its index (eslint);
-│                    # models/ holds the Model page and its two charts
+├── src/features/    # one folder per screen (queue, models, cases, replays), imported only through its
+│                    # index (eslint); models/ holds the Model page and its two charts
 ├── src/lib/         # pure helpers with unit tests: formatting, factor names, the live-state reducer,
 │                    # routes (the URL hash) and the words for cases and their timeline
-└── e2e/             # Playwright journeys and axe checks against an API mocked from recorded responses
+├── e2e/             # Playwright journeys and axe checks against an API mocked from recorded responses
+└── shots/           # the README's screenshots (`npm run screenshots`), not run in CI
 ml/
 ├── models/          # released artefacts (JSON, one per moment and month) and their manifest
 ├── notebooks/       # exploration, executed and committed with outputs
@@ -46,6 +49,7 @@ ml/
 config/             # business assumptions: decision.toml (expected value), policy.toml (actions,
                      # costs, approval limits), and models.toml (logical model names and prices)
 data/raw/            # downloaded by the script, never committed
+load/                # the k6 load test and its committed runs
 docs/                # DESIGN.md, decision records (adr/), postmortems/
 ```
 
@@ -81,6 +85,9 @@ docs/                # DESIGN.md, decision records (adr/), postmortems/
 | 26 | A provider-answered model call is refused before it is made once the daily budget is spent; a recording costs nothing | `driftline.agents.budget`; `tests/agents/test_budget.py`, `tests/db/test_agent.py` |
 | 27 | Spans carry identifiers and counts, never prompts or messages; every case step records its trace id | `tests/unit/test_tracing.py`; `tests/db/test_agent.py` |
 | 28 | The drift study's document and figure match `drift.json`; the study reads development months only | `python -m driftline.ml.drift render --check` in CI |
+| 29 | Every write needs a valid signed session cookie and its CSRF token; the console sends the token on every POST | `tests/unit/test_sessions.py`, `tests/db/test_agent.py`; the mock API in `e2e/` refuses a POST without it |
+| 30 | The recorded replays reproduce, and none has a safety failure | `python -m evals.agent.replays --check` in CI |
+| 31 | A tick never waits for another tick, except the very first; a skipped visit reads what is committed | `tests/db/test_tick.py`, `tests/db/test_clock_api.py` |
 
 ## Commands
 
@@ -106,6 +113,8 @@ uv run alembic upgrade head                     # with DRIFTLINE_DATABASE_URL se
 uv run python -m driftline.sim.world seed       # load the replay window (needs the data)
 uv run python -m evals.agent.run --check        # the eighty scenarios, both scripted planners, as CI runs them
 uv run python -m evals.agent.run --planner gemini --mode record --write   # the real model: ~160 calls of quota
+uv run python -m evals.agent.replays --check    # the twelve recorded replays still reproduce (--write records them)
+uv run python -m driftline.sim.world restart    # empty the replayed world: the next tick starts epoch 1
 uv run uvicorn driftline.main:create_app --factory --loop asyncio:SelectorEventLoop   # on Windows: psycopg needs a selector loop
 ```
 
@@ -117,6 +126,7 @@ npm run lint && npm run format:check && npm run typecheck
 npm test                                        # unit tests (Vitest)
 npm run e2e                                     # journeys and axe; E2E_PORT=4373 where Windows reserves 4173
 npm run dev                                     # the console on :5173, proxying /api to the API on :8000
+npm run screenshots                             # docs/screenshots, from the recorded API
 ```
 
 To record the end-to-end fixtures again from the dev database: `uv run python scripts/record_console_fixtures.py ../web/e2e/fixtures` from `apps/api` (it empties the replay tables first). It replays to a fixed dataset instant, so the queue fixtures come out byte for byte the same; the case fixtures use a scripted planner, as their README says.
@@ -128,6 +138,8 @@ To record the end-to-end fixtures again from the dev database: `uv run python sc
 - **Never log prompts, customer messages or personal data.** Log identifiers and outcomes. The same holds for trace spans.
 - **Traces** go to an OTLP backend only when `DRIFTLINE_OTEL_ENDPOINT` is set (`DRIFTLINE_OTEL_HEADERS` for its key). Without it spans still get ids, so the timeline shows them, and nothing leaves the process.
 - **The model-call budget** (`DRIFTLINE_MODEL_CALLS_PER_DAY`, default 150) counts provider-answered calls in the last 24 hours from `case_steps`. Replay mode has no budget.
+- **Guests** get a signed session cookie on their first request; every write also needs `X-CSRF-Token` from `GET /api/v1/session`. `DRIFTLINE_SESSION_SECRET` is required in preview and production. Each visitor may start 5 live runs a day (`DRIFTLINE_LIVE_RUNS_PER_VISITOR`); the model-call budget is the limit that holds.
+- **The load test** is in `load/` and runs by hand; its README says how. Commit each run the script writes, misses included.
 - **The agent runs only when the scheduler ticks.** `POST /internal/tick` drains its work within `agent_cases_per_day`. Model mode is `DRIFTLINE_MODEL_MODE`: `replay` (default, no key), `record` (calls Gemini, saves each reply under `evals/cassettes`) or `live`.
 - **Changing a rule** means changing the checker, its canary and the table above in the same pull request.
 - **Rejecting a reasonable alternative** means writing a short decision record in `docs/adr/`.

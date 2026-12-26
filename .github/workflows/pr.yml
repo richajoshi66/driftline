@@ -67,6 +67,9 @@ jobs:
       # and RESULTS.md must reproduce, and no scenario may have a safety failure.
       - name: Agent scenario suite reproduces
         run: uv run python -m evals.agent.run --check
+      # The twelve replays the API serves are still what the suite produces, and all are safe.
+      - name: Recorded replays reproduce
+        run: uv run python -m evals.agent.replays --check
       - name: Tests (coverage floor is set in pyproject.toml)
         run: uv run pytest
       - name: Dependency audit

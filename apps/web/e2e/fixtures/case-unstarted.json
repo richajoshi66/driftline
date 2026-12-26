@@ -1,0 +1,33 @@
+{
+ "case": {
+  "id": "0b477021-4ce9-4d02-9624-6caf9f4edfb0",
+  "order_id": "604eadfa781354090d53180d97b11dca",
+  "kind": "at_risk",
+  "severity": "low",
+  "state": "opened",
+  "opened_at": "2018-05-21T00:00:00",
+  "review_day": "2018-05-20",
+  "p_late": 0.24443189166399484,
+  "model_version": "handed_to_carrier@2018-05",
+  "required_role": null,
+  "waiting_since": null,
+  "blocked_reason": null,
+  "note": null
+ },
+ "promised_end": "2018-06-07T00:00:00",
+ "customer_state": "BA",
+ "seller_state": "SP",
+ "category": "fashion_bags_accessories",
+ "total_price": 32.0,
+ "steps": [],
+ "proposals": [],
+ "decisions": [],
+ "actions": [],
+ "effects": [],
+ "totals": {
+  "model_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0.0
+ }
+}

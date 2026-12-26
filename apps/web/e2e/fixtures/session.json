@@ -1,0 +1,8 @@
+{
+ "visitor": "a1b2c3d4",
+ "model_mode": "replay",
+ "live_runs_per_day": 5,
+ "live_runs_left": 5,
+ "next_run_at": null,
+ "csrf_token": "recorded-token"
+}

@@ -61,6 +61,13 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 - The drift study (`python -m driftline.ml.drift run`, development months only), `ml/reports/drift.md` and its figure, checked in CI.
 - The console's Model page (calibration, month by month, the drift study, the live watch), a cost and quality panel on Cases, and the trace id, prompt version and source of each step in the timeline.
 - A monthly retraining workflow (`.github/workflows/retrain.yml`) that re-runs the release and the drift study and opens a pull request when anything changed.
+- Guest sessions (`driftline.core.sessions`): a signed `HttpOnly`, `SameSite=Lax` cookie naming a random visitor id, and an `X-CSRF-Token` header derived from it for every write. No session table. `GET /api/v1/session` returns the token and the visitor's live runs left. `DRIFTLINE_SESSION_SECRET` is required in preview and production (migration 0004). Decision record 8.
+- `POST /api/v1/cases/{id}/run`: a visitor starts the agent on a case it has not reached, 5 times a day (`DRIFTLINE_LIVE_RUNS_PER_VISITOR`), under the service's model-call budget. Each decision records the visitor who made it.
+- Twelve recorded replays of the scenario suite (`python -m evals.agent.replays`), served by `GET /api/v1/replays`, with each grade's reason. CI checks they still reproduce and have no safety failure.
+- The console: a Replays page and a replay view (grades, options with what the policy refused, the outcome, every step), a "Run the agent now" panel on unstarted cases, the guest and their runs left in the header, and the CSRF token on every write, fetched again once if it is refused.
+- A k6 load test of ingestion, alone and under about 50 visitors (`load/`), with three committed runs. The Redis Streams adapter moved to version 1.1, so it ran against PostgreSQL.
+- `python -m driftline.sim.world restart` empties the replayed world and stops the clock.
+- `npm run screenshots` writes the README's pictures to `docs/screenshots`.
 
 ### Changed
 
@@ -71,6 +78,7 @@ Notable changes to Driftline. The format follows [Keep a Changelog](https://keep
 
 ### Fixed
 
+- Ticks queued behind the advisory lock. While one long tick ran, each visitor read of the queue or the clock started its own tick and waited for the lock while holding a pooled connection, until no request could get a connection. A tick now tries the lock and returns at once if another holds it (`busy: true` for the scheduler), and scoring runs off the event loop. Found by the load test: before the fix, 86% of ticks and 32% of visitor requests failed at 14,400×. After it, none failed. Postmortem 2.
 - The live drift watch first counted an order once it was delivered or its promise had passed. Early deliveries are known within days and late ones only weeks later, so a recent window held mostly on-time orders and showed the model over-predicting thirty-fold. It now counts an order only once its promised day has ended, which selects on the promise, not the outcome. Caught on the recorded fixtures, before merge.
 
 - The replay scored orders that have no item rows, and the model put them at 0.998, at the top of the queue. Their missing items record that they were never fulfilled, which no live system knows at checkout, so the replay leaves them out. The evaluation never scored them.

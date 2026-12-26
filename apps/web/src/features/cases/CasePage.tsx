@@ -1,8 +1,9 @@
-import { useCase } from "../../api/hooks";
+import { ApiError } from "../../api/client";
+import { useCase, useRunCase, useSession } from "../../api/hooks";
 import type { CaseDetail } from "../../api/schemas";
-import { Failure, Loading } from "../../components/States";
+import { Failure, Loading, message } from "../../components/States";
 import { ACTION, KIND, brl, caseState, describe, isWaiting } from "../../lib/cases";
-import { datasetTime, percent, promisedDay } from "../../lib/format";
+import { count, datasetTime, percent, promisedDay } from "../../lib/format";
 import { href } from "../../lib/route";
 import { DecisionCard, OptionCard } from "./DecisionCard";
 import { Timeline } from "./Timeline";
@@ -126,6 +127,74 @@ function Proposals({ detail }: { detail: CaseDetail }) {
   );
 }
 
+/** Wall-clock time in the visitor's own zone: the run limit counts real hours. */
+function wallTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function runFailure(error: unknown): string {
+  if (error instanceof ApiError && error.status === 409) {
+    return "The agent has already started on this case. The page shows what it did.";
+  }
+  return message(error);
+}
+
+/** An unstarted case: a visitor may start the agent on it now, a few times a day. */
+function NotStarted({ id }: { id: string }) {
+  const session = useSession();
+  const run = useRunCase(id);
+  const left = session.data?.live_runs_left ?? 0;
+  const replaying = session.data?.model_mode === "replay";
+  return (
+    <section className="banner run" aria-labelledby="run-title">
+      <h2 id="run-title" className="run-title">
+        Not started
+      </h2>
+      <p>
+        The agent investigates at most 10 cases a day, newest first, and has not reached this one.
+        You can start it now.
+      </p>
+      {replaying && (
+        <p className="muted">
+          This deployment replays recorded model replies instead of calling a model, and this case
+          has none, so the agent will stop before planning and say why.
+        </p>
+      )}
+      <div className="run-row">
+        <button
+          type="button"
+          className="button primary"
+          disabled={!session.data || left === 0 || run.isPending}
+          onClick={() => {
+            run.mutate();
+          }}
+        >
+          {run.isPending ? "Running the agent…" : "Run the agent now"}
+        </button>
+        {session.data && (
+          <p className="muted" aria-live="polite">
+            {left > 0
+              ? `${count(left, "live run")} left of ${String(session.data.live_runs_per_day)} today`
+              : session.data.next_run_at
+                ? `No live runs left. The next frees up at ${wallTime(session.data.next_run_at)}.`
+                : "No live runs left today."}
+          </p>
+        )}
+      </div>
+      {run.isError && (
+        <p className="hint is-warning" role="alert">
+          {runFailure(run.error)}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function CasePage({ id }: { id: string }) {
   const query = useCase(id);
 
@@ -171,17 +240,12 @@ function CaseBody({ detail }: { detail: CaseDetail }) {
           <p className="mono">{c.blocked_reason}</p>
         </div>
       )}
-      {c.state === "opened" && !c.blocked_reason && (
-        <p className="banner" role="note">
-          Not started. The agent investigates at most 10 cases a day, newest first, and has not
-          reached this one.
-        </p>
-      )}
+      {c.state === "opened" && !c.blocked_reason && <NotStarted id={c.id} />}
 
       {waiting && <DecisionCard key={c.state} detail={detail} />}
       {!waiting && detail.proposals.length > 0 && <Proposals detail={detail} />}
       {(detail.decisions.length > 0 || c.note) && <Outcome detail={detail} />}
-      <Timeline detail={detail} />
+      <Timeline steps={detail.steps} totals={detail.totals} />
     </>
   );
 }

@@ -64,6 +64,8 @@ class Tick(BaseModel):
     applied: int
     caught_up: bool
     restarted: bool
+    busy: bool = False
+    """Another tick was running, so this one did nothing: that tick is doing the work."""
     agent: AgentRun | None = None
     """What the agent did after the tick; ``None`` when it is not running."""
 
@@ -86,7 +88,7 @@ async def clock(request: Request, session: Session) -> Clock:
     window: Window = window_of(settings)
     if result is not None:
         epoch, position, caught_up = result.epoch, result.position, result.caught_up
-    else:  # a tick ran moments ago, so a clock row exists
+    else:  # a tick ran moments ago or is running now, so a clock row exists
         known = await current(session)
         if known is None:
             raise RuntimeError("the clock row disappeared between two reads")
@@ -113,7 +115,21 @@ async def scheduled_tick(
     expected = settings.tick_secret.get_secret_value().encode()
     if x_tick_secret is None or not hmac.compare_digest(x_tick_secret.encode(), expected):
         raise TickForbiddenError("A valid X-Tick-Secret header is required.")
-    body = _tick_body(await tick(session, settings, lookup(request), datetime.now(UTC)))
+    result = await tick(session, settings, lookup(request), datetime.now(UTC), wait=False)
+    if result is None:
+        known = await current(session)
+        if known is None:  # pragma: no cover - the running tick made the clock row
+            raise RuntimeError("the clock has not started")
+        epoch, position = known
+        return Tick(
+            epoch=epoch,
+            dataset_time=position,
+            applied=0,
+            caught_up=False,
+            restarted=False,
+            busy=True,
+        )
+    body = _tick_body(result)
     agent: Agent | None = request.app.state.agent
     if agent is not None:
         done = await agent.drain()

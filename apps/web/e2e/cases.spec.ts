@@ -137,3 +137,41 @@ test("an unknown case says so", async ({ page }) => {
 
   await expect(page.getByRole("alert")).toContainText("No such case.");
 });
+
+test("a visitor starts the agent on an unstarted case, within their runs", async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByText("Guest a1b2 · 5 live runs left")).toBeVisible();
+  await open(page, CASES.unstarted.case.id);
+
+  const panel = page.getByRole("region", { name: "Not started" });
+  await expect(panel).toContainText("5 live runs left of 5 today");
+  await expect(panel).toContainText("this case has none, so the agent will stop before planning");
+  await panel.getByRole("button", { name: "Run the agent now" }).click();
+
+  // This deployment replays recordings, and none was made for this case: it says so.
+  await expect(page.getByText("Blocked at the plan")).toBeVisible();
+  await expect(page.getByRole("note")).toContainText("MissingRecordingError");
+  await expect(page.getByRole("region", { name: "Not started" })).toHaveCount(0);
+  await expect(page.getByText("Guest a1b2 · 4 live runs left")).toBeVisible();
+  expect(api.refused).toEqual([]);
+});
+
+test("with no live runs left, the button waits and says when", async ({ page }) => {
+  const api = await mockApi(page);
+  api.noRunsLeft();
+  await open(page, CASES.unstarted.case.id);
+
+  const panel = page.getByRole("region", { name: "Not started" });
+  await expect(panel.getByRole("button", { name: "Run the agent now" })).toBeDisabled();
+  await expect(panel).toContainText("No live runs left. The next frees up at");
+});
+
+test("every write carries the session's CSRF token", async ({ page }) => {
+  const api = await mockApi(page);
+  await open(page, CASES.a.case.id);
+  await decision(page).getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
+  expect(api.refused).toEqual([]);
+  expect(api.requests).toContain("/api/v1/session");
+});

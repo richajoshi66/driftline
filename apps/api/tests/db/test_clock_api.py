@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Iterator
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -8,6 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from driftline.main import create_app
 from driftline.sim import window_of
+from driftline.sim.tick import LOCK_KEY
 from driftline.sim.world import load, prepare
 from tests.db.conftest import replay_settings
 from tests.ml.test_features import random_world
@@ -55,7 +57,16 @@ def test_the_scheduler_ticks_only_with_the_shared_secret(api: TestClient) -> Non
 
     assert ok.status_code == 200
     body = ok.json()
-    assert set(body) == {"epoch", "dataset_time", "applied", "caught_up", "restarted", "agent"}
+    assert set(body) == {
+        "epoch",
+        "dataset_time",
+        "applied",
+        "caught_up",
+        "restarted",
+        "busy",
+        "agent",
+    }
+    assert body["busy"] is False
     assert set(body["agent"]) == {"escalated", "recovered", "retried", "started"}
 
 
@@ -65,3 +76,18 @@ def test_without_a_secret_the_tick_endpoint_does_not_exist(seeded: str) -> None:
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "not_found"
+
+
+def test_a_scheduler_tick_that_finds_one_running_says_so_at_once(
+    api: TestClient, seeded: str
+) -> None:
+    assert api.get("/api/v1/clock").status_code == 200  # the clock row exists
+    with psycopg.connect(seeded.replace("postgresql+asyncpg", "postgresql")) as running:
+        running.execute("SELECT pg_advisory_xact_lock(%s)", (LOCK_KEY,))
+        body = api.post("/internal/tick", headers={"X-Tick-Secret": SECRET}).json()
+        visit = api.get("/api/v1/clock")
+
+    assert body["busy"] is True
+    assert body["applied"] == 0
+    assert body["agent"] is None
+    assert visit.status_code == 200

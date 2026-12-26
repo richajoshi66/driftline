@@ -5,6 +5,11 @@ import type { Page, Request } from "@playwright/test";
 
 const fixture = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
+/** The replays the API serves are files in the repo: read the same ones. */
+const replayFile = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(new URL(`../../api/evals/agent/replays/${name}`, import.meta.url), "utf8"),
+  );
 
 export interface Item {
   order_id: string;
@@ -42,7 +47,16 @@ export const CASES = {
   b: caseFixture("case-b.json"),
   c: caseFixture("case-c.json"),
   blocked: caseFixture("case-blocked.json"),
+  unstarted: caseFixture("case-unstarted.json"),
 };
+const UNSTARTED_RUN = caseFixture("case-unstarted-run.json");
+interface SessionFixture {
+  live_runs_left: number;
+  next_run_at: string | null;
+  csrf_token: string;
+  [key: string]: unknown;
+}
+const SESSION = fixture("session.json") as SessionFixture;
 /** What each case became after the decision the recorder made on it. */
 const AFTER: Record<string, { action: string; result: CaseFixture }> = {
   [CASES.a.case.id]: { action: "approve", result: caseFixture("case-a-approved.json") },
@@ -73,6 +87,10 @@ export interface MockApi {
   noDatabase: () => void;
   /** Every decision the console sent, in order. */
   decisions: Decision[];
+  /** Use up the visitor's live runs for the day. */
+  noRunsLeft: () => void;
+  /** Writes that came without the session's CSRF token. */
+  refused: string[];
 }
 
 export async function mockApi(page: Page): Promise<MockApi> {
@@ -91,8 +109,12 @@ export async function mockApi(page: Page): Promise<MockApi> {
     `${id === undefined ? "" : `id: ${id}\n`}event: ${kind}\ndata: ${JSON.stringify(data)}\n\n`;
 
   const details = new Map<string, CaseFixture>(
-    [CASES.a, CASES.b, CASES.c, CASES.blocked].map((d) => [d.case.id, structuredClone(d)]),
+    [CASES.a, CASES.b, CASES.c, CASES.blocked, CASES.unstarted].map((d) => [
+      d.case.id,
+      structuredClone(d),
+    ]),
   );
+  const session = structuredClone(SESSION);
   const decided = new Set<string>();
 
   const error = (status: number, code: string, message: string) =>
@@ -129,6 +151,9 @@ export async function mockApi(page: Page): Promise<MockApi> {
     if (!base) throw new Error("no case lists recorded");
     const items = base.items
       .map((item) => (decided.has(item.id) ? { ...item, ...details.get(item.id)?.case } : item))
+      .map((item) =>
+        item.id === CASES.unstarted.case.id ? { ...item, ...details.get(item.id)?.case } : item,
+      )
       .filter((item) => group === "all" || !decided.has(item.id));
     return {
       ...base,
@@ -137,9 +162,36 @@ export async function mockApi(page: Page): Promise<MockApi> {
     };
   };
 
+  // POST /cases/{id}/run: the recorder ran this case once, and it blocked.
+  const run = (id: string) => {
+    const detail = details.get(id);
+    if (!detail) return error(404, "not_found", "No such case.");
+    if (detail.case.state !== "opened" || detail.case.blocked_reason) {
+      return error(409, "conflict", "The agent has already started on this case.");
+    }
+    if (session.live_runs_left <= 0) {
+      return error(
+        429,
+        "run_limit",
+        "You have started 5 cases in the last 24 hours, the most a visitor may.",
+      );
+    }
+    if (id !== CASES.unstarted.case.id) {
+      return error(500, "unexpected", "no recording of a run for this case");
+    }
+    session.live_runs_left -= 1;
+    details.set(id, UNSTARTED_RUN);
+    return json(UNSTARTED_RUN);
+  };
+
   const api: MockApi = {
     decisions: [],
     requests: [],
+    refused: [],
+    noRunsLeft() {
+      session.live_runs_left = 0;
+      session.next_run_at = "2026-12-26T09:30:00+00:00";
+    },
     rescore(orderId, p) {
       const item = first.items.find((i) => i.order_id === orderId);
       if (!item) throw new Error(`no order ${orderId}`);
@@ -177,6 +229,23 @@ export async function mockApi(page: Page): Promise<MockApi> {
         ),
       );
     }
+    // Writes need the session's CSRF token, as the real API checks it.
+    if (request.method() === "POST" && request.headers()["x-csrf-token"] !== SESSION.csrf_token) {
+      api.refused.push(url.pathname);
+      return route.fulfill(error(403, "csrf", "This request needs a session and its CSRF token."));
+    }
+    if (url.pathname === "/api/v1/session") return route.fulfill(json(session));
+    if (url.pathname === "/api/v1/replays") return route.fulfill(json(replayFile("index.json")));
+    const replayMatch = /^\/api\/v1\/replays\/([\w-]+)$/.exec(url.pathname);
+    if (replayMatch?.[1]) {
+      let replay: unknown = null;
+      try {
+        replay = replayFile(`${replayMatch[1]}.json`);
+      } catch {
+        // Not recorded: answered as the API does.
+      }
+      return route.fulfill(replay ? json(replay) : error(404, "not_found", "No such replay."));
+    }
     if (url.pathname === "/api/v1/cases/metrics") {
       return route.fulfill(json(fixture("case-metrics.json")));
     }
@@ -187,9 +256,12 @@ export async function mockApi(page: Page): Promise<MockApi> {
     if (url.pathname === "/api/v1/models/drift") {
       return route.fulfill(json(fixture(`model-drift-${moment}.json`)));
     }
-    const caseMatch = /^\/api\/v1\/cases\/([^/]+)(\/decision)?$/.exec(url.pathname);
+    const caseMatch = /^\/api\/v1\/cases\/([^/]+)(\/decision|\/run)?$/.exec(url.pathname);
     if (caseMatch?.[1]) {
       const id = decodeURIComponent(caseMatch[1]);
+      if (caseMatch[2] === "/run" && request.method() === "POST") {
+        return route.fulfill(run(id));
+      }
       if (caseMatch[2] && request.method() === "POST") {
         const body = request.postDataJSON() as Decision;
         api.decisions.push(body);

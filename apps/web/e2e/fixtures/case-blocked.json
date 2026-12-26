@@ -1,6 +1,6 @@
 {
  "case": {
-  "id": "a8cb33c4-8251-4e79-8ea8-660bfe1b92a5",
+  "id": "1a1a4996-36ea-4a03-b798-0e63c1c67eb2",
   "order_id": "a92e6290657082950fa4ebb6fe8141a6",
   "kind": "at_risk",
   "severity": "medium",
@@ -21,13 +21,13 @@
  "total_price": 79.99,
  "steps": [
   {
-   "id": 452,
+   "id": 616,
    "node": "triage",
    "kind": "node",
    "name": "triage",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:28.555286Z",
-   "latency_ms": 251.5,
+   "started_at": "2026-12-25T07:17:23.473136Z",
+   "latency_ms": 173.9,
    "detail": {
     "kind": "at_risk",
     "route": "investigate",
@@ -40,16 +40,155 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
   },
   {
-   "id": 453,
+   "id": 617,
+   "node": "route",
+   "kind": "tool",
+   "name": "get_route_conditions",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.672845Z",
+   "latency_ms": 52.4,
+   "detail": {
+    "result": {
+     "same_state": 0.0,
+     "distance_km": 1459.2765127393375,
+     "global_orders_7d": 1878.0,
+     "dest_late_rate_30d": 0.2434634297028901,
+     "lane_late_rate_90d": 0.2628609040338344,
+     "global_late_rate_14d": 0.04987248512326438,
+     "global_transit_days_14d": 8.7383893634259,
+     "global_handover_hours_7d": 55.92529150226637
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 618,
+   "node": "seller",
+   "kind": "tool",
+   "name": "get_seller_history",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.681261Z",
+   "latency_ms": 58.1,
+   "detail": {
+    "result": {
+     "seller_known_90d": 266.0,
+     "seller_orders_30d": 49.0,
+     "seller_late_rate_90d": 0.13908836252849746,
+     "seller_handover_days_60d": 2.229234520780262
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 619,
+   "node": "similar",
+   "kind": "tool",
+   "name": "find_similar_cases",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.696629Z",
+   "latency_ms": 71.2,
+   "detail": {
+    "result": {
+     "cases": []
+    },
+    "attempt": 1
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 620,
+   "node": "route",
+   "kind": "node",
+   "name": "route",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.749622Z",
+   "latency_ms": 225.2,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 621,
+   "node": "seller",
+   "kind": "node",
+   "name": "seller",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.760592Z",
+   "latency_ms": 233.9,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 622,
+   "node": "similar",
+   "kind": "node",
+   "name": "similar",
+   "status": "ok",
+   "started_at": "2026-12-25T07:17:23.776870Z",
+   "latency_ms": 247.7,
+   "detail": {
+    "flags": []
+   },
+   "model": null,
+   "input_tokens": null,
+   "output_tokens": null,
+   "thinking_tokens": null,
+   "estimated_cost_usd": null,
+   "prompt_version": null,
+   "replayed": null,
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
+  },
+  {
+   "id": 623,
    "node": "carrier",
    "kind": "tool",
    "name": "get_order",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:28.831210Z",
-   "latency_ms": 68.8,
+   "started_at": "2026-12-25T07:17:23.780985Z",
+   "latency_ms": 75.7,
    "detail": {
     "result": {
      "events": [
@@ -76,135 +215,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
   },
   {
-   "id": 454,
-   "node": "route",
-   "kind": "tool",
-   "name": "get_route_conditions",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.836740Z",
-   "latency_ms": 68.8,
-   "detail": {
-    "result": {
-     "same_state": 0.0,
-     "distance_km": 1459.2765127393375,
-     "global_orders_7d": 1878.0,
-     "dest_late_rate_30d": 0.2434634297028901,
-     "lane_late_rate_90d": 0.2628609040338344,
-     "global_late_rate_14d": 0.04987248512326438,
-     "global_transit_days_14d": 8.7383893634259,
-     "global_handover_hours_7d": 55.92529150226637
-    },
-    "attempt": 1
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 455,
-   "node": "seller",
-   "kind": "tool",
-   "name": "get_seller_history",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.858469Z",
-   "latency_ms": 79.2,
-   "detail": {
-    "result": {
-     "seller_known_90d": 266.0,
-     "seller_orders_30d": 49.0,
-     "seller_late_rate_90d": 0.13908836252849746,
-     "seller_handover_days_60d": 2.229234520780262
-    },
-    "attempt": 1
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 456,
-   "node": "similar",
-   "kind": "tool",
-   "name": "find_similar_cases",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.861719Z",
-   "latency_ms": 78.9,
-   "detail": {
-    "result": {
-     "cases": []
-    },
-    "attempt": 1
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 457,
-   "node": "seller",
-   "kind": "node",
-   "name": "seller",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.930956Z",
-   "latency_ms": 268.2,
-   "detail": {
-    "flags": []
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 458,
-   "node": "similar",
-   "kind": "node",
-   "name": "similar",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.938637Z",
-   "latency_ms": 272.2,
-   "detail": {
-    "flags": []
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 459,
+   "id": 624,
    "node": "carrier",
    "kind": "tool",
    "name": "get_carrier_status",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:28.963879Z",
-   "latency_ms": 65.8,
+   "started_at": "2026-12-25T07:17:23.904865Z",
+   "latency_ms": 53.4,
    "detail": {
     "result": {
      "note": "Not yet received from the seller.",
@@ -221,36 +241,16 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
   },
   {
-   "id": 460,
-   "node": "route",
-   "kind": "node",
-   "name": "route",
-   "status": "ok",
-   "started_at": "2026-12-25T06:36:28.906589Z",
-   "latency_ms": 247.1,
-   "detail": {
-    "flags": []
-   },
-   "model": null,
-   "input_tokens": null,
-   "output_tokens": null,
-   "thinking_tokens": null,
-   "estimated_cost_usd": null,
-   "prompt_version": null,
-   "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
-  },
-  {
-   "id": 461,
+   "id": 625,
    "node": "carrier",
    "kind": "node",
    "name": "carrier",
    "status": "ok",
-   "started_at": "2026-12-25T06:36:29.030021Z",
-   "latency_ms": 374.2,
+   "started_at": "2026-12-25T07:17:23.953238Z",
+   "latency_ms": 431.8,
    "detail": {
     "flags": []
    },
@@ -261,15 +261,15 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
   },
   {
-   "id": 462,
+   "id": 626,
    "node": "plan",
    "kind": "model",
    "name": "plan.strong",
    "status": "error",
-   "started_at": "2026-12-25T06:36:29.084865Z",
+   "started_at": "2026-12-25T07:17:24.111054Z",
    "latency_ms": 0.1,
    "detail": {
     "error": "MissingRecordingError: no recording for plan.strong"
@@ -281,7 +281,7 @@
    "estimated_cost_usd": null,
    "prompt_version": null,
    "replayed": null,
-   "trace_id": "7a533d07ef6451466fdbf098da6ce493"
+   "trace_id": "bcb39568b419eadf517f6143f49ec19b"
   }
  ],
  "proposals": [],

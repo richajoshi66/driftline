@@ -238,6 +238,17 @@ select {
   background: var(--surface);
 }
 
+.top-side {
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+}
+
+.guest {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
 .connection-dot {
   width: 0.55rem;
   height: 0.55rem;
@@ -1356,6 +1367,53 @@ table.data thead th,
 
 .table-scroll {
   overflow-x: auto;
+}
+
+.run {
+  border-color: var(--accent);
+}
+
+.run-title {
+  font-size: 1rem;
+}
+
+.run-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.run-row .button {
+  justify-self: start;
+}
+
+table.replays {
+  width: 100%;
+}
+
+table.replays tbody th {
+  font-weight: 500;
+}
+
+.grade-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.5rem 2rem;
+}
+
+.grades h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+
+.grades ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
 }
 
 .traces {
