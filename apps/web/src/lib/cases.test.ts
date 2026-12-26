@@ -8,6 +8,7 @@ import {
   latency,
   stages,
   summary,
+  tally,
   usd,
 } from "./cases";
 import { href, parseRoute } from "./route";
@@ -46,6 +47,9 @@ describe("routes", () => {
     ["#/model", { view: "model", moment: "handed_to_carrier" }],
     ["#/model/ordered", { view: "model", moment: "ordered" }],
     ["#/model/other", { view: "model", moment: "handed_to_carrier" }],
+    ["#/replays", { view: "replays" }],
+    ["#/replay/adv-05-hostile", { view: "replay", id: "adv-05-hostile" }],
+    ["#/replay", { view: "queue" }],
   ])("%s is %o", (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);
   });
@@ -58,6 +62,8 @@ describe("routes", () => {
       { view: "case", id: "a b/c" },
       { view: "model", moment: "handed_to_carrier" },
       { view: "model", moment: "ordered" },
+      { view: "replays" },
+      { view: "replay", id: "std-01-reference" },
     ] as const) {
       expect(parseRoute(href(route))).toEqual(route);
     }
@@ -239,5 +245,27 @@ describe("numbers", () => {
     expect(usd(0)).toBe("$0");
     expect(usd(0.00004)).toBe("under $0.0001");
     expect(usd(0.0012)).toBe("$0.0012");
+  });
+});
+
+describe("tallying steps", () => {
+  it("counts model steps only, with thinking as output", () => {
+    const steps = [
+      step({ kind: "node" }),
+      step({
+        kind: "model",
+        input_tokens: 100,
+        output_tokens: 20,
+        thinking_tokens: 5,
+        estimated_cost_usd: 0.25,
+      }),
+      step({ kind: "model", input_tokens: 50, output_tokens: null, estimated_cost_usd: null }),
+    ];
+    expect(tally(steps)).toEqual({
+      model_calls: 2,
+      input_tokens: 150,
+      output_tokens: 25,
+      estimated_cost_usd: 0.25,
+    });
   });
 });

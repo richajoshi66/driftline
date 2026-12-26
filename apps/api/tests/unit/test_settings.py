@@ -15,6 +15,7 @@ def test_defaults_are_safe_for_local_development() -> None:
 def test_values_come_from_prefixed_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DRIFTLINE_ENV", "production")
     monkeypatch.setenv("DRIFTLINE_LOG_LEVEL", "WARNING")
+    monkeypatch.setenv("DRIFTLINE_SESSION_SECRET", "a-long-random-secret")
 
     settings = Settings(_env_file=None)
 

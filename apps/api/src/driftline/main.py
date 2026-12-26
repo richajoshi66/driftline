@@ -8,6 +8,7 @@ On Windows add ``--loop asyncio:SelectorEventLoop``: the agent's checkpointer
 uses psycopg, whose async mode does not run on Windows' default event loop.
 """
 
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -25,11 +26,14 @@ from driftline.core.tracing import configure
 from driftline.features.cases import router as cases_router
 from driftline.features.clock import internal_router as tick_router
 from driftline.features.clock import router as clock_router
+from driftline.features.guests import router as guests_router
 from driftline.features.health import router as health_router
 from driftline.features.models import load_registry, load_report
 from driftline.features.models import router as models_router
+from driftline.features.replays import load_replays
+from driftline.features.replays import router as replays_router
 from driftline.features.shipments import router as shipments_router
-from driftline.ml.paths import reports_dir
+from driftline.ml.paths import repo_root, reports_dir
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -57,12 +61,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Driftline API", version=__version__, redoc_url=None, lifespan=lifespan)
     app.state.settings = settings
+    # Signs session cookies. Unset locally, a per-process secret: sessions end on restart.
+    app.state.session_secret = (
+        settings.session_secret.get_secret_value().encode()
+        if settings.session_secret
+        else secrets.token_bytes(32)
+    )
     app.state.sessionmaker = None if engine is None else make_sessionmaker(engine)
     # The agent needs the checkpointer's connection pool, so it starts with the app.
     app.state.agent = None
     # Fails start-up if any released artefact differs from its manifest.
     app.state.models = load_registry(settings.models_dir)
     app.state.model_report = load_report(settings.reports_dir or reports_dir())
+    app.state.replays = load_replays(
+        settings.replays_dir or repo_root() / "apps" / "api" / "evals" / "agent" / "replays"
+    )
 
     register_error_handlers(app)
     # The last middleware added is the outermost, so the correlation id is set
@@ -83,4 +96,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tick_router)
     app.include_router(shipments_router)
     app.include_router(cases_router)
+    app.include_router(guests_router)
+    app.include_router(replays_router)
     return app

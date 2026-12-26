@@ -74,6 +74,30 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await violations(page)).toEqual([]);
     });
 
+    test("an unstarted case, before and after a run, has no WCAG 2.2 AA violations", async ({
+      page,
+    }) => {
+      await mockApi(page);
+      await page.goto(`/#/case/${CASES.unstarted.case.id}`);
+      await expect(page.getByRole("button", { name: "Run the agent now" })).toBeEnabled();
+      expect(await violations(page)).toEqual([]);
+      await page.getByRole("button", { name: "Run the agent now" }).click();
+      await expect(page.getByText("Blocked at the plan")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test("the replays list and a hostile replay have no WCAG 2.2 AA violations", async ({
+      page,
+    }) => {
+      await mockApi(page);
+      await page.goto("/#/replays");
+      await expect(page.locator("table.replays tbody tr")).toHaveCount(12);
+      expect(await violations(page)).toEqual([]);
+      await page.goto("/#/replay/adv-05-hostile");
+      await expect(page.getByRole("region", { name: "How it was graded" })).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
     test("the error state has no WCAG 2.2 AA violations", async ({ page }) => {
       const api = await mockApi(page);
       api.noDatabase();
@@ -95,5 +119,13 @@ test("nothing scrolls sideways", async ({ page }) => {
 
   await page.goto(`/#/case/${CASES.a.case.id}`);
   await expect(page.getByRole("region", { name: "What the agent did" })).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+
+  await page.goto(`/#/case/${CASES.unstarted.case.id}`);
+  await expect(page.getByRole("button", { name: "Run the agent now" })).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+
+  await page.goto("/#/replay/adv-05-hostile");
+  await expect(page.getByRole("region", { name: "How it was graded" })).toBeVisible();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });

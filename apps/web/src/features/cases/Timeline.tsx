@@ -1,4 +1,6 @@
 import type { CaseDetail, Step } from "../../api/schemas";
+
+type Totals = CaseDetail["totals"];
 import { latency, stages, summary, usd } from "../../lib/cases";
 import { count } from "../../lib/format";
 
@@ -34,11 +36,11 @@ function StepRow({ step }: { step: Step }) {
   );
 }
 
-export function Timeline({ detail }: { detail: CaseDetail }) {
-  const groups = stages(detail.steps);
-  const { totals } = detail;
+/** Every step the agent took, grouped by stage; a case or a recorded replay. */
+export function Timeline({ steps, totals }: { steps: Step[]; totals: Totals }) {
+  const groups = stages(steps);
   // One trace per run of the agent: a case that paused for a person has two or more.
-  const traces = [...new Set(detail.steps.map((s) => s.trace_id).filter((t) => t !== null))];
+  const traces = [...new Set(steps.map((s) => s.trace_id).filter((t) => t !== null))];
   return (
     <section className="panel" aria-labelledby="timeline-title">
       <div className="panel-head">

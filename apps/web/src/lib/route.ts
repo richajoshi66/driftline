@@ -8,7 +8,9 @@ export type Route =
   | { view: "queue" }
   | { view: "cases"; group: CaseGroup }
   | { view: "case"; id: string }
-  | { view: "model"; moment: ModelMoment };
+  | { view: "model"; moment: ModelMoment }
+  | { view: "replays" }
+  | { view: "replay"; id: string };
 
 const GROUPS: readonly CaseGroup[] = ["waiting", "open", "all"];
 
@@ -19,6 +21,8 @@ export function parseRoute(hash: string): Route {
   if (first === "model") {
     return { view: "model", moment: second === "ordered" ? "ordered" : "handed_to_carrier" };
   }
+  if (first === "replays") return { view: "replays" };
+  if (first === "replay" && second) return { view: "replay", id: decodeURIComponent(second) };
   if (first === "cases") {
     const group = GROUPS.find((g) => g === second) ?? "waiting";
     return { view: "cases", group };
@@ -36,5 +40,9 @@ export function href(route: Route): string {
       return `#/case/${encodeURIComponent(route.id)}`;
     case "model":
       return route.moment === "ordered" ? "#/model/ordered" : "#/model";
+    case "replays":
+      return "#/replays";
+    case "replay":
+      return `#/replay/${encodeURIComponent(route.id)}`;
   }
 }

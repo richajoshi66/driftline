@@ -35,6 +35,7 @@ from sqlalchemy import delete, insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from driftline.core.settings import Settings
+from driftline.events.tables import Outbox, RiskScore, Shipment
 from driftline.ml import paths
 from driftline.ml.asof import timeline
 from driftline.ml.data import RawTables, load_raw
@@ -112,6 +113,23 @@ async def load(session: AsyncSession, rows: list[dict[str, Any]]) -> None:
     await session.commit()
 
 
+async def restart(session: AsyncSession) -> None:
+    """Empty the replayed world and stop the clock: the next tick starts epoch 1 afresh.
+
+    The script stays. Cases, events and scores go with their shipments.
+    """
+    for table in (Outbox, RiskScore, Shipment, SimClock):
+        await session.execute(delete(table))
+    await session.commit()
+
+
+async def _restart(url: str) -> None:
+    engine = create_async_engine(url)
+    async with async_sessionmaker(engine)() as session:
+        await restart(session)
+    await engine.dispose()
+
+
 async def _seed(url: str, rows: list[dict[str, Any]]) -> None:
     engine = create_async_engine(url)
     async with async_sessionmaker(engine)() as session:
@@ -121,13 +139,17 @@ async def _seed(url: str, rows: list[dict[str, Any]]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Load the replay window into the database")
-    parser.add_argument("command", choices=["seed"])
+    parser.add_argument("command", choices=["seed", "restart"])
     parser.add_argument("--data", type=Path, default=None)
     args = parser.parse_args(argv)
     settings = Settings()
     if settings.database_url is None:
         print("DRIFTLINE_DATABASE_URL is not set")
         return 2
+    if args.command == "restart":
+        asyncio.run(_restart(settings.database_url.get_secret_value()))
+        print("emptied the replayed world: the next tick starts a new epoch 1")
+        return 0
     window = Window(settings.sim_window_start, settings.sim_window_days)
     rows = prepare(load_raw(args.data or paths.raw_dir()), window)
     asyncio.run(_seed(settings.database_url.get_secret_value(), rows))

@@ -1,6 +1,10 @@
 """Advance the replayed world to the wall clock's instant, and score what happened.
 
-One tick, in one transaction, under an advisory lock so concurrent ticks queue:
+One tick, in one transaction, under an advisory lock so two ticks never interleave.
+A visit or the scheduler that finds a tick already running does not wait for it
+(``wait=False``): the running tick is doing the work, and a request queued behind
+it would hold a pooled connection for seconds. The load test found that (see
+``load/RESULTS.md``).
 
 1. Work out the dataset instant the wall clock corresponds to (``clock.locate``).
    If the replay has looped, delete the old epoch and start an empty world.
@@ -21,11 +25,12 @@ Applying the same instant twice is impossible: events are read from
 unique ``(epoch, order_id, seq)`` key backs that up.
 """
 
+import asyncio
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Literal, overload
 
 import pandas as pd
 from sqlalchemy import Select, delete, insert, literal, select, text, union_all, update
@@ -218,20 +223,19 @@ async def _apply(
         for e in events
         if e.kind == "handed_to_carrier" and script[e.order_id].features_handed is None
     }
+    # Scoring is CPU work (pandas and numpy): off the event loop, so a large tick
+    # does not stall every other request. One tick runs at a time (the lock).
+    handed = [
+        (e, features)
+        for e in events
+        if e.kind == "handed_to_carrier"
+        and (features := script[e.order_id].features_handed) is not None
+    ]
     scores = {
-        "ordered": _score(
-            models, "ordered", [(e, script[e.order_id].features_ordered) for e in ordered]
+        "ordered": await asyncio.to_thread(
+            _score, models, "ordered", [(e, script[e.order_id].features_ordered) for e in ordered]
         ),
-        "handed_to_carrier": _score(
-            models,
-            "handed_to_carrier",
-            [
-                (e, features)
-                for e in events
-                if e.kind == "handed_to_carrier"
-                and (features := script[e.order_id].features_handed) is not None
-            ],
-        ),
+        "handed_to_carrier": await asyncio.to_thread(_score, models, "handed_to_carrier", handed),
     }
 
     state: dict[str, dict[str, Any]] = defaultdict(dict)
@@ -329,11 +333,49 @@ def _next_midnight(at: datetime) -> datetime:
     return datetime.combine(at.date() + timedelta(days=1), datetime.min.time())
 
 
+@overload
 async def tick(
-    session: AsyncSession, settings: Settings, models: ModelLookup, now: datetime
-) -> TickResult:
-    """Apply everything due by ``now`` (wall clock, with an offset) and commit."""
-    await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": LOCK_KEY})
+    session: AsyncSession,
+    settings: Settings,
+    models: ModelLookup,
+    now: datetime,
+    *,
+    wait: Literal[True] = True,
+) -> TickResult: ...
+
+
+@overload
+async def tick(
+    session: AsyncSession,
+    settings: Settings,
+    models: ModelLookup,
+    now: datetime,
+    *,
+    wait: bool,
+) -> TickResult | None: ...
+
+
+async def tick(
+    session: AsyncSession,
+    settings: Settings,
+    models: ModelLookup,
+    now: datetime,
+    *,
+    wait: bool = True,
+) -> TickResult | None:
+    """Apply everything due by ``now`` (wall clock, with an offset) and commit.
+
+    With ``wait=False``, return ``None`` at once if another tick holds the lock.
+    """
+    if wait:
+        await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": LOCK_KEY})
+    else:
+        taken = await session.execute(
+            text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": LOCK_KEY}
+        )
+        if not taken.scalar():
+            await session.rollback()
+            return None
     clock, restarted = await _clock(session, settings, now)
     window = window_of(settings)
     target = locate(window, clock.speed, clock.wall_started_at, now)
@@ -373,11 +415,12 @@ async def tick(
 async def maybe_tick(
     session: AsyncSession, settings: Settings, models: ModelLookup, now: datetime
 ) -> TickResult | None:
-    """Tick on a visit, unless one ran in the last ``sim_visit_tick_seconds``."""
+    """Tick on a visit, unless one ran in the last ``sim_visit_tick_seconds`` or one is running."""
     last = (await session.execute(select(SimClock.last_tick_at).where(SimClock.id == 1))).scalar()
     if last is not None and (now - last).total_seconds() < settings.sim_visit_tick_seconds:
         return None
-    return await tick(session, settings, models, now)
+    # Before the first tick there is nothing to read, so the first visits wait for it.
+    return await tick(session, settings, models, now, wait=last is None)
 
 
 async def current(session: AsyncSession) -> tuple[int, datetime] | None:

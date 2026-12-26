@@ -24,6 +24,7 @@ from driftline.cases.tables import (
     Case,
     CaseStep,
     Decision,
+    GuestRun,
     Proposal,
 )
 from driftline.core.errors import AppError
@@ -51,6 +52,11 @@ class DecisionForbiddenError(AppError):
 class InvalidDecisionError(AppError):
     status_code = 422
     code = "invalid_decision"
+
+
+class RunLimitError(AppError):
+    status_code = 429
+    code = "run_limit"
 
 
 _REFUSALS: dict[str, type[AppError]] = {
@@ -129,6 +135,7 @@ class DecisionInput:
     position: int | None
     actions: list[dict[str, Any]] | None
     reason: str | None
+    visitor_id: str | None = None
 
 
 async def record_decision(
@@ -182,6 +189,7 @@ async def record_decision(
         actions=approved,
         reason=reason or None,
         decided_at=now,
+        visitor_id=decision.visitor_id,
     )
     session.add(row)
     await session.flush()
@@ -282,3 +290,46 @@ async def case_metrics(session: AsyncSession, epoch: int, wall: datetime) -> Met
         estimated_cost_usd=round(float(model[5]), 6),
         decisions=decisions,
     )
+
+
+DAY = timedelta(hours=24)
+
+
+async def live_runs_used(session: AsyncSession, visitor_id: str, wall: datetime) -> list[datetime]:
+    """When the visitor started each live run in the last 24 hours, oldest first."""
+    rows = await session.execute(
+        select(GuestRun.started_at)
+        .where(GuestRun.visitor_id == visitor_id, GuestRun.started_at > wall - DAY)
+        .order_by(GuestRun.started_at)
+    )
+    return list(rows.scalars())
+
+
+async def claim_live_run(
+    session: AsyncSession, case_id: str, visitor_id: str, wall: datetime, limit: int
+) -> None:
+    """Let a visitor start the agent on a case now: only an unstarted case, within their limit.
+
+    The case row is locked and leased in the same transaction that counts the
+    run, so two visitors (or a visitor and the scheduler) cannot start it twice.
+    The caller then runs the agent, which releases the lease.
+    """
+    case = (
+        await session.execute(select(Case).where(Case.id == case_id).with_for_update())
+    ).scalar_one_or_none()
+    if case is None:
+        raise CaseNotFoundError("No such case.")
+    if case.state != "opened" or case.leased_at is not None or case.blocked_reason is not None:
+        raise DecisionConflictError(
+            "The agent has already started on this case.", {"state": case.state}
+        )
+    used = await live_runs_used(session, visitor_id, wall)
+    if len(used) >= limit:
+        again = used[0] + DAY if used else wall + DAY
+        raise RunLimitError(
+            f"You have started {limit} cases in the last 24 hours, the most a visitor may.",
+            {"limit": limit, "next_run_at": again.isoformat()},
+        )
+    session.add(GuestRun(visitor_id=visitor_id, case_id=case_id, started_at=wall))
+    case.leased_at = wall
+    await session.commit()

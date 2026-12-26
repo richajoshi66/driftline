@@ -241,6 +241,11 @@ def main(argv: list[str] | None = None) -> int:
     asyncio.run(_replay(settings))
     waiting, blocked = asyncio.run(_agent_cases(settings))
     with TestClient(create_app(settings)) as client:
+        # Decisions are writes: a visitor's session cookie and CSRF token, as the console sends.
+        session = _get(client, "/api/v1/session")
+        client.headers["X-CSRF-Token"] = session.pop("csrf_token")
+        session["visitor"] = "a1b2c3d4"  # a fixed id, so the recording does not change each run
+        _save(args.out / "session.json", session | {"csrf_token": "recorded-token"})
         for name, path in RESPONSES.items():
             _save(args.out / name, _get(client, path))
         # The console asks for the model in service in the dataset month, as here.
@@ -254,6 +259,14 @@ def main(argv: list[str] | None = None) -> int:
             _get(client, "/api/v1/shipments", limit=50, cursor=cursor),
         )
         cases = _record_cases(client, args.out, waiting, blocked)
+        # A visitor starts the agent on an unstarted case. This replay has no
+        # recording for the planner, so the run is real and stops at the plan.
+        listed = _get(client, "/api/v1/cases", state="open", limit=50)["items"]
+        unstarted = next(c["id"] for c in listed if c["state"] == "opened")
+        _save(args.out / "case-unstarted.json", _get(client, f"/api/v1/cases/{unstarted}"))
+        response = client.post(f"/api/v1/cases/{unstarted}/run")
+        response.raise_for_status()
+        _save(args.out / "case-unstarted-run.json", response.json())
         # After the decisions, so the metrics count them.
         _save(args.out / "case-metrics.json", _get(client, "/api/v1/cases/metrics"))
         for name, moment in MODELS.items():
@@ -264,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.out / f"model-drift-{suffix}",
                 _get(client, "/api/v1/models/drift", moment=moment),
             )
-    extra = 1 + 2 * len(MODELS)
+    extra = 4 + 2 * len(MODELS)
     print(f"recorded {len(RESPONSES) + len(MODELS) + 1 + cases + extra} responses in {args.out}")
     return 0
 

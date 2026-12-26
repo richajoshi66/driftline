@@ -326,7 +326,7 @@ async def test_a_killed_worker_leaves_the_case_to_be_finished_once_by_another(
     decision = await record_decision(
         session,
         case_id,
-        DecisionInput("coordinator", "approve", 0, None, None),
+        DecisionInput("coordinator", "approve", 0, None, None, "v" * 32),
         POLICY,
         now=position[1],
         wall=wall,
@@ -470,6 +470,63 @@ async def test_the_live_drift_watch_is_empty_before_the_clock_starts(empty_db: s
     assert (body["epoch"], body["matured"], body["alarm"]) == (0, 0, [])
 
 
+@pytest.fixture
+def visitors(opened: str, tmp_path: Any) -> Any:
+    """One service and a way to act as either of two visitors, each with two live runs a day.
+
+    One client, two cookie jars: a second client would run the app on a second event loop.
+    """
+    settings = replay_settings(
+        opened, cassettes_dir=tmp_path, sim_visit_tick_seconds=3600, live_runs_per_visitor=2
+    )
+    with TestClient(create_app(settings)) as client:
+        jars: dict[str, tuple[dict[str, str], str]] = {}
+
+        def as_visitor(name: str) -> TestClient:
+            if name not in jars:
+                client.cookies.clear()
+                token = client.get("/api/v1/session").json()["csrf_token"]
+                jars[name] = (dict(client.cookies), token)
+            cookies, token = jars[name]
+            client.cookies.clear()
+            for key, value in cookies.items():
+                client.cookies.set(key, value)
+            client.headers["X-CSRF-Token"] = token
+            return client
+
+        yield as_visitor
+
+
+def test_a_visitor_starts_unstarted_cases_within_a_daily_limit(visitors: Any) -> None:
+    first = visitors("first")
+    unstarted = [
+        c["id"]
+        for c in first.get("/api/v1/cases", params={"state": "open"}).json()["items"]
+        if c["state"] == "opened"
+    ]
+    a, b, c = unstarted[:3]
+
+    ran = first.post(f"/api/v1/cases/{a}/run")
+    assert ran.status_code == 200, ran.text
+    # This replay has no recording for the planner: the run is real and honestly blocked.
+    assert "MissingRecordingError" in ran.json()["case"]["blocked_reason"]
+    assert ran.json()["steps"][0]["node"] == "triage"
+    assert first.post(f"/api/v1/cases/{a}/run").status_code == 409  # started already
+    assert first.post(f"/api/v1/cases/{b}/run").status_code == 200
+
+    over = first.post(f"/api/v1/cases/{c}/run")
+    assert over.status_code == 429
+    assert over.json()["error"]["code"] == "run_limit"
+    session = first.get("/api/v1/session").json()
+    assert session["live_runs_left"] == 0
+    assert session["next_run_at"] is not None
+    # Another visitor has their own allowance.
+    second = visitors("second")
+    assert second.post(f"/api/v1/cases/{c}/run").status_code == 200
+    assert second.get("/api/v1/session").json()["live_runs_left"] == 1
+    assert visitors("first").get("/api/v1/session").json()["live_runs_left"] == 0
+
+
 def test_the_checkpointer_speaks_psycopg() -> None:
     assert psycopg_url("postgresql+asyncpg://u@h:1/d") == "postgresql://u@h:1/d"
 
@@ -492,6 +549,8 @@ async def waiting(opened: str) -> str:
 def api(waiting: str, tmp_path: Any) -> Any:
     settings = replay_settings(waiting, cassettes_dir=tmp_path, sim_visit_tick_seconds=3600)
     with TestClient(create_app(settings)) as client:
+        # A visitor, as the console is: the session cookie, and the CSRF token on writes.
+        client.headers["X-CSRF-Token"] = client.get("/api/v1/session").json()["csrf_token"]
         yield client
 
 
@@ -642,10 +701,12 @@ async def test_an_escalated_case_needs_a_manager(
     settings = replay_settings(waiting, cassettes_dir=tmp_path, sim_visit_tick_seconds=3600)
 
     with TestClient(create_app(settings)) as client:
+        client.headers["X-CSRF-Token"] = client.get("/api/v1/session").json()["csrf_token"]
         response = client.post(
             f"/api/v1/cases/{case_id}/decision",
             json={"role": "coordinator", "action": "approve", "position": 0},
         )
 
     assert response.status_code == 403
+    assert response.json()["error"]["code"] == "forbidden"
     assert "a manager must decide" in response.json()["error"]["message"]

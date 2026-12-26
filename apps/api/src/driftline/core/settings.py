@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["local", "test", "preview", "production"]
@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     models_dir: Path | None = None
     # The committed evaluation reports the Model page draws (``ml/reports``), read once.
     reports_dir: Path | None = None
+    # The scenario suite's recorded replays (``apps/api/evals/agent/replays``), read once.
+    replays_dir: Path | None = None
 
     # PostgreSQL. Unset, the endpoints that need it answer 503. Tests that need a
     # database read ``test_database_url`` and are skipped without it.
@@ -99,6 +101,24 @@ class Settings(BaseSettings):
     # Langfuse's. Headers are ``key=value`` pairs separated by commas.
     otel_endpoint: str | None = None
     otel_headers: SecretStr | None = None
+
+    # Guest sessions. Visitors get a signed cookie and a CSRF token for writes.
+    # Unset locally and in tests, a random secret is made per process (sessions
+    # end on restart); a preview or production deployment must set one.
+    session_secret: SecretStr | None = None
+    # Cases a visitor may ask the agent to start now, in any 24 hours.
+    live_runs_per_visitor: int = Field(default=5, ge=0)
+
+    @model_validator(mode="after")
+    def _deployed_needs_a_session_secret(self) -> "Settings":
+        if self.env in ("preview", "production") and self.session_secret is None:
+            raise ValueError("DRIFTLINE_SESSION_SECRET must be set outside local and test")
+        return self
+
+    @property
+    def secure_cookies(self) -> bool:
+        """Cookies only over HTTPS once deployed; local development is plain HTTP."""
+        return self.env in ("preview", "production")
 
 
 @lru_cache

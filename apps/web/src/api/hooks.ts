@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useEffect, useReducer, useRef } from "react";
 import { initial, reduce, type Connection } from "../lib/live";
 import type { CaseGroup } from "../lib/route";
-import { request, send } from "./client";
+import { loadSession, request, send } from "./client";
 import {
   CaseDetail,
   CaseList,
@@ -12,6 +12,8 @@ import {
   LiveDrift,
   ModelReport,
   Queue,
+  Replay,
+  ReplayList,
   type DecisionBody,
   type Moment,
 } from "./schemas";
@@ -37,6 +39,9 @@ export const keys = {
   metrics: ["cases", "metrics"] as const,
   report: (moment: Moment) => ["report", moment] as const,
   drift: (moment: Moment) => ["drift", moment] as const,
+  session: ["session"] as const,
+  replays: ["replays"] as const,
+  replay: (id: string) => ["replays", id] as const,
 };
 
 export function useQueue(minRisk: number | null, connection: Connection) {
@@ -126,6 +131,42 @@ export function useDecide(id: string) {
       client.setQueryData(keys.case(id), detail);
       void client.invalidateQueries({ queryKey: ["cases"] });
     },
+  });
+}
+
+/** The visitor's session: it sets the cookie and keeps the CSRF token for writes. */
+export function useSession() {
+  return useQuery({ queryKey: keys.session, queryFn: loadSession, staleTime: 60_000 });
+}
+
+/** Start the agent on an unstarted case now, as one of the visitor's live runs. */
+export function useRunCase(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => send(`/api/v1/cases/${encodeURIComponent(id)}/run`, {}, CaseDetail),
+    onSuccess: (detail) => {
+      client.setQueryData(keys.case(id), detail);
+      void client.invalidateQueries({ queryKey: ["cases"] });
+    },
+    // Counted or not, the runs left may have changed.
+    onSettled: () => void client.invalidateQueries({ queryKey: keys.session }),
+  });
+}
+
+/** The recorded replays are files: they never change while the console is open. */
+export function useReplays() {
+  return useQuery({
+    queryKey: keys.replays,
+    queryFn: () => request("/api/v1/replays", ReplayList),
+    staleTime: Infinity,
+  });
+}
+
+export function useReplay(id: string) {
+  return useQuery({
+    queryKey: keys.replay(id),
+    queryFn: () => request(`/api/v1/replays/${encodeURIComponent(id)}`, Replay),
+    staleTime: Infinity,
   });
 }
 

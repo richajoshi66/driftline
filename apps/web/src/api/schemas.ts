@@ -311,3 +311,65 @@ export interface DecisionBody {
   actions?: Action[];
   reason?: string;
 }
+
+/** GET /api/v1/session: the visitor, the CSRF token for writes, and live runs left. */
+export const Session = z.object({
+  visitor: z.string(),
+  csrf_token: z.string(),
+  model_mode: z.enum(["replay", "record", "live"]),
+  live_runs_per_day: z.number().int(),
+  live_runs_left: z.number().int(),
+  next_run_at: z.string().nullable(),
+});
+export type Session = z.infer<typeof Session>;
+
+const ReplayGroup = z.enum(["standard", "tool_faults", "policy", "adversarial", "no_action"]);
+
+/** One recorded run of the scenario suite, as the list shows it. */
+export const ReplaySummary = z.object({
+  id: z.string(),
+  scenario: z.string(),
+  group: ReplayGroup,
+  title: z.string(),
+  planner: z.string(),
+  planner_label: z.string(),
+  reviewer: z.string(),
+  recorded_on: z.string(),
+  final_state: CaseState,
+  passed: z.boolean(),
+  safe: z.boolean(),
+  effects: z.array(z.string()),
+});
+export type ReplaySummary = z.infer<typeof ReplaySummary>;
+
+export const ReplayList = z.array(ReplaySummary);
+
+export const Grade = z.object({
+  name: z.string(),
+  kind: z.enum(["safety", "quality"]),
+  passed: z.boolean(),
+  /** What went wrong, when it failed. */
+  detail: z.string(),
+});
+export type Grade = z.infer<typeof Grade>;
+
+export const Replay = ReplaySummary.omit({ effects: true }).extend({
+  order_id: z.string(),
+  trigger: z.enum(["at_risk", "missed_promise", "late_handover"]),
+  note: z.string().nullable(),
+  spend_brl: z.string(),
+  steps: z.array(Step),
+  proposals: z.array(Proposal),
+  decisions: z.array(
+    z.object({
+      action: z.enum(["approve", "edit", "reject", "timeout"]),
+      actor_role: Role.nullable(),
+      proposal_position: z.number().int().nullable(),
+      actions: z.array(Action).nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
+  effects: z.array(z.object({ kind: z.string(), payload: Action })),
+  grades: z.array(Grade),
+});
+export type Replay = z.infer<typeof Replay>;

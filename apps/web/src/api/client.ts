@@ -1,6 +1,6 @@
 // The only module that makes requests (enforced by eslint `no-restricted-globals`).
 import type { z } from "zod";
-import { ErrorEnvelope } from "./schemas";
+import { ErrorEnvelope, Session } from "./schemas";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -50,11 +50,45 @@ export async function request<S extends z.ZodType>(
   return schema.parse(body);
 }
 
-/** POST a JSON body; the answer is checked like any other. */
-export function send<S extends z.ZodType>(path: string, body: unknown, schema: S) {
-  return request(path, schema, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+// Every write carries the session's CSRF token: the API compares it with the
+// one bound to the session cookie, which another site's form cannot read.
+let csrfToken: string | null = null;
+
+/** Remember the token from the latest GET /api/v1/session. */
+export function setCsrfToken(token: string | null) {
+  csrfToken = token;
+}
+
+/** The session as the API sees it; the first call also sets the cookie. */
+export async function loadSession(): Promise<Session> {
+  const session = await request("/api/v1/session", Session);
+  csrfToken = session.csrf_token;
+  return session;
+}
+
+async function token(): Promise<string> {
+  return csrfToken ?? (await loadSession()).csrf_token;
+}
+
+/** POST a JSON body with the CSRF token; the answer is checked like any other.
+ * A stale token (the session expired, or the API's secret changed) is fetched
+ * again once. */
+export async function send<S extends z.ZodType>(
+  path: string,
+  body: unknown,
+  schema: S,
+): Promise<z.infer<S>> {
+  const post = async () =>
+    request(path, schema, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": await token() },
+      body: JSON.stringify(body),
+    });
+  try {
+    return await post();
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.code !== "csrf") throw error;
+    await loadSession();
+    return post();
+  }
 }

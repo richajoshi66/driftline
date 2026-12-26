@@ -2,14 +2,17 @@
 [extend]
 useDefault = true
 
-# The console's recorded fixtures hold the agent's idempotency keys: sha256 of
+# The console's recorded fixtures and the recorded replays hold the agent's idempotency keys: sha256 of
 # case|position|kind (apps/api/src/driftline/agents/graph.py). They are hex digests,
 # not credentials, but the generic-api-key rule's entropy check flags them. Both
 # conditions must hold: the file is a recorded fixture AND the line is a 64-hex key.
 [[allowlists]]
-description = "sha256 idempotency keys in recorded console fixtures"
+description = "sha256 idempotency keys in recorded console fixtures and replays"
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^apps/web/e2e/fixtures/[^/]+\.json$''']
+paths = [
+  '''^apps/web/e2e/fixtures/[^/]+\.json$''',
+  '''^apps/api/evals/agent/replays/[^/]+\.json$''',
+]
 regexTarget = "line"
 regexes = ['''^\s*"(idempotency_key|key)": "[0-9a-f]{64}",?\s*$''']

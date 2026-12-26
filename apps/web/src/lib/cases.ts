@@ -193,3 +193,23 @@ export function usd(amount: number): string {
   if (amount < 0.0001) return "under $0.0001";
   return `$${amount.toFixed(4)}`;
 }
+
+/** Model calls, tokens and estimated cost over some steps, as the API totals a case. */
+export function tally(steps: Step[]): {
+  model_calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost_usd: number;
+} {
+  const models = steps.filter((s) => s.kind === "model");
+  return {
+    model_calls: models.length,
+    input_tokens: models.reduce((n, s) => n + (s.input_tokens ?? 0), 0),
+    // Thinking is billed as output, as the API counts it.
+    output_tokens: models.reduce(
+      (n, s) => n + (s.output_tokens ?? 0) + (s.thinking_tokens ?? 0),
+      0,
+    ),
+    estimated_cost_usd: models.reduce((n, s) => n + (s.estimated_cost_usd ?? 0), 0),
+  };
+}
